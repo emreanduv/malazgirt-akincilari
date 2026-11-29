@@ -973,7 +973,7 @@ function finish(win) {
     $('wNext').textContent = t(i === NL - 1 ? 'SEFER HARİTASI' : last ? 'YENİ SEFER' : 'DEVAM');
     show('win'); fanfare(); for (let k = 0; k < stars; k++) setTimeout(() => SFX.star(k), 300 + k * 250);
     if (firstWin) maybeAskRate(i);
-    if (window.BildirimOrtak) BildirimOrtak.basari();
+    if (window.BildirimOrtak) (BildirimOrtak.basari(), window.Titresim && Titresim.basari());
   } else {
     let tip;
     if (G.wTier === 0 && G.L.objs.some(o => o.t === 'pedestal')) tip = t('Kaideleri okla sıfırla: daha güçlü bir yay, ordunun gücünü katlar.');
