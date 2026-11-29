@@ -24,6 +24,8 @@ const D = window.DIL, t = D.t, HOST = D.HOST;
 const FREE_LIMIT = 100;   // mobilde yeni oyuncu için ücretsiz bölüm sayısı (ilk iki sefer); gerisi Tam Sürüm
 // 1.5'ten önce oynayanlar bulundukları yerden bir sonraki eşiğe kadar ücretsiz devam eder (ör. 244. bölümdeki oyuncu 250'ye kadar)
 const FREE_STEPS = [100, 250, 500, 1000];
+// İlk açılış: kayıt yoksa dil sorulur (Mr. Anduv! standardı 9: Türkçe öne seçili, İngilizce yanında; eski oyuncuya sorulmaz)
+const ILK_ACILIS = (() => { try { return !(HOST && HOST.load && HOST.load()) && !localStorage.getItem(SKEY); } catch (e) { return false; } })();
 let S = { coins: 0, unlocked: 1, stars: [], up: { start: 0, dmg: 0, rate: 0, zirh: 0 }, sound: true, seen: 0, lang: D.lang, vol: { sfx: 80, mus: 80 }, q: D.platform === 'web' || D.platform === 'steam' ? 'yuksek' : 'orta', fs: 1 };
 try { const raw = HOST && HOST.load ? HOST.load() : null; const s = JSON.parse(raw || localStorage.getItem(SKEY)); if (s && typeof s === 'object') { S = Object.assign(S, s); S.up = Object.assign({ start: 0, dmg: 0, rate: 0, zirh: 0 }, s.up || {}); S.vol = Object.assign({ sfx: 80, mus: 80 }, s.vol || {}); } } catch (e) {}
 if (S.lang !== D.lang) D.setLang(S.lang);
@@ -1427,7 +1429,23 @@ function boot() {
     return;
   }
   previewLevel(nextLevel()); show('menu');
+  if (ILK_ACILIS && !MAC) dilSor();
   requestAnimationFrame(t => { last = t; frame(t); });
+}
+function dilSor() {
+  const d = document.createElement('section'); d.id = 'scrLang'; d.className = 'screen solid'; $('scrMenu').hidden = true; $('setBtn').hidden = true; $('sndBtn').hidden = true;
+  d.style.cssText = 'z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:auto';
+  d.innerHTML = '<div class="logo"><h1>MALAZGİRT</h1><div class="ribbon">AKINCILARI</div></div>'
+    + '<div class="stack" style="max-width:360px;width:86%"><p style="text-align:center;font-weight:800;letter-spacing:.08em;margin:6px 0">DİL · LANGUAGE</p>'
+    + '<button class="big" data-v="tr">Türkçe</button><button class="alt dark" data-v="en">English</button>'
+    + '<p class="credit">Bir Mr. Anduv! yapımıdır.</p></div>';
+  d.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button[data-v]'); if (!b) return;
+    try { SFX.click(); } catch (er) {}
+    S.lang = b.dataset.v; D.setLang(S.lang); persist(); d.remove(); try { previewLevel(nextLevel()); show('menu'); } catch (er) {}
+  });
+  document.body.appendChild(d);
+  setTimeout(() => { const b = d.querySelector('button[data-v="tr"]'); if (b) b.focus(); }, 30);
 }
 // yazı tipi yüklenince başla (tuval etiketleri doğru yazı tipiyle çizilsin)
 const ready = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('800 64px "Baloo 2"'), document.fonts.load('600 16px "Baloo 2"')]), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();

@@ -8,6 +8,7 @@ if [ "$dal" != "main" ]; then echo "::error::Mağaza derlemesi yalnız main dal�
 # kapalı test geri bildirimleriyle gelen ve mağazadaki sürümde olan özellikler: biri eksikse derleme geri gitmiş demektir
 kontrol() { if ! grep -q -- "$2" "$1"; then echo "::error::Eksik: $3 ($1 içinde '$2' yok)"; hata=1; else echo "✓ $3"; fi; }
 kontrol www/index.html 'Bir Mr. Anduv! yapımıdır.' 'Ana ekranda imza'
+kontrol www/js/oyun.js 'function dilSor' 'Açılışta dil sorusu (Türkçe öne seçili)'
 kontrol www/index.html 'id="bHelp"' 'Nasıl Oynanır (ana menü)'
 kontrol www/index.html 'id="bShare"' 'Arkadaşına öner'
 kontrol www/index.html 'id="setRate"' 'Puan ver (Ayarlar)'
