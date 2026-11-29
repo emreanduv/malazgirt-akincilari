@@ -29,6 +29,10 @@ jobs:
               u['surumler'] = [[d['id'], d['attributes']['versionString'], d['attributes']['appStoreState'], d['attributes'].get('createdDate')] for d in v.get('data', [])]
               r = requests.get(B + f'/v1/apps/{aid}/reviewSubmissions?limit=6&fields[reviewSubmissions]=state,submittedDate,platform', headers=H).json()
               u['incelemeler'] = [[d['id'], d['attributes'].get('state'), d['attributes'].get('submittedDate')] for d in r.get('data', [])]
+              b = requests.get(B + '/v1/builds', params={'filter[app]': aid, 'sort': '-uploadedDate', 'limit': 1, 'include': 'preReleaseVersion'}, headers=H).json()
+              if b.get('data'):
+                  pv = (b.get('included') or [{}])[0].get('attributes', {}).get('version')
+                  ba = b['data'][0]['attributes']; u['son_derleme'] = [pv, ba.get('version'), ba.get('processingState'), ba.get('uploadedDate')]
               out['uygulamalar'].append(u)
           json.dump(out, open('asc.json', 'w'), ensure_ascii=False, indent=1)
           print(json.dumps(out, ensure_ascii=False)[:3000])
