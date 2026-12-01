@@ -40,8 +40,13 @@ h = h.replace('<head>', '<head>' + ek, 1)
 open(p, 'w', encoding='utf-8').write(h)
 
 wk = os.path.join(out, '.well-known'); os.makedirs(wk, exist_ok=True)
-json.dump([{'relation': ['delegate_permission/common.handle_all_urls'],
-            'target': {'namespace': 'android_app', 'package_name': PAKET, 'sha256_cert_fingerprints': [sha]}}],
-          open(os.path.join(wk, 'assetlinks.json'), 'w'), indent=1)
+# assetlinks.json ortak dosya (CBM, Kaptan Mecit, Nutuk Salonu, Kervan Yolu VR da burada): yalnız kendi satırımızı günceller, ötekilere dokunmaz
+al = os.path.join(wk, 'assetlinks.json')
+try: liste = json.load(open(al, encoding='utf-8'))
+except (OSError, ValueError): liste = []
+liste = [x for x in liste if x.get('target', {}).get('package_name') != PAKET]
+liste.insert(0, {'relation': ['delegate_permission/common.handle_all_urls'],
+                 'target': {'namespace': 'android_app', 'package_name': PAKET, 'sha256_cert_fingerprints': [sha]}})
+json.dump(liste, open(al, 'w', encoding='utf-8'), indent=1)
 open(os.path.join(out, '.nojekyll'), 'a').close()
 print('hazır:', oyun)
