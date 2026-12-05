@@ -27,11 +27,14 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: ${{ inputs.version_name }}
         run: chmod +x gradlew && ./gradlew bundleRelease --no-daemon
+      - name: İmzala (Secrets'taki yükleme anahtarıyla; anahtar yoksa imzasız kalır)
+        env: { K: "${{ secrets.PLAY_KEYSTORE_B64 }}", P: "${{ secrets.PLAY_KEYSTORE_PASS }}" }
+        run: bash araclar/imzala.sh aab android/app/build/outputs/bundle/release/app-release.aab /tmp/imzali.aab
       - name: Paketi builds dalına koy
         run: |
           OUT=malazgirt-${{ inputs.version_name }}-${{ github.run_number }}-unsigned.aab
           cp android/app/build/outputs/bundle/release/app-release.aab /tmp/$OUT
-          mkdir -p /tmp/b/android && cp /tmp/$OUT /tmp/b/android/ && cd /tmp/b
+          mkdir -p /tmp/b/android && cp /tmp/$OUT /tmp/b/android/ && { [ -f /tmp/imzali.aab ] && cp /tmp/imzali.aab "/tmp/b/android/${OUT%-unsigned.aab}-imzali.aab" || true; } && cd /tmp/b
           git init -q -b builds && git config user.name "github-actions" && git config user.email "actions@github.com"
           git add . && git commit -qm "Android paketi $OUT"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" builds
