@@ -9,7 +9,7 @@
   - Şiddet: Evet. Çizgi film tarzı, kansız, tarihî bir savaş; askerler "dağılır". Gerçekçi şiddet yok, kan yok.
   - Korku, cinsellik, çıplaklık, küfür, uyuşturucu/alkol/tütün, kumar: Hayır
   - Kullanıcı etkileşimi, sohbet, içerik paylaşımı, konum paylaşımı: Hayır
-  - Dijital satın alma: Hayır
+  - Dijital satın alma: Evet (Tam Sürüm, tek seferlik)
   - Beklenen sonuç: PEGI 7 / ESRB Everyone 10+ civarı
 - **Hedef kitle:** 13 yaş ve üzeri (13–15, 16–17, 18+). Çocuklara yönelik değil.
 - **Veri güvenliği:** Uygulama kullanıcı verisi toplamıyor ya da paylaşmıyor → "Hayır" seçilir, form biter.
@@ -34,7 +34,7 @@
 - **App Privacy:** Data Not Collected
 - **Şifreleme (Export Compliance):** Hayır. Projeye zaten işlendi (`ITSAppUsesNonExemptEncryption = NO`).
 - **İçerik hakları:** Üçüncü taraf içerik yok. Görseller ve sesler oyun içinde üretiliyor. Kullanılan açık kaynak: three.js (MIT), Baloo 2 yazı tipi (SIL OFL).
-- **Fiyat:** Ücretsiz · **Erişilebilirlik:** Tüm ülkeler
+- **Fiyat:** Mağaza formunda "Ücretsiz" (indirme ücretsiz); oyun içinde Tam Sürüm 1,99 $ · **Erişilebilirlik:** Tüm ülkeler
 - **Destek URL'si:** gizlilik politikası linki · **Pazarlama URL'si:** boş bırakılabilir
-- **İnceleme notu (Review Notes):** "Malazgirt Akıncıları is a fully offline arcade runner set in 1071. Swipe left/right to choose gates and grow your army. No login, no ads, no in-app purchases, no data collection."
+- **İnceleme notu (Review Notes):** "Malazgirt Akıncıları is a fully offline arcade runner set in 1071. Swipe left/right to choose gates and grow your army. No login, no ads, no data collection. The game is a free download; the first part is open, and a one-time in-app purchase (Full Version, $1.99, non-consumable) unlocks the rest and can be restored from Settings ("Restore purchase")."
 - **Telif:** © 2026 Emre Anduv

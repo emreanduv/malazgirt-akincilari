@@ -5,7 +5,7 @@
 - Paket / Bundle ID: `com.anduv.malazgirt`
 - Geliştirici adı (mağazada görünen): **Mr. Anduv!**
 - Kategori: Oyun → Aksiyon (ikincil: Strateji)
-- Fiyat: Ücretsiz, reklamsız, uygulama içi satın alma yok
+- Fiyat: 1,99 $ (ücretsiz indirme + oyun içinde tek seferlik Tam Sürüm); reklamsız.
 - Yaş sınıflandırması: Çizgi film tarzı, kansız savaş. Beklenen: Google Play IARC 7+ / PEGI 7, Apple 9+
 - Veri toplama: Yok (ilerleme yalnızca cihazda saklanır)
 - Dil: Türkçe
