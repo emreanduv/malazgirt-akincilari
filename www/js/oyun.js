@@ -55,7 +55,7 @@ const totalStars = () => S.stars.reduce((a, b) => a + (b || 0), 0);
 const fmt = n => n >= 10000 ? D.dec((n / 1000).toFixed(n >= 100000 ? 0 : 1)) + (D.lang === 'en' ? 'K' : 'B') : String(Math.max(0, Math.ceil(n)));
 
 /* ================= SES ================= */
-// Bütün sesler WebAudio ile anlık üretilir: dosya yok, internet yok.
+// Sesler: gerçek CC0 kayıtlar (www/sesler, ornek-ses.js; kaynaklar sesler/LISANSLAR-SES.md) + yedek olarak WebAudio sentezi. İnternet yok.
 let AC = null, MASTER = null, SFXG = null, MUSG = null, OUT = null, NOISE = null, drumT = 0, drumOn = false;
 function audio() {
   if (AC) return AC;
@@ -64,6 +64,7 @@ function audio() {
   MASTER = AC.createGain(); MASTER.gain.value = 0.8; MASTER.connect(comp);
   SFXG = AC.createGain(); SFXG.connect(MASTER); MUSG = AC.createGain(); MUSG.connect(MASTER); applyVolume();
   NOISE = AC.createBuffer(1, AC.sampleRate * 1.0, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  if (window.OrnekSes) { OrnekSes.kur({ ac: () => AC, sfx: () => SFXG, muzik: () => MUSG, kok: 'sesler/', onYukle: ['muzik-col', 'muzik-savas'], takim: { kilic: ['kilic1', 'kilic2', 'kilic3'], savur: ['savur1', 'savur2', 'savur3'], kin: ['kin1', 'kin2'], vurus: ['vurus1', 'vurus2', 'vurus3', 'vurus4'], carpma: ['carpma1', 'carpma2', 'carpma3'], tahta: ['tahta1', 'tahta2', 'tahta3'], akce: ['akce1', 'akce2'], tik: ['tik1'] } }); OrnekSes.yenile(); }
   return AC;
 }
 function unlockAudio() { if (!S.sound) return; const a = audio(); if (a && a.state === 'suspended') a.resume(); }
@@ -82,25 +83,33 @@ function applyVolume() { if (!SFXG) return; SFXG.gain.value = (S.vol.sfx / 100) 
 const mus = fn => function () { const o = OUT; OUT = MUSG; try { fn.apply(this, arguments); } finally { OUT = o; } };
 const davul = mus(function (delay = 0, big = false) { tone(big ? 70 : 95, big ? 0.32 : 0.16, 'sine', big ? 0.22 : 0.12, 0.5, delay); noise(0.08, big ? 0.1 : 0.05, 500, delay); });
 let lastTick = 0;
+const ornek = (ad, o) => !!(S.sound && audio() && window.OrnekSes && OrnekSes.cal(ad, o));
 const SFX = {
-  tick() { const n = performance.now(); if (n - lastTick < 60) return; lastTick = n; tone(900 + Math.random() * 300, 0.04, 'triangle', 0.025); },
-  gain() { tone(880, 0.06, 'triangle', 0.04); },
+  tick() { const n = performance.now(); if (n - lastTick < 60) return; lastTick = n; if (ornek(Math.random() < .7 ? 'kilic' : 'savur', { ses: 0.22, ara: 0.07 })) return; tone(900 + Math.random() * 300, 0.04, 'triangle', 0.025); },
+  gain() { if (ornek('akce', { ses: 0.2, ara: 0.09 })) return; tone(880, 0.06, 'triangle', 0.04); },
   good() { tone(660, 0.09, 'triangle', 0.05); tone(990, 0.14, 'triangle', 0.05, 0, 0.08); },
   bad() { tone(220, 0.25, 'sawtooth', 0.05, 0.5); },
-  crash() { noise(0.25, 0.18, 400); tone(140, 0.2, 'sawtooth', 0.04, 0.6); },
-  break() { noise(0.18, 0.12, 1400); },
-  weapon() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, 'square', 0.04, 0, i * 0.07)); },
+  crash() { if (ornek('carpma', { ses: 0.55 })) { tone(140, 0.2, 'sawtooth', 0.025, 0.6); return; } noise(0.25, 0.18, 400); tone(140, 0.2, 'sawtooth', 0.04, 0.6); },
+  break() { if (ornek('tahta', { ses: 0.6 })) return; noise(0.18, 0.12, 1400); },
+  weapon() { ornek('kin', { ses: 0.5 }); [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, 'square', 0.04, 0, i * 0.07)); },
   hero() { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.16, 'square', 0.045, 0, i * 0.09)); },
-  click() { tone(520, 0.05, 'triangle', 0.04); },
-  buy() { tone(660, 0.08, 'triangle', 0.05); tone(990, 0.12, 'triangle', 0.05, 0, 0.07); noise(0.1, 0.05, 3000, 0.05); },
+  click() { if (ornek('tik', { ses: 0.35, perde: 0.03 })) return; tone(520, 0.05, 'triangle', 0.04); },
+  buy() { ornek('akce', { ses: 0.45 }); tone(660, 0.08, 'triangle', 0.05); tone(990, 0.12, 'triangle', 0.05, 0, 0.07); noise(0.1, 0.05, 3000, 0.05); },
   star(k) { tone(784 + k * 196, 0.18, 'triangle', 0.06); },
 };
 // Hicaz dizisi (Re): zurna havası
 const HICAZ = [293.66, 311.13, 369.99, 392, 440, 466.16, 523.25, 587.33];
 const fanfare = mus(function () { davul(0, true); davul(0.26); davul(0.39); [0, 2, 3, 4, 3, 4, 6, 7].forEach((n, i) => tone(HICAZ[n] * 2, 0.17, 'square', 0.035, 0, 0.1 + i * 0.13)); davul(1.2, true); });
 const sadHorn = mus(function () { [4, 3, 2, 1, 0].forEach((n, i) => tone(HICAZ[n], 0.24, 'sawtooth', 0.035, 0, i * 0.18)); davul(0.95, true); });
-function drumLoop(dt) {   // savaş sırasında ağır mehter davulu
-  if (!drumOn || !S.sound || !AC) return; drumT -= dt;
+let muzikAd = null;
+function muzikDurum() {   // gerçek müzik: menüde çöl havası, savaşta savaş havası (CC0, Dizzy Crow)
+  if (!AC || !window.OrnekSes) return;
+  const ist = !S.sound ? null : (mode === 'play' && drumOn ? 'muzik-savas' : 'muzik-col');
+  if (ist !== muzikAd) { muzikAd = ist; OrnekSes.muzik(ist, ist === 'muzik-savas' ? 0.55 : 0.45); }
+}
+function drumLoop(dt) {   // savaş sırasında ağır mehter davulu (gerçek savaş müziği yüklenemezse)
+  muzikDurum();
+  if (!drumOn || !S.sound || !AC || (window.OrnekSes && OrnekSes.hazir('muzik-savas'))) return; drumT -= dt;
   if (drumT <= 0) { drumT += 1.6; davul(0, true); davul(0.4); davul(0.8, true); davul(1.0); davul(1.2); }
 }
 const SND_ON = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
@@ -921,7 +930,7 @@ function handleEvents() {
     switch (e.type) {
       case 'gain': popup('+' + e.v, e.x, 1.8, e.z); SFX.gain(); break;
       case 'loot': popup(t('+{n} akçe', { n: e.v }), e.x, 3, e.z, 'gold'); SFX.buy(); break;
-      case 'tas': { const v = VIEW.objs.get(e.o); if (v) { v.g.visible = false; } puff(e.o.x, .8, e.o.z, 3.4); puff(e.o.x + 1, 1.2, e.o.z, 2.4); noise(0.3, 0.2, 300); tone(90, 0.3, 'sine', 0.15, 0.5);
+      case 'tas': { const v = VIEW.objs.get(e.o); if (v) { v.g.visible = false; } puff(e.o.x, .8, e.o.z, 3.4); puff(e.o.x + 1, 1.2, e.o.z, 2.4); if (!ornek('carpma', { ses: 0.7, hiz: 0.7 })) noise(0.3, 0.2, 300); tone(90, 0.3, 'sine', 0.15, 0.5);
         if (e.v) { lossShown += e.v; popup('−' + e.v, G.x, 2.6, G.z, 'bad'); if (navigator.vibrate) try { navigator.vibrate(40); } catch (x) {} } break; }
       case 'gate': { popup((e.d >= 0 ? '+' : '') + e.d, e.x, 2.5, e.z - 1, e.d >= 0 ? '' : 'bad'); e.d >= 0 ? SFX.good() : SFX.bad(); const v = VIEW.gates.find(v => v.gt === e.g); if (v) { v.anim = e.g.idx; v.t = 0; } break; }
       case 'weapon': popup(M.WEAPONS[e.w].ad + '!', e.x, 3, e.z, 'gold'); SFX.weapon(); updateWeapon(); break;
@@ -932,7 +941,7 @@ function handleEvents() {
       case 'break': { const v = VIEW.objs.get(e.o); if (v) v.die = 0.3; puff(e.o.x, 1, e.o.z, 2.4); puff(e.o.x + .6, 1.4, e.o.z, 1.8); SFX.break(); break; }
       case 'hit': SFX.tick(); if (Math.random() < .4) puff(e.x + (Math.random() - .5) * 2, .8, e.z, .9); break;
       case 'clash': SFX.tick(); if (Math.random() < .5) puff(e.x + (Math.random() - .5) * 2.5, .9, e.z, 1.4); break;
-      case 'bossHit': if (Math.random() < .3) { puff(e.x + (Math.random() - .5) * 2, 1, e.z, 1.6); noise(0.1, 0.06, 600); } break;
+      case 'bossHit': if (Math.random() < .3) { puff(e.x + (Math.random() - .5) * 2, 1, e.z, 1.6); if (!ornek('vurus', { ses: 0.4, ara: 0.12 })) noise(0.1, 0.06, 600); } break;
       case 'win': VIEW.fort.banners.forEach(b => { b.material.map = flagTex; b.material.needsUpdate = true; }); VIEW.fort.gate.visible = false; davul(0, true); break;
     }
   }
@@ -1342,7 +1351,7 @@ function renderObjs(dt, t) {
 let last = performance.now(), T = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
-  pollPad(dt);
+  pollPad(dt); muzikDurum();
   if (G) {
     if (darbeT > 0) darbeT -= dt; darbeK = Math.max(0, darbeK - dt * 5);
     if (mode === 'play' && !paused) {

@@ -33,7 +33,7 @@
 - **Yaş derecelendirmesi:** Çizgi film veya fantastik şiddet: Seyrek/Hafif. Diğer her şey: Yok. Beklenen: 9+
 - **App Privacy:** Data Not Collected
 - **Şifreleme (Export Compliance):** Hayır. Projeye zaten işlendi (`ITSAppUsesNonExemptEncryption = NO`).
-- **İçerik hakları:** Üçüncü taraf içerik yok. Görseller ve sesler oyun içinde üretiliyor. Kullanılan açık kaynak: three.js (MIT), Baloo 2 yazı tipi (SIL OFL).
+- **İçerik hakları:** Üçüncü taraf içerik yok. Görseller oyun içinde üretiliyor. Ses efektleri ve müzik OpenGameArt'tan CC0 (kamu malı) kayıtlar (www/sesler/LISANSLAR-SES.md). Kullanılan açık kaynak: three.js (MIT), Baloo 2 yazı tipi (SIL OFL).
 - **Fiyat:** Mağaza formunda "Ücretsiz" (indirme ücretsiz); oyun içinde Tam Sürüm 1,99 $ · **Erişilebilirlik:** Tüm ülkeler
 - **Destek URL'si:** gizlilik politikası linki · **Pazarlama URL'si:** boş bırakılabilir
 - **İnceleme notu (Review Notes):** "Malazgirt Akıncıları is a fully offline arcade runner set in 1071. Swipe left/right to choose gates and grow your army. No login, no ads, no data collection. The game is a free download; the first part is open, and a one-time in-app purchase (Full Version, $1.99, non-consumable) unlocks the rest and can be restored from Settings ("Restore purchase")."
