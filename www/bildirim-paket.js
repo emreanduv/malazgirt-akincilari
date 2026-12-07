@@ -26,3 +26,4 @@ BildirimOrtak.kur({
   silDugmesi: '#setErase',
   renk: { zemin: '#1d1610', yazi: '#f3e6c8', vurgu: '#d9a441' }
 });
+if (window.Vitrin) /* Vitrin (P06): Diğer oyunlarımız */ Vitrin.kur({ urun: 'malazgirt', dil: () => (window.DIL && DIL.lang) || 'tr', menuDugmesi: '#bShare', ayarSatiri: '#setShare', renk: { zemin: '#1d1610', yazi: '#f3e6c8', vurgu: '#d9a441' } });
