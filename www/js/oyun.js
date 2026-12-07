@@ -70,8 +70,13 @@ function audio() {
   if (window.OrnekSes) { OrnekSes.kur({ ac: () => AC, sfx: () => SFXG, muzik: () => MUSG, kok: 'sesler/', uzanti: '.ses', onYukle: ['muzik-col', 'muzik-savas'], takim: { kilic: ['kilic1', 'kilic2', 'kilic3'], savur: ['savur1', 'savur2', 'savur3'], kin: ['kin1', 'kin2'], vurus: ['vurus1', 'vurus2', 'vurus3', 'vurus4'], carpma: ['carpma1', 'carpma2', 'carpma3'], tahta: ['tahta1', 'tahta2', 'tahta3'], akce: ['akce1', 'akce2'], tik: ['tik1'] } }); OrnekSes.yenile(); }
   return AC;
 }
-function unlockAudio() { if (!S.sound) return; const a = audio(); if (a && a.state === 'suspended') a.resume(); }
-window.SesKurtarici && SesKurtarici.yenidenKur(() => { AC = null; });
+function unlockAudio() {
+  if (!S.sound) return; if (AC && AC.state === 'closed') AC = null;
+  const a = audio(); if (a && a.state !== 'running') { try { const p = a.resume(); p && p.catch && p.catch(() => {}); } catch (e) {} }
+}
+// iOS ses motorunu yalnız dokunuşun bitişinde (touchend/click) açar: ilk açılışta menü müziği bu yüzden gelmiyordu
+['touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+window.SesKurtarici && SesKurtarici.yenidenKur(() => { AC = null; if (S.sound) audio(); });
 function tone(f, d = 0.12, type = 'square', v = 0.04, slide = 0, delay = 0) {
   if (!S.sound || !audio()) return; const t0 = AC.currentTime + delay; const o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t0); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t0 + d);
@@ -107,8 +112,10 @@ const sadHorn = mus(function () { [4, 3, 2, 1, 0].forEach((n, i) => tone(HICAZ[n
 let muzikAd = null;
 function muzikDurum() {   // gerçek müzik: menüde çöl havası, savaşta savaş havası (CC0, Dizzy Crow)
   if (!AC || !window.OrnekSes) return;
+  if (AC.state === 'closed') { AC = null; return; }
   const ist = !S.sound ? null : (mode === 'play' && drumOn ? 'muzik-savas' : 'muzik-col');
   if (ist !== muzikAd) { muzikAd = ist; OrnekSes.muzik(ist, ist === 'muzik-savas' ? 0.55 : 0.45); }
+  else if (ist && OrnekSes.denetle) OrnekSes.denetle();
 }
 function drumLoop(dt) {   // savaş sırasında ağır mehter davulu (gerçek savaş müziği yüklenemezse)
   muzikDurum();

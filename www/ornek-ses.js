@@ -15,7 +15,7 @@
   'use strict';
   var A = { ac: null, sfx: null, muzik: null, kok: 'sesler/', takim: {} };
   var tampon = {}, yukleniyor = {}, sira = {}, sonCal = {}, aktif = 0;
-  var muz = { ad: null, kaynak: null, kazanc: null, istek: null };
+  var muz = { ad: null, kaynak: null, kazanc: null, istek: null, ctx: null, canli: false };
 
   function ctx() { try { return A.ac && A.ac(); } catch (e) { return null; } }
   function yukle(ad) {
@@ -75,8 +75,20 @@
       var s = c.createBufferSource(); s.buffer = t; s.loop = true;
       var g = c.createGain(); g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.setTargetAtTime(r.ses, c.currentTime, 0.5);
       s.connect(g); g.connect((A.muzik && A.muzik()) || c.destination); s.start();
-      muz.kaynak = s; muz.kazanc = g; muz.ad = r.ad;
+      muz.kaynak = s; muz.kazanc = g; muz.ad = r.ad; muz.ctx = c; muz.canli = c.state === 'running';
     } catch (e) {}
+  }
+  /* İlk açılışta iOS ses motorunu askıda (suspended/interrupted) başlatır; o sırada başlatılan müzik
+   * motor açılınca da sessiz kalabiliyordu (Malazgirt 2.1.0: menü müziği ancak ses kapatılıp açılınca geliyordu).
+   * Oyun her karede denetle() çağırır: müzik askıdaki ya da eski bir motorda başladıysa, motor çalışınca yeniden başlatılır. */
+  function denetle() {
+    var c = ctx(); if (!c || !muz.istek) return;
+    if (c.state !== 'running') return;
+    if (muz.kaynak && muz.ctx === c && muz.canli) return;
+    if (!tampon[muz.istek.ad]) { yukle(muz.istek.ad); return; }
+    var eski = muz.kaynak; muz.kaynak = null; muz.ad = null;
+    try { if (eski) eski.stop(); } catch (e) {}
+    muzikBaslat();
   }
   function muzik(ad, ses) {
     if (!ad) { muz.istek = null; muzikDurdur(); return; }
@@ -88,6 +100,7 @@
     kur: function (o) { for (var k in o) A[k] = o[k]; hepsiniYukle(); },
     cal: cal,
     muzik: muzik,
+    denetle: denetle,
     durum: function () { return { muzik: muz.ad, istek: muz.istek && muz.istek.ad, aktif: aktif, yuklu: Object.keys(tampon).length }; },
     hazir: function (ad) { var l = A.takim[ad] || [ad]; return l.some(function (d) { return !!tampon[d]; }); },
     /* AudioContext yeniden kurulunca (SesKurtarici) müzik yeni bağlama taşınır; tamponlar bağlamdan bağımsızdır */
