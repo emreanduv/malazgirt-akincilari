@@ -1,6 +1,6 @@
 {
   "name": "malazgirt-akincilari",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "Malazgirt Akıncıları - 1071 temalı kalabalık koşucusu (iOS + Android, Capacitor)",
   "scripts": {
