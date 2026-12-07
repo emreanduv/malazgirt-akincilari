@@ -1,7 +1,6 @@
-1923 levels: the game is complete!
-• 10 new campaigns, 470 new levels: Tripolitania, Edirne, Gallipoli, Kut al-Amara, Eastern Front, İnönü, Sakarya, The Great Offensive, Road to İzmir
-• The grand finale at level 1923
-• 47 regions, 23 new giants, 11 new enemy units: machine-gun nests, ANZAC infantry, evzones, cavalry
-• 3 new bows: the Çanakkale, Sakarya and Kocatepe bows
-• Desert, snowy mountains, the shores of Gallipoli and the plains of the Aegean
+Introducing Free Raid!
+• New first tab, Free Raid: ride into a random level from any of the 1923 levels between 1071 and 1923, earn a raid score, beat your record and collect akçe
+• Your army is set up for that level's difficulty, so you can try Gallipoli, Sakarya or the Great Offensive right away
+• Stronger battle feel: the screen shakes and the phone vibrates on catapult stones, heavy clashes and when the fortress falls
+• Your campaign is in the second tab and continues where you left off
 Thanks to all our players!
