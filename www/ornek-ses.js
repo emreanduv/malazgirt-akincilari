@@ -22,7 +22,10 @@
     if (tampon[ad] || yukleniyor[ad]) return;
     var c = ctx(); if (!c) return;
     yukleniyor[ad] = true;
-    fetch(A.kok + ad + '.m4a').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    // iOS (Capacitor) ses uzantılı dosyaları HTTP olmayan yanıtla verir: fetch'te r.ok false, status 0 olur ama gövde tamdır.
+    // Bu yüzden r.ok'a değil gelen veriye bakılır (Malazgirt 2.1.0 TestFlight: müzik çalmıyordu).
+    fetch(A.kok + ad + (A.uzanti || '.m4a')).then(function (r) { if (!r.ok && r.status !== 0) throw 0; return r.arrayBuffer(); })
+      .then(function (b) { if (!b || b.byteLength < 64) throw 0; return b; })
       .then(function (b) {
         return new Promise(function (ok, no) { var p = c.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); });
       })

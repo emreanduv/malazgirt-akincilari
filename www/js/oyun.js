@@ -67,7 +67,7 @@ function audio() {
   MASTER = AC.createGain(); MASTER.gain.value = 0.8; MASTER.connect(comp);
   SFXG = AC.createGain(); SFXG.connect(MASTER); MUSG = AC.createGain(); MUSG.connect(MASTER); applyVolume();
   NOISE = AC.createBuffer(1, AC.sampleRate * 1.0, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  if (window.OrnekSes) { OrnekSes.kur({ ac: () => AC, sfx: () => SFXG, muzik: () => MUSG, kok: 'sesler/', onYukle: ['muzik-col', 'muzik-savas'], takim: { kilic: ['kilic1', 'kilic2', 'kilic3'], savur: ['savur1', 'savur2', 'savur3'], kin: ['kin1', 'kin2'], vurus: ['vurus1', 'vurus2', 'vurus3', 'vurus4'], carpma: ['carpma1', 'carpma2', 'carpma3'], tahta: ['tahta1', 'tahta2', 'tahta3'], akce: ['akce1', 'akce2'], tik: ['tik1'] } }); OrnekSes.yenile(); }
+  if (window.OrnekSes) { OrnekSes.kur({ ac: () => AC, sfx: () => SFXG, muzik: () => MUSG, kok: 'sesler/', uzanti: '.ses', onYukle: ['muzik-col', 'muzik-savas'], takim: { kilic: ['kilic1', 'kilic2', 'kilic3'], savur: ['savur1', 'savur2', 'savur3'], kin: ['kin1', 'kin2'], vurus: ['vurus1', 'vurus2', 'vurus3', 'vurus4'], carpma: ['carpma1', 'carpma2', 'carpma3'], tahta: ['tahta1', 'tahta2', 'tahta3'], akce: ['akce1', 'akce2'], tik: ['tik1'] } }); OrnekSes.yenile(); }
   return AC;
 }
 function unlockAudio() { if (!S.sound) return; const a = audio(); if (a && a.state === 'suspended') a.resume(); }

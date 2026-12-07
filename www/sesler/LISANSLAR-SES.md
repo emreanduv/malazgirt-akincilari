@@ -1,6 +1,6 @@
 # Ses ve müzik lisansları (Mr. Anduv! ortak ses kitaplığı)
 
-Bu klasördeki bütün dosyalar **CC0 1.0 (kamu malı)** lisanslıdır: ticari kullanım serbest, atıf şartı yok. Yine de kaynak ve yazar saygıyla yazılır. Dosyalar indirilip ses düzeyi eşitlendi (EBU R128, ffmpeg loudnorm) ve AAC (.m4a) biçimine çevrildi; iPhone, Android, masaüstü ve Quest tarayıcısında çalar. Eklenme: 6 Aralık 2026 (haftalık kalite taraması).
+Bu klasördeki bütün dosyalar **CC0 1.0 (kamu malı)** lisanslıdır: ticari kullanım serbest, atıf şartı yok. Yine de kaynak ve yazar saygıyla yazılır. Dosyalar indirilip ses düzeyi eşitlendi (EBU R128, ffmpeg loudnorm) ve AAC (.ses) biçimine çevrildi; iPhone, Android, masaüstü ve Quest tarayıcısında çalar. Eklenme: 6 Aralık 2026 (haftalık kalite taraması).
 
 | Dosya | Kaynak dosya | Paket / eser | Yazar | Lisans | Adres |
 |---|---|---|---|---|---|
