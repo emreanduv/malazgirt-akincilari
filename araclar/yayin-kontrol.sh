@@ -31,4 +31,11 @@ if python3 araclar/turkce-yazi-kontrol.py; then :; else hata=1; fi
 if grep -q 'bildirim-ortak.js' www/index.html && grep -q 'BildirimOrtak.basari' www/js/oyun.js && grep -q 'local-notifications' package.json; then echo "✓ oyunun dünyasından bildirim (G109)"; else echo "::error::Bildirim eksik (bildirim-ortak.js, BildirimOrtak.basari, @capacitor/local-notifications)"; HATA=1; hata=1; fi
 if grep -q 'ses-kurtarici.js' www/index.html && grep -q 'W.sesKurtar = later' www/ses-kurtarici.js && grep -q 'SesKoruyucu.shared.baslat' ios/App/App/AppDelegate.swift && grep -q 'window.sesKurtar' android/app/src/main/java/com/anduv/malazgirt/MainActivity.java; then echo "✓ ses koruyucu (JS + iOS + Android)"; else echo "::error::Ses koruyucu eksik (ses-kurtarici.js, AppDelegate SesKoruyucu, MainActivity onResume)"; HATA=1; hata=1; fi
 # ses koruyucu sonu
+# G94: bütün betiklerin söz dizimi (bozuk bir dosya mağazaya gidemez)
+sozdizimi=0; for f in www/*.js www/js/*.js; do node --check "$f" 2>/dev/null || { echo "::error::Söz dizimi hatası: $f"; sozdizimi=1; }; done
+[ $sozdizimi -eq 0 ] && echo "✓ betiklerin söz dizimi (node --check)" || hata=1
+# G117: oyun hissi (sarsıntı + vuruş duraklaması)
+if grep -q 'his.js' www/index.html && grep -q 'His.olcek' www/js/oyun.js; then echo "✓ oyun hissi (G117)"; else echo "::error::Oyun hissi eksik (his.js, His.olcek)"; hata=1; fi
+# G82: açılış serbest modda
+if grep -q 'id="tFree"' www/index.html && grep -q "S.tab = 'free'" www/js/oyun.js; then echo "✓ açılış serbest modda (G82)"; else echo "::error::Serbest Akın sekmesi eksik (G82)"; hata=1; fi
 [ $hata -eq 0 ] && echo "Yayın kontrolü geçti." || { echo "Yayın kontrolü BAŞARISIZ — derleme durduruldu."; exit 1; }

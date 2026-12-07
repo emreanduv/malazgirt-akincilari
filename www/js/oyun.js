@@ -19,7 +19,7 @@ const NL = M.NL, NSF = M.SEFERLER.length;
 
 /* ================= KAYIT ================= */
 const SKEY = 'malazgirt-akincilari-v1';
-const SURUM = '2.0.6';
+const SURUM = '2.1.0';
 const D = window.DIL, t = D.t, HOST = D.HOST;
 const FREE_LIMIT = 100;   // mobilde yeni oyuncu için ücretsiz bölüm sayısı (ilk iki sefer); gerisi Tam Sürüm
 // 1.5'ten önce oynayanlar bulundukları yerden bir sonraki eşiğe kadar ücretsiz devam eder (ör. 244. bölümdeki oyuncu 250'ye kadar)
@@ -40,6 +40,9 @@ for (let i = S.stars.length - 1; i >= 0; i--) if (S.stars[i]) { if (S.unlocked <
 if (DEMO) S.freeLim = FREE_LIMIT;
 else if (!S.freeLim) { S.freeLim = FREE_STEPS.find(m => m >= S.unlocked) || NL; setTimeout(persist, 0); }
 const freeLim = () => S.freeLim || FREE_LIMIT;
+// G82 Serbest Akın: ilk sekme ve varsayılan mod serbest; rekor ve akın sayısı cihazda
+if (!S.free || typeof S.free !== 'object') S.free = { best: 0, n: 0, last: 0 };
+if (S.tab !== 'free' && S.tab !== 'sefer') S.tab = 'free';
 // Akıncı Rehberi: hangi ipuçları gösterildi. Güncellemeyle gelen eski oyuncuya ilk bölümlerin temel ipuçları gösterilmez.
 if (!S.tips || typeof S.tips !== 'object') {
   S.tips = {};
@@ -652,7 +655,7 @@ function darbe(guc) {
   if (!best) { noise(0.06, 0.05, 1400); return false; }
   M.hitObj(G, best, M.totalPow(G) * 0.5 * (guc || 1));
   const hx = best.t === 'squad' ? best.x : G.x, hz = Math.min(front - 1, best.z + (best.d || 1) / 2);
-  puff(hx, 1.2, hz, 1.6); SFX.tick(); noise(0.09, 0.09, 420);
+  puff(hx, 1.2, hz, 1.6); SFX.tick(); noise(0.09, 0.09, 420); if (window.His && !(window.VR && VR.on)) His.olay('kucuk');
   return true;
 }
 const sipahiGozu = () => window.VR && VR.on ? !!VR.ride : S.view === 'sipahi' && (mode === 'play' || mode === 'dying');
@@ -903,12 +906,19 @@ const starHtml = (n, total = 3) => { let s = ''; for (let k = 0; k < total; k++)
 
 /* ================= OYUN DURUMU ================= */
 let G = null, mode = 'menu', paused = false, hintT = 0, camX = 0, camZ = 0, lastRes = null, firstWin = false;
-function startGame(i) {
-  G = M.newGame(i, S.up); buildLevelView(G); camX = 0; camZ = 0;
-  mode = 'play'; paused = false; hintT = i === 0 && !S.tips.move ? 99 : 0; dragSum = 0; coachHide();
+let FREE = false;   // G82 Serbest Akın: 1923 bölümün herhangi birinden rastgele bir akın, ilerlemeye dokunmaz, puan ve akçe kazandırır
+function freeUp(i) { const n = M.nominalUp(i), u = {}; for (const k in n) u[k] = Math.max(S.up[k] || 0, Math.round(n[k])); return u; }
+function startFree(i) {
+  if (i == null) { let k = 0; do { i = Math.floor(Math.random() * NL); k++; } while (k < 20 && S.free.last && Math.abs(i - S.free.last) < 50); }
+  S.free.last = i; startGame(i, true);
+}
+function startGame(i, free) {
+  FREE = !!free && !MAC;
+  G = M.newGame(i, FREE ? freeUp(i) : S.up); buildLevelView(G); camX = 0; camZ = 0;
+  mode = 'play'; paused = false; hintT = (i === 0 || FREE) && !S.tips.move ? 99 : 0; dragSum = 0; coachHide();
   show(null); $('hLvl').textContent = t('Bölüm {n}', { n: i + 1 }); updateWeapon();
   drumOn = true; drumT = 0.3; unlockAudio();
-  if (MAC) { $('hLvl').textContent = MAC.bk + ' – ' + MAC.rk; banner(MAC.bk + ' ordusu', MAC.rk + ' kalesine'); } else banner(G.L.ad, M.REGIONS[G.L.reg].ad);
+  if (MAC) { $('hLvl').textContent = MAC.bk + ' – ' + MAC.rk; banner(MAC.bk + ' ordusu', MAC.rk + ' kalesine'); } else if (FREE) { const SF = M.SEFERLER[M.seferOf(i)]; $('hLvl').textContent = t('Serbest Akın'); banner(t('Serbest Akın'), SF.ad + ' · ' + SF.yil); } else banner(G.L.ad, M.REGIONS[G.L.reg].ad);
 }
 function previewLevel(i) { G = M.newGame(i, S.up); buildLevelView(G); camX = 0; camZ = 0; mode = 'menu'; drumOn = false; }
 function updateWeapon() { const w = M.WEAPONS[G.wTier]; $('weapon').innerHTML = w.ad + '<small>×' + D.dec(w.m) + '</small>'; arrowMat.color.set(w.c); }
@@ -925,24 +935,25 @@ window.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.code ==
 window.addEventListener('keyup', e => { if (['ArrowLeft', 'ArrowRight'].includes(e.key) || e.code === 'KeyA' || e.code === 'KeyD') keyDir = 0; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !paused) pause(true); });
 
+const HIS = (k) => { if (window.His && !(window.VR && VR.on)) His.olay(k); };   // G117 oyun hissi: sarsıntı + vuruş duraklaması + titreşim (VR'da kapalı)
 function handleEvents() {
   for (const e of G.events) {
     switch (e.type) {
       case 'gain': popup('+' + e.v, e.x, 1.8, e.z); SFX.gain(); break;
       case 'loot': popup(t('+{n} akçe', { n: e.v }), e.x, 3, e.z, 'gold'); SFX.buy(); break;
       case 'tas': { const v = VIEW.objs.get(e.o); if (v) { v.g.visible = false; } puff(e.o.x, .8, e.o.z, 3.4); puff(e.o.x + 1, 1.2, e.o.z, 2.4); if (!ornek('carpma', { ses: 0.7, hiz: 0.7 })) noise(0.3, 0.2, 300); tone(90, 0.3, 'sine', 0.15, 0.5);
-        if (e.v) { lossShown += e.v; popup('−' + e.v, G.x, 2.6, G.z, 'bad'); if (navigator.vibrate) try { navigator.vibrate(40); } catch (x) {} } break; }
-      case 'gate': { popup((e.d >= 0 ? '+' : '') + e.d, e.x, 2.5, e.z - 1, e.d >= 0 ? '' : 'bad'); e.d >= 0 ? SFX.good() : SFX.bad(); const v = VIEW.gates.find(v => v.gt === e.g); if (v) { v.anim = e.g.idx; v.t = 0; } break; }
+        HIS('buyuk'); if (e.v) { lossShown += e.v; popup('−' + e.v, G.x, 2.6, G.z, 'bad'); } break; }
+      case 'gate': { popup((e.d >= 0 ? '+' : '') + e.d, e.x, 2.5, e.z - 1, e.d >= 0 ? '' : 'bad'); e.d >= 0 ? SFX.good() : (SFX.bad(), HIS('kucuk')); const v = VIEW.gates.find(v => v.gt === e.g); if (v) { v.anim = e.g.idx; v.t = 0; } break; }
       case 'weapon': popup(M.WEAPONS[e.w].ad + '!', e.x, 3, e.z, 'gold'); SFX.weapon(); updateWeapon(); break;
       case 'hero': popup(t('Altın Alp katıldı!'), e.x, 3.2, e.z, 'gold'); if (G.heroes >= 3) achieve('ALP3'); SFX.hero(); break;
       case 'troops': popup(t('+{n} akıncı', { n: e.v }), e.x, 3, e.z, 'gold'); SFX.good(); break;
       case 'gulleWarn': tone(70, 0.25, 'sine', 0.12, 0.4); noise(0.2, 0.12, 200); break;
-      case 'crash': lossShown += e.v; popup((e.gecit ? t('Sıkıştı −') : e.hendek ? t('Hendek −') : e.gulle ? t('Gülle −') : '−') + e.v, e.x, 2.4, e.z, 'bad'); SFX.crash(); if (navigator.vibrate) try { navigator.vibrate(30); } catch (x) {} break;
-      case 'break': { const v = VIEW.objs.get(e.o); if (v) v.die = 0.3; puff(e.o.x, 1, e.o.z, 2.4); puff(e.o.x + .6, 1.4, e.o.z, 1.8); SFX.break(); break; }
+      case 'crash': lossShown += e.v; popup((e.gecit ? t('Sıkıştı −') : e.hendek ? t('Hendek −') : e.gulle ? t('Gülle −') : '−') + e.v, e.x, 2.4, e.z, 'bad'); SFX.crash(); HIS(e.v >= 20 || e.gulle ? 'buyuk' : 'orta'); break;
+      case 'break': { const v = VIEW.objs.get(e.o); if (v) v.die = 0.3; puff(e.o.x, 1, e.o.z, 2.4); puff(e.o.x + .6, 1.4, e.o.z, 1.8); SFX.break(); HIS('orta'); break; }
       case 'hit': SFX.tick(); if (Math.random() < .4) puff(e.x + (Math.random() - .5) * 2, .8, e.z, .9); break;
       case 'clash': SFX.tick(); if (Math.random() < .5) puff(e.x + (Math.random() - .5) * 2.5, .9, e.z, 1.4); break;
       case 'bossHit': if (Math.random() < .3) { puff(e.x + (Math.random() - .5) * 2, 1, e.z, 1.6); if (!ornek('vurus', { ses: 0.4, ara: 0.12 })) noise(0.1, 0.06, 600); } break;
-      case 'win': VIEW.fort.banners.forEach(b => { b.material.map = flagTex; b.material.needsUpdate = true; }); VIEW.fort.gate.visible = false; davul(0, true); break;
+      case 'win': HIS('buyuk'); VIEW.fort.banners.forEach(b => { b.material.map = flagTex; b.material.needsUpdate = true; }); VIEW.fort.gate.visible = false; davul(0, true); break;
     }
   }
 }
@@ -961,8 +972,27 @@ function macFinish(win) {
     show('lose'); sadHorn();
   }
 }
+function freeFinish(win) {
+  mode = 'over'; drumOn = false;
+  const score = Math.round(G.kills + G.count * 5 + (win ? 500 + G.loot : 0)), gain = Math.round(M.rewardOf(G, win, false) * 0.5);
+  const rekor = score > (S.free.best || 0); if (rekor) S.free.best = score; S.free.n = (S.free.n || 0) + 1; S.coins += gain; persist();
+  lastRes = { i: G.i, win, stars: 0, gain, free: true };
+  const SF = M.SEFERLER[M.seferOf(G.i)], yer = SF.ad + ' · ' + SF.yil + '<br>' + G.L.ad;
+  const sat = t('Akın puanı') + ': <b>' + fmt(score) + '</b>' + (rekor ? ' · <span class="hint">' + t('Yeni rekor!') + '</span>' : '<br>' + t('Rekorun') + ': <b>' + fmt(S.free.best) + '</b>');
+  if (win) {
+    $('wTitle').textContent = t('ZAFER!'); $('wStars').innerHTML = ''; $('wEpi').hidden = true;
+    $('wStats').innerHTML = yer + '<br>' + sat + '<br>' + t('Dağıtılan düşman askeri') + ': <b>' + fmt(G.kills) + '</b>';
+    $('wGain').textContent = gain; $('wNext').textContent = t('YENİ AKIN');
+    show('win'); fanfare();
+    if (window.BildirimOrtak) (BildirimOrtak.basari(), window.Titresim && Titresim.basari());
+  } else {
+    $('lTip').innerHTML = yer + '<br>' + sat; $('lGain').textContent = gain;
+    show('lose'); sadHorn();
+  }
+}
 function finish(win) {
   if (MAC) { macFinish(win); return; }
+  if (FREE) { freeFinish(win); return; }
   mode = 'over'; drumOn = false;
   const i = G.i, before = S.stars[i] || 0;
   firstWin = win && !before;
@@ -1015,7 +1045,9 @@ function openCamp(from) { campFrom = from; show('camp'); }
 const nextLevel = () => Math.min(NL - 1, S.unlocked - 1);
 function renderMenu() {
   const i = nextLevel(); $('mCoins').textContent = S.coins; $('mStars').textContent = t('{a} / {b} yıldız', { a: totalStars(), b: NL * 3 });
-  $('bPlaySub').textContent = t('Bölüm {n}', { n: i + 1 }) + ' · ' + M.LEVELS[i].ad; $('creditEn').textContent = D.lang === 'en' ? 'A Mr. Anduv! production.' : '';
+  const fr = S.tab === 'free' && !MAC; $('tFree').setAttribute('aria-selected', fr); $('tSefer').setAttribute('aria-selected', !fr); $('tFree').parentNode.hidden = !!MAC;
+  $('bPlayTxt').textContent = fr ? t('AKINA ÇIK') : t('SEFERE ÇIK');
+  $('bPlaySub').textContent = fr ? (S.free.best ? t('Rekor: {n}', { n: fmt(S.free.best) }) : t('1071\'den 1923\'e rastgele bir akın')) : t('Bölüm {n}', { n: i + 1 }) + ' · ' + M.LEVELS[i].ad; $('creditEn').textContent = D.lang === 'en' ? 'A Mr. Anduv! production.' : '';
   $('bCamp').classList.toggle('notify', canUpgrade());
 }
 let regionSel = -1, seferSel = -1;
@@ -1082,7 +1114,8 @@ function openBrief(i) {
 function pause(on) { if (mode !== 'play') return; paused = on; drag = false; if (on) coachHide(); show(on ? 'pause' : null); drumOn = !on; }
 
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { SFX.click(); const g = b.dataset.go; if (g === 'menu') { previewLevel(nextLevel()); } show(g); }));
-$('bPlay').addEventListener('click', () => { unlockAudio(); SFX.click(); openBrief(nextLevel()); });
+$('bPlay').addEventListener('click', () => { unlockAudio(); SFX.click(); if (S.tab === 'free' && !MAC) startFree(); else openBrief(nextLevel()); });
+['tFree', 'tSefer'].forEach(id => $(id).addEventListener('click', () => { SFX.click(); S.tab = id === 'tFree' ? 'free' : 'sefer'; persist(); renderMenu(); }));
 $('bLevels').addEventListener('click', () => { SFX.click(); regionSel = -1; seferSel = -1; show('levels'); });
 $('sPrev').addEventListener('click', () => { SFX.click(); seferSel = Math.max(0, seferSel - 1); regionSel = M.SEFR0[seferSel]; renderLevels(); });
 $('sNext').addEventListener('click', () => { SFX.click(); seferSel = Math.min(NSF - 1, seferSel + 1); regionSel = M.SEFR0[seferSel]; renderLevels(); });
@@ -1100,12 +1133,12 @@ $('setView').addEventListener('click', e => { const v = e.target.dataset && e.ta
 window.addEventListener('keydown', e => { if (e.code === 'KeyV' && mode === 'play') setView(S.view === 'sipahi' ? 'kus' : 'sipahi'); if (e.key === ' ' && sipahiGozu()) { e.preventDefault(); darbe(); } });
 drawViewBtn();
 $('pResume').addEventListener('click', () => { SFX.click(); pause(false); });
-$('pRestart').addEventListener('click', () => { SFX.click(); startGame(G.i); });
+$('pRestart').addEventListener('click', () => { SFX.click(); startGame(G.i, FREE); });
 $('pMenu').addEventListener('click', () => { SFX.click(); previewLevel(nextLevel()); show('menu'); });
-$('wNext').addEventListener('click', () => { SFX.click(); if (lastRes.i >= NL - 1) { seferSel = NSF - 1; regionSel = M.SEFR0[NSF - 1]; show('levels'); } else openBrief(lastRes.i + 1); });
-$('wRetry').addEventListener('click', () => { SFX.click(); startGame(lastRes.i); });
+$('wNext').addEventListener('click', () => { SFX.click(); if (lastRes.free) { startFree(); return; } if (lastRes.i >= NL - 1) { seferSel = NSF - 1; regionSel = M.SEFR0[NSF - 1]; show('levels'); } else openBrief(lastRes.i + 1); });
+$('wRetry').addEventListener('click', () => { SFX.click(); startGame(lastRes.i, lastRes.free); });
 $('wMenu').addEventListener('click', () => { SFX.click(); previewLevel(nextLevel()); show('menu'); });
-$('lRetry').addEventListener('click', () => { SFX.click(); startGame(lastRes.i); });
+$('lRetry').addEventListener('click', () => { SFX.click(); if (lastRes.free) startFree(); else startGame(lastRes.i); });
 $('lCamp').addEventListener('click', () => { SFX.click(); briefI = lastRes.i; openCamp('brief'); });
 $('lMenu').addEventListener('click', () => { SFX.click(); previewLevel(nextLevel()); show('menu'); });
 
@@ -1356,7 +1389,7 @@ function frame(now) {
     if (darbeT > 0) darbeT -= dt; darbeK = Math.max(0, darbeK - dt * 5);
     if (mode === 'play' && !paused) {
       G.tx += keyDir * 12 * dt;
-      M.step(G, dt * coachSlow()); handleEvents(); coachTick(dt); drumLoop(dt);
+      M.step(G, dt * coachSlow() * (window.His ? His.olcek() : 1)); handleEvents(); coachTick(dt); drumLoop(dt);
       if (hintT > 50 && (dragSum > 140 || keyDir)) { hintT = 0; S.tips.move = 1; persist(); popup(t('Harika!'), G.x, 3, G.z, 'gold'); }   // ilk bölüm: kaydırmayı öğrenene kadar ipucu kalır
       if (hintT > 0 && hintT < 50) { hintT -= dt; } $('hint').hidden = !(hintT > 0);
       if (G.state === 'win' && mode === 'play') finish(true);
@@ -1383,6 +1416,8 @@ function frame(now) {
     if (showBubble) { const p = sipahiGozu() ? { vis: true, x: window.innerWidth * 0.3, y: window.innerHeight * 0.88 } : toScreen(G.x, 2.4 + (G.heroes ? 2.6 : 0), G.z); b.hidden = !p.vis; b.style.left = p.x + 'px'; b.style.top = p.y + 'px'; const label = fmt(G.count) + (G.heroes ? '<small>+' + G.heroes + ' Alp</small>' : ''); if (b.innerHTML !== label) b.innerHTML = label; } else b.hidden = true;
     $('progFill').style.width = (M.progress(G) * 100).toFixed(1) + '%';
   }
+  const sk = window.His && !(window.VR && VR.on) && G && (mode === 'play' || mode === 'dying') ? His.ofset(0.35) : null;
+  if (sk) { camera.position.x += sk.x; camera.position.y += sk.y; }
   renderer.render(scene, camera);
   if (!renderer.xr.isPresenting) requestAnimationFrame(frame);
 }

@@ -10,7 +10,7 @@ const CAP = window.Capacitor && window.Capacitor.isNativePlatform && window.Capa
 /* ---------- arayüz sözlüğü (Türkçe anahtar → İngilizce) ---------- */
 const UI = {
   'Bölüm {n}': 'Level {n}', 'Bölüm {a} / {b}': 'Level {a} / {b}', '← Kaydır →': '← Swipe →', 'akçe': 'coins', '{a} / {b} yıldız': '{a} / {b} stars',
-  'SEFERE ÇIK': 'MARCH OUT', 'Bölümler': 'Levels', 'Ordugâh': 'Camp', 'Sefer Haritası': 'Campaign Map',
+  'SEFERE ÇIK': 'MARCH OUT', 'Serbest Akın': 'Free Raid', 'Sefer': 'Campaign', 'AKINA ÇIK': 'RIDE OUT', 'YENİ AKIN': 'NEW RAID', 'Akın puanı': 'Raid score', 'Yeni rekor!': 'New record!', 'Rekorun': 'Your record', 'Rekor: {n}': 'Record: {n}', '1071\'den 1923\'e rastgele bir akın': 'A random raid from 1071 to 1923', 'Bölümler': 'Levels', 'Ordugâh': 'Camp', 'Sefer Haritası': 'Campaign Map',
   'Akçe her zaferle gelir. İlk zafer tam ödül, tekrar oynadığın bölümler üçte bir ödül verir. Takıldığın yerde eski bölümleri yıldızlamak da iyi gelir.':
     'Coins come with every victory. A first win pays in full; replayed levels pay a third. When you get stuck, earning stars on old levels helps too.',
   'Önce Ordugâh: geliştirme hazır': 'Camp first: an upgrade is ready', 'SAVAŞA BAŞLA': 'TO BATTLE', 'Mola': 'Paused', 'DEVAM': 'CONTINUE', 'Yeniden': 'Restart', 'Menü': 'Menu',

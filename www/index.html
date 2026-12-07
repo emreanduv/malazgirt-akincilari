@@ -80,6 +80,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .alt{border:0;border-radius:16px;padding:10px 18px 6px;font-weight:800;font-size:21px;color:#fff;background:linear-gradient(180deg,#2bb9be,var(--tq-d));box-shadow:0 5px 0 #0b4f53}
 .alt:active{transform:translateY(4px);box-shadow:0 1px 0 #0b4f53}
 .alt.dark{background:linear-gradient(180deg,#2c5590,var(--lapis));box-shadow:0 5px 0 var(--lapis-d)}
+.modtab{display:flex;gap:6px;background:rgba(18,42,75,.85);border:2px solid rgba(255,255,255,.22);border-radius:16px;padding:4px}.modtab button{flex:1;border:0;border-radius:12px;padding:8px 6px 5px;font-weight:800;font-size:17px;background:transparent;color:#fff8ea}.modtab button[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--paper-d)}
 .row{display:flex;gap:12px}.row>*{flex:1;min-width:0}
 .notify{position:relative}.notify::after{content:'';position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:#e23b3b;border:2px solid #fff8ea;animation:ping 1.2s ease-in-out infinite}
 @keyframes ping{50%{transform:scale(1.3)}}
@@ -242,7 +243,8 @@ body.vr-on #hud,body.vr-on #weapon,body.vr-on #bubble,body.vr-on #pops,body.vr-o
   <div class="spacer"></div>
   <div class="stack">
     <div class="meta"><div class="pill"><b class="akce"></b><span id="mCoins">0</span> <span data-t>akçe</span></div><div class="pill" id="mStars">0 / 150 yıldız</div></div>
-    <button class="big" id="bPlay" data-t>SEFERE ÇIK<small id="bPlaySub">Bölüm 1 · Halep Kapısı</small></button>
+    <div class="modtab" role="tablist"><button role="tab" id="tFree" data-t>Serbest Akın</button><button role="tab" id="tSefer" data-t>Sefer</button></div>
+    <button class="big" id="bPlay"><span id="bPlayTxt" data-t>SEFERE ÇIK</span><small id="bPlaySub">Bölüm 1 · Halep Kapısı</small></button>
     <div class="row"><button class="alt" id="bLevels" data-t>Bölümler</button><button class="alt dark" id="bCamp" data-t>Ordugâh</button></div>
     <div class="row"><button class="alt dark mini" id="bHelp" data-t>Nasıl Oynanır</button><button class="alt dark mini" id="bShare" data-t>Arkadaşına öner</button></div>
     <button class="fullchip" id="bFull" hidden><span aria-hidden="true">★ </span><span data-t>Tam Sürüm</span></button>
@@ -381,7 +383,7 @@ body.vr-on #hud,body.vr-on #weapon,body.vr-on #bubble,body.vr-on #pops,body.vr-o
 <script src="js/dil.js"></script>
 <script src="js/vr.js"></script>
 <script src="ornek-ses.js"></script>
-<script src="js/oyun.js"></script>
+<script src="his.js"></script><script src="js/oyun.js"></script>
 <script src="bildirim-ortak.js"></script>
 <script src="bildirim-paket.js"></script>
 <script>/* Ekran uyanık kalsın (web, PWA, VR tarayıcı): dokunulmasa da kararmasın */(function(){var k=null;function al(){try{if(!k&&navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(x){k=x;x.addEventListener('release',function(){k=null;});}).catch(function(){});}catch(e){}}['pointerdown','keydown','touchend'].forEach(function(e){addEventListener(e,al,{passive:true});});document.addEventListener('visibilitychange',al);al();})();</script>
