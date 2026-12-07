@@ -31,7 +31,7 @@ man = {
             {'src': 'ikon-512.png', 'sizes': '512x512', 'type': 'image/png'},
             {'src': 'ikon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]
 }
-json.dump(man, open(os.path.join(oyun, 'manifest.webmanifest'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+json.dump(man, open(os.path.join(oyun, 'manifest.webmanifest'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 
 p = os.path.join(oyun, 'index.html'); h = open(p, encoding='utf-8').read()
 ek = '<script>window.QUEST_SURUM=1</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#12305a">'
@@ -47,6 +47,6 @@ except (OSError, ValueError): liste = []
 liste = [x for x in liste if x.get('target', {}).get('package_name') != PAKET]
 liste.insert(0, {'relation': ['delegate_permission/common.handle_all_urls'],
                  'target': {'namespace': 'android_app', 'package_name': PAKET, 'sha256_cert_fingerprints': [sha]}})
-json.dump(liste, open(al, 'w', encoding='utf-8'), indent=1)
+json.dump(liste, open(al, 'w', encoding='utf-8'), indent=2)
 open(os.path.join(out, '.nojekyll'), 'a').close()
 print('hazır:', oyun)
