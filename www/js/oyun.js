@@ -132,7 +132,7 @@ drawSnd();
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-function applyQuality(first) { const q = S.q; renderer.setPixelRatio(q === 'dusuk' ? 1 : Math.min(window.devicePixelRatio || 1, q === 'orta' ? 1.5 : 2)); renderer.shadowMap.enabled = q !== 'dusuk'; renderer.shadowMap.needsUpdate = true; if (!first) resize(); }
+function applyQuality(first) { const q = S.q; renderer.setPixelRatio(q === 'dusuk' ? 1 : Math.min(window.devicePixelRatio || 1, q === 'orta' ? 1.5 : 2)); renderer.shadowMap.enabled = q !== 'dusuk'; renderer.shadowMap.needsUpdate = true; if (!first) { resize(); foeGolge(); } }
 applyQuality(true);
 window.VRINFO = () => { let vis = 0; scene.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) vis++; }); const by = {}; const cnt = (g, k) => { let n = 0; g.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) n++; }); by[k] = (by[k] || 0) + n; }; scene.children.forEach((c, i) => cnt(c, c === world ? 'world' : c === levelGroup ? 'level' : (c.type + (c.isGroup ? i : '')))); return { by, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, shadow: renderer.shadowMap.enabled, vis, prog: renderer.info.programs.length }; };   // performans ölçümü (VR testleri)
 const scene = new THREE.Scene();
@@ -283,162 +283,150 @@ const BATAKLIK = { sky: 0xd2dcd4, ground: 0x7e9a64, hill: [0x6a8a52, 0x76945a, 0
 /* geometri yardımcıları: renkli parçaları tek geometriye birleştir (az çizim çağrısı) */
 const _q = new THREE.Quaternion(), _e = new THREE.Euler();
 function Mx(x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) { return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), _q.clone().setFromEuler(_e.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)); }
-function P(geo, color, m) {
+function P(geo, color, m, leg) {
   const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(m); const n = g.attributes.position.count, c = new Float32Array(n * 3), col = new THREE.Color(color);
   const py = g.attributes.position.array;
   // 2.2: tepe ışığı / ayak gölgesi (ortam kapanması): yere yakın köşeler koyu, üst kısımlar aydınlık; hacim hissi verir, ek çizim maliyeti yok
   for (let i = 0; i < n; i++) { const f = 0.66 + 0.34 * Math.min(1, Math.max(0, py[i * 3 + 1] / 1.5)); c[i * 3] = col.r * f; c[i * 3 + 1] = col.g * f; c[i * 3 + 2] = col.b * f; }
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g;
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const lg = new Float32Array(n * 4); if (leg) for (let i = 0; i < n; i++) lg.set(leg, i * 4); g.setAttribute('leg', new THREE.BufferAttribute(lg, 4));
+  return g;
 }
 function merge(parts) {
   let n = 0; parts.forEach(p => n += p.attributes.position.count);
-  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3); let o = 0;
-  parts.forEach(p => { pos.set(p.attributes.position.array, o * 3); nor.set(p.attributes.normal.array, o * 3); col.set(p.attributes.color.array, o * 3); o += p.attributes.position.count; });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeBoundingSphere(); return g;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), lg = new Float32Array(n * 4); let o = 0;
+  parts.forEach(p => { pos.set(p.attributes.position.array, o * 3); nor.set(p.attributes.normal.array, o * 3); col.set(p.attributes.color.array, o * 3); lg.set(p.attributes.leg.array, o * 4); o += p.attributes.position.count; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('leg', new THREE.BufferAttribute(lg, 4)); g.computeBoundingSphere(); return g;
 }
 const BOX = (w, h, d) => new THREE.BoxGeometry(w, h, d), CYL = (a, b, h, s) => new THREE.CylinderGeometry(a, b, h, s), SPH = (r, a, b) => new THREE.SphereGeometry(r, a, b), CONE = (r, h, s) => new THREE.ConeGeometry(r, h, s);
 
-// Akıncı: firuze kaftan, sarık-miğfer, kırmızı tepelik, sırtında sadak, elinde yay (2.2: kepenek, çizme, altın kuşak, kılıç, sadakta oklar, sakal)
-const akinciG = merge([
-  P(BOX(.13, .2, .17), 0x2a1c14, Mx(-.08, .1, .01)), P(BOX(.13, .2, .17), 0x2a1c14, Mx(.08, .1, .01)),          // çizmeler
-  P(BOX(.28, .26, .19), 0x4a3424, Mx(0, .32, 0)),                                                               // şalvar
-  P(CYL(.17, .27, .52, 7), ARMY1, Mx(0, .66, 0)),
-  P(CYL(.218, .218, .07, 7), ARMY2, Mx(0, .5, 0)), P(BOX(.06, .06, .04), 0xfff0b0, Mx(0, .5, -.22)),          // kuşak ve tokası
-  P(BOX(.38, .12, .22), ARMY1D, Mx(0, .88, 0)),
-  P(BOX(.4, .62, .05), ARMY1D, Mx(0, .6, .14, 1, 1, 1, -.12, 0, 0)),                                           // kepenek (sırtta)
-  P(SPH(.14, 7, 5), 0xe2b68c, Mx(0, 1.03, 0)),
-  P(CONE(.1, .14, 5), 0x2a1a12, Mx(0, .92, -.08, 1, 1, 1, Math.PI, 0, 0)),                                      // sakal
-  P(CYL(.18, .18, .07, 7), 0xf3ead6, Mx(0, 1.1, 0)),
-  P(CONE(.17, .36, 7), 0xd5dbe0, Mx(0, 1.3, 0)),
-  P(CONE(.035, .16, 4), 0xc8303a, Mx(0, 1.54, 0)),
-  P(new THREE.TorusGeometry(.3, .025, 3, 8, Math.PI), 0x6b3e1f, Mx(-.27, .74, -.06, 1, 1, 1, 0, -Math.PI / 2, Math.PI / 2)),
-  P(BOX(.012, .6, .012), 0xf2efe6, Mx(-.27, .74, -.06)),
-  P(BOX(.1, .38, .1), 0x7a4a24, Mx(.09, .8, .2, 1, 1, 1, 0.3, 0, 0)),
-  ...[-.025, .025].map(x => P(BOX(.03, .1, .03), 0xf2efe6, Mx(.09 + x, 1.03, .27, 1, 1, 1, 0.3, 0, 0))),        // sadakta ok yelekleri
-  P(BOX(.03, .05, .42), 0xb8c2cc, Mx(.24, .45, .02, 1, 1, 1, .5, 0, 0)), P(BOX(.05, .05, .1), 0xe3a92b, Mx(.24, .54, -.16))   // kılıç ve kabzası
-]);
-// Bizans piyadesi: kızıl tunik, pullu zırh, tüylü miğfer, kalkan
-function piyadeG(body = FOE1, armor = 0x8e9aa3) {
-  return merge([
-    P(BOX(.3, .42, .2), 0x2a2226, Mx(0, .21, 0)),
-    P(CYL(.18, .27, .52, 7), body, Mx(0, .66, 0)),
-    P(BOX(.36, .3, .24), armor, Mx(0, .8, 0)),
-    P(SPH(.14, 7, 5), 0xe0b08a, Mx(0, 1.03, 0)),
-    P(new THREE.SphereGeometry(.17, 7, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0x6f7880, Mx(0, 1.06, 0)),
-    P(BOX(.03, .13, .28), 0xc8303a, Mx(0, 1.23, 0)),
-    P(BOX(.07, .52, .4), FOE2, Mx(.3, .66, -.04)),
-    P(SPH(.06, 6, 4), 0xe3a92b, Mx(.35, .66, -.04))
-  ]);
+/* ================= MODELLER (2.2: yuvarlak gövdeler, sarıklı miğfer, gerçek at, yürüyen bacaklar) =================
+ * Bütün askerler tek "insan" gövdesinden, bütün atlılar tek "at" gövdesinden kurulur; renk, miğfer, zırh, kalkan ve silah seçenektir.
+ * Bacak köşelerine "leg" niteliği yazılır (genlik, evre, kalça yüksekliği, kalça z); gölgelendirici bacakları kalçadan sallar:
+ * yayalar yürür, atlar dörtnala koşar. Her örneğin evresi konumundan gelir (aynı adımı atmazlar). Çizim maliyeti değişmez. */
+const _B = new THREE.Matrix4();
+function Pb(geo, color, m, leg) { return P(geo, color, _B.clone().multiply(m), leg); }
+const CYLo = (a, b, h, n) => new THREE.CylinderGeometry(a, b, h, n, 1, true);   // kapaksız silindir (görünmeyen kapaklar çizilmez)
+const LATHE = (pts, seg) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+const KAFTAN_ETEK = LATHE([[.04, .34], [.235, .36], [.2, .52], [.175, .68], [.2, .85], [.13, .95], [.02, .97]], 7);
+const KAFTAN_KISA = LATHE([[.04, .44], [.2, .45], [.18, .58], [.17, .7], [.2, .85], [.13, .95], [.02, .97]], 7);
+const MIG_KUBBE = LATHE([[.13, 0], [.125, .07], [.09, .15], [.035, .19], [0, .2]], 7);
+const MIG_SIVRI = LATHE([[.132, 0], [.125, .07], [.09, .14], [.04, .18], [.01, .22], [0, .26]], 7);   // akıncı börk-miğferi: yuvarlak gövde, kısa uç
+const MIG_KONI = LATHE([[.13, 0], [.1, .1], [.05, .2], [0, .27]], 7);
+function insan(o, B) {
+  o = Object.assign({ ten: 0xe2b68c, kaftan: ARMY1, kaftanD: null, pantolon: 0x4a3424, cizme: 0x2a1c14, kusak: ARMY2, mig: 'akinci', migRenk: 0x9aa6b2, sarik: 0xeee2c8, sorguc: 0xc8303a,
+    zirh: null, kalkan: null, silah: 'yay', sakal: 0x2a1a12, pelerin: null, sadak: false, canta: null, kisa: false, oturan: false }, o);
+  _B.copy(B || new THREE.Matrix4()); const kD = o.kaftanD || dk(o.kaftan, .72), p = [];
+  if (o.oturan) {   // at sırtında: uyluk öne, baldır atın yanından aşağı
+    [-1, 1].forEach(s => { p.push(Pb(CYLo(.07, .065, .3, 5), o.pantolon, Mx(s * .15, .4, -.1, 1, 1, 1, Math.PI / 2 - .2, 0, 0)));
+      p.push(Pb(CYLo(.06, .055, .34, 5), o.cizme, Mx(s * .22, .18, -.2, 1, 1, 1, .15, 0, s * -.15))); });
+  } else {
+    [[-1, 0], [1, Math.PI]].forEach(([s, ph]) => { const L = [1, ph, .44, 0];
+      p.push(Pb(CYLo(.075, .06, .3, 5), o.pantolon, Mx(s * .085, .29, 0), L));
+      p.push(Pb(CYLo(.062, .07, .16, 5), o.cizme, Mx(s * .085, .08, 0), L));
+      p.push(Pb(BOX(.1, .05, .17), o.cizme, Mx(s * .085, .025, -.04), L)); });
+  }
+  p.push(Pb(o.kisa ? KAFTAN_KISA : KAFTAN_ETEK, o.kaftan, Mx(0, 0, 0)));
+  p.push(Pb(CYLo(.192, .192, .06, 7), o.kusak, Mx(0, .63, 0)));
+  if (o.zirh) { p.push(Pb(CYLo(.2, .19, .24, 7), o.zirh, Mx(0, .78, 0))); p.push(Pb(SPH(.09, 5, 3), o.zirh, Mx(-.2, .87, 0, 1, .8, 1))); p.push(Pb(SPH(.09, 5, 3), o.zirh, Mx(.2, .87, 0, 1, .8, 1))); }
+  else [-1, 1].forEach(s => p.push(Pb(SPH(.08, 5, 3), kD, Mx(s * .2, .87, 0, 1, .85, 1))));
+  if (o.pelerin) p.push(Pb(new THREE.CylinderGeometry(.21, .3, .62, 5, 1, true, -1.15, 2.3), o.pelerin, Mx(0, .6, .02)));
+  // kollar: sol kol öne (yay, kalkan), sağ kol hafif öne (mızrak, kılıç)
+  const kol = (s, a, len) => { const dy = -Math.cos(a), dz = -Math.sin(a), x = s * .22;
+    p.push(Pb(CYLo(.055, .045, len, 5), kD, Mx(x, .87 + dy * len / 2, dz * len / 2, 1, 1, 1, a, 0, 0)));
+    p.push(Pb(SPH(.045, 4, 3), o.ten, Mx(x, .87 + dy * len, dz * len))); return [x, .87 + dy * len, dz * len]; };
+  const elL = kol(-1, o.silah === 'yay' ? 1.15 : o.silah === 'tufek' ? 1.0 : .6, .36), elR = kol(1, o.silah === 'tufek' ? .9 : .45, .36);
+  p.push(Pb(CYLo(.055, .065, .08, 5), o.ten, Mx(0, .98, 0)));
+  p.push(Pb(SPH(.115, 7, 5), o.ten, Mx(0, 1.08, 0)));
+  if (o.sakal) p.push(Pb(SPH(.085, 5, 3), o.sakal, Mx(0, 1.02, -.055, 1, .9, .8)));
+  // başlık
+  const hy = 1.12, mr = o.migRenk;
+  if (o.mig === 'akinci') { p.push(Pb(new THREE.TorusGeometry(.115, .042, 4, 8), o.sarik, Mx(0, hy + .01, 0, 1, 1, 1, Math.PI / 2, 0, 0))); p.push(Pb(MIG_SIVRI, mr, Mx(0, hy + .01, 0)));
+    p.push(Pb(SPH(.025, 3, 2), ARMY2, Mx(0, hy + .27, 0))); p.push(Pb(CONE(.03, .2, 4), o.sorguc, Mx(0, hy + .32, .06, 1, 1, 1, .5, 0, 0))); }
+  else if (o.mig === 'kubbe') { p.push(Pb(MIG_KUBBE, mr, Mx(0, hy - .02, 0))); if (o.tuy) p.push(Pb(BOX(.03, .1, .26), o.tuy, Mx(0, hy + .2, 0))); }
+  else if (o.mig === 'koni') { p.push(Pb(MIG_KONI, mr, Mx(0, hy - .01, 0))); p.push(Pb(BOX(.025, .12, .025), mr, Mx(0, hy - .04, -.125))); }
+  else if (o.mig === 'kova') { p.push(Pb(CYL(.135, .13, .26, 8), mr, Mx(0, hy + .06, 0))); p.push(Pb(BOX(.2, .025, .02), 0x1a1a1a, Mx(0, hy + .06, -.13))); }
+  else if (o.mig === 'sapka') { p.push(Pb(CYL(.2, .2, .025, 10), mr, Mx(0, hy + .02, 0))); p.push(Pb(LATHE([[.12, 0], [.12, .08], [.09, .13], [0, .14]], 8), mr, Mx(0, hy + .02, 0))); }
+  else if (o.mig === 'kep') { p.push(Pb(LATHE([[.125, 0], [.125, .07], [.1, .11], [0, .12]], 8), mr, Mx(0, hy - .01, 0))); p.push(Pb(BOX(.18, .02, .09), dk(mr, .7), Mx(0, hy, -.12))); }
+  else if (o.mig === 'kalpak') { p.push(Pb(CYL(.13, .125, .2, 8), mr, Mx(0, hy + .07, 0))); }
+  else p.push(Pb(LATHE([[.125, 0], [.12, .06], [.08, .12], [0, .14]], 8), mr, Mx(0, hy - .02, 0)));   // börk / takke
+  // sırt
+  if (o.sadak) { p.push(Pb(CYLo(.05, .045, .4, 5), 0x7a4a24, Mx(.09, .82, .2, 1, 1, 1, .3, 0, 0))); [-.02, .02].forEach(x => p.push(Pb(BOX(.025, .1, .03), 0xf2efe6, Mx(.09 + x, 1.04, .27, 1, 1, 1, .3, 0, 0)))); }
+  if (o.canta) p.push(Pb(BOX(.26, .26, .12), o.canta, Mx(0, .8, .19)));
+  // kalkan
+  const k = o.kalkan;
+  if (k) { if (k.tip === 'yuvarlak') { p.push(Pb(CYL(.2, .2, .035, 9), k.renk, Mx(elL[0] - .04, elL[1] + .06, elL[2] - .05, 1, 1, 1, Math.PI / 2, 0, 0))); p.push(Pb(SPH(.05, 4, 3), k.arma || ARMY2, Mx(elL[0] - .04, elL[1] + .06, elL[2] - .08))); }
+    else { const w = k.tip === 'dortgen' ? .5 : .32, h = k.tip === 'dortgen' ? .72 : .52; p.push(Pb(BOX(w, h, .04), k.renk, Mx(elL[0] + .02, elL[1] + .02, elL[2] - .06)));
+      if (k.arma) { p.push(Pb(BOX(w * .8, .05, .045), k.arma, Mx(elL[0] + .02, elL[1] + .08, elL[2] - .07))); p.push(Pb(BOX(.05, h * .8, .045), k.arma, Mx(elL[0] + .02, elL[1] + .02, elL[2] - .07))); } } }
+  // silah
+  const s = o.silah;
+  if (s === 'yay') { p.push(Pb(new THREE.TorusGeometry(.3, .018, 3, 8, Math.PI), 0x6b3e1f, Mx(elL[0], elL[1], elL[2] + .28, 1, 1, 1, 0, Math.PI / 2, -Math.PI / 2))); p.push(Pb(BOX(.01, .6, .01), 0xf2efe6, Mx(elL[0], elL[1], elL[2] + .28)));
+    p.push(Pb(BOX(.03, .05, .4), 0xb8c2cc, Mx(.24, .46, .02, 1, 1, 1, .5, 0, 0))); }
+  else if (s === 'mizrak') { p.push(Pb(CYL(.018, .018, 1.7, 4), 0x6b4a2b, Mx(elR[0], elR[1] + .45, elR[2]))); p.push(Pb(CONE(.035, .16, 4), 0xd5dbe0, Mx(elR[0], elR[1] + 1.38, elR[2]))); }
+  else if (s === 'balta') { p.push(Pb(CYL(.02, .02, 1.2, 4), 0x5b3a1e, Mx(elR[0], elR[1] + .3, elR[2]))); p.push(Pb(BOX(.04, .26, .3), 0xb9c2cc, Mx(elR[0], elR[1] + .82, elR[2] - .12))); }
+  else if (s === 'kilic') p.push(Pb(BOX(.03, .5, .05), 0xd5dbe0, Mx(elR[0], elR[1] + .25, elR[2] - .05, 1, 1, 1, -.3, 0, 0)));
+  else if (s === 'tufek') { p.push(Pb(CYL(.022, .03, .95, 5), 0x3a3a40, Mx(0, elL[1] + .05, -.2, 1, 1, 1, Math.PI / 2 - .25, 0, 0))); p.push(Pb(BOX(.06, .1, .32), 0x5b3a1e, Mx(.05, elR[1] + .02, elR[2] + .05, 1, 1, 1, -.25, 0, 0))); }
+  else if (s === 'arbalet') { p.push(Pb(BOX(.07, .07, .55), 0x5b3a1e, Mx(0, elL[1] + .04, -.25))); p.push(Pb(BOX(.6, .035, .04), 0x3a2a1a, Mx(0, elL[1] + .06, -.48))); }
+  return p;
 }
-const okcuG = merge([
-  P(BOX(.28, .42, .2), 0x3a2d22, Mx(0, .21, 0)),
-  P(CYL(.16, .25, .52, 7), MAC ? FOE1 : 0x9e3a2e, Mx(0, .66, 0)),
-  P(SPH(.14, 7, 5), 0xe0b08a, Mx(0, 1.03, 0)),
-  P(CYL(.12, .17, .12, 7), 0x6b4a2b, Mx(0, 1.12, 0)),
-  P(new THREE.TorusGeometry(.32, .025, 4, 10, Math.PI), 0x4a2a14, Mx(.25, .8, -.12, 1, 1, 1, 0, Math.PI / 2, Math.PI / 2)),
-  P(BOX(.1, .4, .1), 0x5b3a1e, Mx(-.1, .82, .16, 1, 1, 1, .3, 0, 0))
-]);
-const varangG = merge([
-  P(BOX(.34, .46, .22), 0x24262b, Mx(0, .23, 0)),
-  P(CYL(.2, .3, .58, 8), MAC ? dk(FOE1, .8) : 0x7a2030, Mx(0, .72, 0)),
-  P(BOX(.42, .34, .28), 0x5c6670, Mx(0, .88, 0)),
-  P(SPH(.15, 7, 5), 0xd9a882, Mx(0, 1.12, 0)),
-  P(CONE(.19, .34, 8), 0x8d98a3, Mx(0, 1.33, 0)),
-  P(BOX(.05, .1, .02), 0x8d98a3, Mx(0, 1.12, -.16)),
-  P(BOX(.06, 1.1, .06), 0x5b3a1e, Mx(.36, .9, -.1)),
-  P(BOX(.05, .3, .32), 0xb9c2cc, Mx(.36, 1.38, -.22))
-]);
-// Katafrakt: zırhlı at ve süvari
-const katafraktG = merge([
-  P(BOX(.46, .5, 1.2), 0x3b2a20, Mx(0, .95, 0)),
-  P(BOX(.5, .36, 1.24), 0x8a949e, Mx(0, 1.02, 0)),
-  ...[[-.16, .45], [.16, .45], [-.16, -.45], [.16, -.45]].map(([x, z]) => P(BOX(.12, .7, .12), 0x2b1f18, Mx(x, .35, z))),
-  P(BOX(.24, .5, .3), 0x3b2a20, Mx(0, 1.35, -.62, 1, 1, 1, -.5, 0, 0)),
-  P(BOX(.2, .22, .44), 0x8a949e, Mx(0, 1.58, -.8, 1, 1, 1, -.2, 0, 0)),
-  P(CYL(.15, .2, .5, 7), MAC ? FOE1 : 0x8e2a35, Mx(0, 1.55, .05)),
-  P(BOX(.32, .26, .24), 0xaab3bb, Mx(0, 1.62, .05)),
-  P(SPH(.13, 7, 5), 0xe0b08a, Mx(0, 1.9, .05)),
-  P(CONE(.15, .3, 7), 0x8a949e, Mx(0, 2.08, .05)),
-  P(BOX(.04, .04, 1.6), 0x6b4a2b, Mx(.24, 1.55, -.5)),
-  P(CONE(.04, .18, 4), 0xd5dbe0, Mx(.24, 1.55, -1.38, 1, 1, 1, -Math.PI / 2, 0, 0))
-]);
-// Hafif süvari (Akrit ve benzerleri): at, tunik, yuvarlak kalkan, mızrak
+// at: oval gövde, göğüs ve sağrı, kıvrık boyun, yele, kuyruk, mafsallı bacaklar (dörtnala)
+function at(o) {
+  o = Object.assign({ renk: 0x6a3a1e, bacak: null, yele: 0x1e140e, ortu: null, kenar: 0xe3a92b, zirh: null, toynak: 0x241812 }, o);
+  _B.identity(); const c = o.renk, cb = o.bacak || dk(c, .82), p = [];
+  p.push(Pb(SPH(1, 8, 6), c, Mx(0, 1.0, 0, .25, .27, .56)));
+  p.push(Pb(SPH(1, 7, 5), c, Mx(0, .99, -.36, .23, .27, .25)));
+  p.push(Pb(SPH(1, 7, 5), c, Mx(0, 1.03, .36, .245, .26, .27)));
+  const a = -.78, nd = [0, Math.cos(a), Math.sin(a)], nb = [0, 1.08, -.46], nc = [0, nb[1] + nd[1] * .29, nb[2] + nd[2] * .29];
+  p.push(Pb(CYLo(.1, .16, .58, 6), c, Mx(0, nc[1], nc[2], 1, 1, 1, a, 0, 0)));
+  p.push(Pb(BOX(.04, .56, .07), o.yele, Mx(0, nc[1] + .06, nc[2] + .09, 1, 1, 1, a, 0, 0)));
+  const poll = [0, nb[1] + nd[1] * .58, nb[2] + nd[2] * .58], ha = 1.16, hd = [0, -Math.cos(ha), -Math.sin(ha)];
+  p.push(Pb(CYL(.1, .065, .38, 6), c, Mx(0, poll[1] + hd[1] * .19, poll[2] + hd[2] * .19, 1, 1, 1, ha, 0, 0)));
+  p.push(Pb(SPH(.07, 5, 3), dk(c, .6), Mx(0, poll[1] + hd[1] * .38, poll[2] + hd[2] * .38)));   // burun
+  [-1, 1].forEach(s => { p.push(Pb(CONE(.03, .11, 4), c, Mx(s * .045, poll[1] + .07, poll[2] + .03))); p.push(Pb(SPH(.018, 3, 2), 0x101010, Mx(s * .075, poll[1] - .05, poll[2] - .09))); });
+  p.push(Pb(CONE(.09, .6, 5), o.yele, Mx(0, .86, .74, 1, 1, 1, 2.55, 0, 0)));
+  // bacaklar: kalça .82; ön sol 0, ön sağ .6, arka sol π, arka sağ π+.6 (dörtnala)
+  [[-1, -.38, 0], [1, -.38, .6], [-1, .38, Math.PI], [1, .38, Math.PI + .6]].forEach(([s, z, ph]) => { const L = [1, ph, .82, z], x = s * .13;
+    p.push(Pb(CYLo(.08, .05, .38, 5), cb, Mx(x, .63, z), L));
+    p.push(Pb(CYLo(.045, .04, .36, 5), cb, Mx(x, .27, z), L));
+    p.push(Pb(CYL(.05, .058, .08, 5), o.toynak, Mx(x, .04, z), L)); });
+  if (o.zirh) { p.push(Pb(new THREE.CylinderGeometry(.3, .3, 1.05, 8, 1, true), o.zirh, Mx(0, .98, 0, 1, 1, 1, Math.PI / 2, 0, 0))); p.push(Pb(BOX(.2, .22, .3), o.zirh, Mx(0, poll[1] - .08, poll[2] - .12, 1, 1, 1, -.4, 0, 0))); }
+  if (o.ortu) { p.push(Pb(new THREE.CylinderGeometry(.285, .285, .74, 7, 1, true, -Math.PI * .55, Math.PI * 1.1), o.ortu, Mx(0, .98, .05, 1, 1, 1, Math.PI / 2, 0, 0)));
+    p.push(Pb(new THREE.CylinderGeometry(.29, .29, .05, 7, 1, true, -Math.PI * .55, Math.PI * 1.1), o.kenar, Mx(0, .98, .42, 1, 1, 1, Math.PI / 2, 0, 0))); }
+  p.push(Pb(BOX(.3, .08, .34), 0x3a2416, Mx(0, 1.27, .05)));                                     // eyer
+  [-.06, .06].forEach(x => p.push(Pb(BOX(.012, .012, .5), 0x2a1a10, Mx(x, 1.36, -.5, 1, 1, 1, .45, 0, 0))));   // dizgin
+  return p;
+}
+function atli(atO, biniciO) { const B = new THREE.Matrix4().makeTranslation(0, .82, .05); return [...at(atO), ...insan(Object.assign({ oturan: true }, biniciO), B)]; }
+
+const akinciG = merge(insan({ sadak: true, pelerin: ARMY1D }));
+// Bizans piyadesi: kızıl tunik, pullu zırh, tüylü kubbe miğfer, uzun kalkan, mızrak
+function piyadeG(body = FOE1, armor = 0x8e9aa3) { return merge(insan({ kaftan: body, zirh: armor, mig: 'kubbe', migRenk: 0x6f7880, tuy: 0xc8303a, kalkan: { tip: 'uzun', renk: FOE2, arma: 0xe3a92b }, silah: 'mizrak', sakal: 0x3a2a1a, ten: 0xe0b08a, kisa: true })); }
+const okcuG = merge(insan({ kaftan: MAC ? FOE1 : 0x9e3a2e, mig: 'kep', migRenk: 0x6b4a2b, silah: 'yay', sadak: true, ten: 0xe0b08a, kisa: true }));
+const varangG = merge(insan({ kaftan: MAC ? dk(FOE1, .8) : 0x7a2030, zirh: 0x5c6670, mig: 'koni', migRenk: 0x8d98a3, silah: 'balta', sakal: 0xc89a50, ten: 0xd9a882, pelerin: 0x3a2a24, kisa: true }));
+const katafraktG = merge(atli({ renk: 0x3b2a20, zirh: 0x8a949e }, { kaftan: MAC ? FOE1 : 0x8e2a35, zirh: 0xaab3bb, mig: 'koni', migRenk: 0x8a949e, silah: 'mizrak', ten: 0xe0b08a, sakal: 0x3a2a1a }));
 function hafifAtliG(c) {
-  c = Object.assign({ at: 0x7a4a2a, bacak: 0x4a2e1c, bas: 0x6a3e22, tunik: 0xa83a2e, kalkan: 0xd8b040, mig: 0x8a949e }, c);
-  return merge([
-    P(BOX(.42, .46, 1.15), c.at, Mx(0, .92, 0)),
-    ...[[-.15, .43], [.15, .43], [-.15, -.43], [.15, -.43]].map(([x, z]) => P(BOX(.11, .7, .11), c.bacak, Mx(x, .35, z))),
-    P(BOX(.22, .46, .28), c.at, Mx(0, 1.3, -.6, 1, 1, 1, -.5, 0, 0)),
-    P(BOX(.18, .2, .4), c.bas, Mx(0, 1.52, -.78, 1, 1, 1, -.2, 0, 0)),
-    P(BOX(.5, .1, .5), c.tunik, Mx(0, 1.2, .05)),
-    P(CYL(.15, .2, .5, 7), c.tunik, Mx(0, 1.5, .05)),
-    P(SPH(.13, 7, 5), 0xe0b08a, Mx(0, 1.85, .05)),
-    P(CYL(.1, .15, .16, 7), c.mig, Mx(0, 1.98, .05)),
-    P(CYL(.24, .24, .05, 10), c.kalkan, Mx(-.24, 1.5, .05, 1, 1, 1, 0, 0, Math.PI / 2)),
-    P(BOX(.035, .035, 1.7), 0x6b4a2b, Mx(.22, 1.55, -.45)),
-    P(CONE(.04, .18, 4), 0xd5dbe0, Mx(.22, 1.55, -1.38, 1, 1, 1, -Math.PI / 2, 0, 0))
-  ]);
+  c = Object.assign({ at: 0x7a4a2a, bacak: null, tunik: 0xa83a2e, kalkan: 0xd8b040, mig: 0x8a949e }, c);
+  return merge(atli({ renk: c.at, bacak: c.bacak }, { kaftan: c.tunik, mig: 'kubbe', migRenk: c.mig, kalkan: { tip: 'yuvarlak', renk: c.kalkan }, silah: 'mizrak', ten: 0xe0b08a, sakal: 0x3a2a1a }));
 }
-// Ağır süvari (Şövalye ve benzerleri): örtülü at, kova miğfer, uzun kalkan, mızrak
 function agirAtliG(c) {
   c = Object.assign({ ortu: 0xe8e2d2, tunik: 0x2c4f8f, kalkan: 0x2c4f8f, arma: 0xf0b232 }, c);
-  return merge([
-    P(BOX(.48, .52, 1.25), 0x4a3020, Mx(0, .96, 0)),
-    P(BOX(.56, .5, 1.34), c.ortu, Mx(0, .9, 0)),
-    ...[[-.17, .46], [.17, .46], [-.17, -.46], [.17, -.46]].map(([x, z]) => P(BOX(.12, .66, .12), 0x2b1f18, Mx(x, .33, z))),
-    P(BOX(.24, .5, .3), c.ortu, Mx(0, 1.36, -.64, 1, 1, 1, -.5, 0, 0)),
-    P(BOX(.2, .22, .44), c.ortu, Mx(0, 1.6, -.82, 1, 1, 1, -.2, 0, 0)),
-    P(CYL(.16, .21, .52, 7), c.tunik, Mx(0, 1.58, .05)),
-    P(BOX(.3, .26, .24), 0x9aa3ad, Mx(0, 1.68, .05)),
-    P(BOX(.26, .3, .26), 0xaab3bb, Mx(0, 1.98, .05)),
-    P(BOX(.27, .04, .04), 0x1a1a1a, Mx(0, 2.0, -.08)),
-    P(BOX(.06, .5, .34), c.kalkan, Mx(-.27, 1.55, -.02)),
-    P(BOX(.065, .2, .1), c.arma, Mx(-.3, 1.62, -.02)),
-    P(BOX(.04, .04, 1.8), 0x6b4a2b, Mx(.24, 1.6, -.55)),
-    P(CONE(.045, .2, 4), 0xd5dbe0, Mx(.24, 1.6, -1.5, 1, 1, 1, -Math.PI / 2, 0, 0)),
-    ...(c.kanat ? [P(BOX(.05, 1.0, .12), 0x6b4a2b, Mx(0, 2.15, .24, 1, 1, 1, .25, 0, 0)), P(BOX(.12, .9, .26), 0xf4f0e6, Mx(0, 2.25, .34, 1, 1, 1, .25, 0, 0))] : [])
-  ]);
+  const p = atli({ renk: 0x4a3020, ortu: c.ortu, kenar: c.arma }, { kaftan: c.tunik, zirh: 0x9aa3ad, mig: 'kova', migRenk: 0xaab3bb, kalkan: { tip: 'uzun', renk: c.kalkan, arma: c.arma }, silah: 'mizrak', sakal: 0 });
+  if (c.kanat) p.push(P(BOX(.05, 1.0, .12), 0x6b4a2b, Mx(0, 2.15, .3, 1, 1, 1, .25, 0, 0)), P(BOX(.12, .9, .26), 0xf4f0e6, Mx(0, 2.25, .4, 1, 1, 1, .25, 0, 0)));
+  return merge(p);
 }
-// Batılı piyade (Haçlı, Latin, Katalan, Sırp): tunik, örme zırh, burun korumalı miğfer, uzun kalkan
+// Batılı piyade: ortaçağda kalkan ve mızrak; tüfek çağında (c.tufek) tüfek ve sırt çantası
 function batiPiyadeG(c) {
   c = Object.assign({ tunik: 0x2c4f8f, zirh: 0x9aa3ad, kalkan: 0xe8e2d2, arma: 0xc8303a, mig: 0x9aa3ad }, c);
-  return merge([
-    P(BOX(.3, .42, .2), 0x2a2226, Mx(0, .21, 0)),
-    P(CYL(.18, .27, .52, 7), c.tunik, Mx(0, .66, 0)),
-    P(BOX(.36, .3, .24), c.zirh, Mx(0, .82, 0)),
-    P(SPH(.14, 7, 5), 0xe6c09a, Mx(0, 1.03, 0)),
-    c.sapka ? P(CYL(.24, .24, .04, 10), c.mig, Mx(0, 1.14, 0)) : P(CONE(.17, .28, 7), c.mig, Mx(0, 1.2, 0)),
-    c.sapka ? P(CYL(.13, .15, .14, 8), c.mig, Mx(0, 1.2, 0)) : P(BOX(.03, .12, .03), c.mig, Mx(0, 1.04, -.14)),
-    P(BOX(.06, .62, .34), c.kalkan, Mx(.3, .62, -.04)),
-    P(BOX(.065, .16, .1), c.arma, Mx(.33, .7, -.04))
-  ]);
+  if (c.tufek) return merge(insan({ kaftan: c.tunik, kaftanD: dk(c.tunik, .8), pantolon: dk(c.zirh, .8), mig: c.sapka ? 'kep' : 'kubbe', migRenk: c.mig, silah: 'tufek', canta: c.kalkan, sakal: 0, ten: 0xe6c09a, kisa: true, kusak: dk(c.kalkan, .9) }));
+  return merge(insan({ kaftan: c.tunik, zirh: c.zirh, mig: c.sapka ? 'sapka' : 'koni', migRenk: c.mig, kalkan: { tip: 'uzun', renk: c.kalkan, arma: c.arma }, silah: 'mizrak', sakal: 0x5a3a1a, ten: 0xe6c09a, kisa: true, kusak: 0x3a2a1a }));
 }
-// Uzaktan atıcı (arbaletçi, tüfekçi)
 function aticiG(c) {
   c = Object.assign({ tunik: 0x3a5a8a, silah: 'arbalet' }, c);
-  return merge([
-    P(BOX(.28, .42, .2), 0x2e2a26, Mx(0, .21, 0)),
-    P(CYL(.16, .25, .52, 7), c.tunik, Mx(0, .66, 0)),
-    P(SPH(.14, 7, 5), 0xe6c09a, Mx(0, 1.03, 0)),
-    P(new THREE.SphereGeometry(.16, 7, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0x8a949e, Mx(0, 1.06, 0)),
-    ...(c.silah === 'tufek'
-      ? [P(CYL(.035, .045, .9, 6), 0x3a3a40, Mx(0, .9, -.35, 1, 1, 1, Math.PI / 2, 0, 0)), P(BOX(.08, .1, .3), 0x5b3a1e, Mx(0, .86, .05))]
-      : [P(BOX(.1, .1, .6), 0x5b3a1e, Mx(0, .86, -.3)), P(BOX(.62, .05, .05), 0x3a2a1a, Mx(0, .88, -.56))])
-  ]);
+  return merge(insan({ kaftan: c.tunik, mig: 'kubbe', migRenk: 0x8a949e, silah: c.silah === 'tufek' ? 'tufek' : 'arbalet', sakal: 0, ten: 0xe6c09a, kisa: true, kusak: 0x3a2a1a }));
 }
 const akritG = hafifAtliG({}), sovalyeG = agirAtliG({}), frankG = batiPiyadeG({}), arbaletG = aticiG({});
 // Kalkanlı ağır piyade: büyük dikdörtgen kalkan, uzun mızrak
-const kalkanliG = merge([
-  P(BOX(.32, .44, .22), 0x24262b, Mx(0, .22, 0)),
-  P(CYL(.19, .28, .54, 7), (MAC ? FOE1 : 0x8e2a35), Mx(0, .68, 0)),
-  P(BOX(.4, .32, .26), 0xa8925a, Mx(0, .84, 0)),
-  P(SPH(.14, 7, 5), 0xd9a882, Mx(0, 1.06, 0)),
-  P(CONE(.18, .3, 8), 0xa8925a, Mx(0, 1.25, 0)),
-  P(BOX(.62, .82, .06), (MAC ? FOE2 : 0x9b1f27), Mx(0, .66, -.26)),
-  P(BOX(.5, .08, .07), 0xe3a92b, Mx(0, .66, -.29)),
-  P(BOX(.08, .7, .07), 0xe3a92b, Mx(0, .66, -.29)),
-  P(BOX(.04, 1.6, .04), 0x5b3a1e, Mx(.3, .95, -.1))
-]);
+const kalkanliG = merge(insan({ kaftan: MAC ? FOE1 : 0x8e2a35, zirh: 0xa8925a, mig: 'koni', migRenk: 0xa8925a, kalkan: { tip: 'dortgen', renk: MAC ? FOE2 : 0x9b1f27, arma: 0xe3a92b }, silah: 'mizrak', ten: 0xd9a882, sakal: 0x3a2a1a, kisa: true }));
 const alanG = hafifAtliG({ at: 0x5a4030, tunik: 0x4a6a3a, kalkan: 0x8a6a3a, mig: 0x6a6a70 });
 const macarG = hafifAtliG({ at: 0x3a2a20, tunik: 0x2a7a3a, kalkan: 0xc8303a, mig: 0x9aa3ad });
 const sirpSovalyeG = agirAtliG({ ortu: 0xa02a2a, tunik: 0xe8e2d2, kalkan: 0xa02a2a, arma: 0xe8e2d2 });
@@ -459,23 +447,23 @@ const muskeciG = aticiG({ tunik: 0x2a3a5a, silah: 'tufek' });
 const stradiotG = hafifAtliG({ at: 0x6a4a2a, tunik: 0xa0202a, kalkan: 0xd8b040, mig: 0x8a949e });
 const kanatliG = agirAtliG({ ortu: 0xa02a2a, tunik: 0xe8e2d2, kalkan: 0xe8e2d2, arma: 0xa02a2a, kanat: 1 });
 const kazakG = hafifAtliG({ at: 0x4a3020, tunik: 0x2a4a8a, kalkan: 0x6a4a2a, mig: 0x2a2a2a });
-const rusaskerG = batiPiyadeG({ tunik: 0x2a5a3a, zirh: 0x2a5a3a, kalkan: 0x2a5a3a, arma: 0xb02030, sapka: 1, mig: 0x1a1a1a });
-const grenadiyerG = batiPiyadeG({ tunik: 0x2a4a2a, zirh: 0xb02030, kalkan: 0x2a4a2a, arma: 0xd8b040, mig: 0xb02030 });
-const avusturyaG = batiPiyadeG({ tunik: 0xece6d6, zirh: 0xece6d6, kalkan: 0xece6d6, arma: 0xb02030, sapka: 1, mig: 0x1a1a1a });
-const fransizG = batiPiyadeG({ tunik: 0x2a3a9a, zirh: 0xece6d6, kalkan: 0x2a3a9a, arma: 0xb02030, sapka: 1, mig: 0x1a1a1a });
+const rusaskerG = batiPiyadeG({ tufek: 1, tunik: 0x2a5a3a, zirh: 0x2a5a3a, kalkan: 0x2a5a3a, arma: 0xb02030, sapka: 1, mig: 0x1a1a1a });
+const grenadiyerG = batiPiyadeG({ tufek: 1, tunik: 0x2a4a2a, zirh: 0xb02030, kalkan: 0x2a4a2a, arma: 0xd8b040, mig: 0xb02030 });
+const avusturyaG = batiPiyadeG({ tufek: 1, tunik: 0xece6d6, zirh: 0xece6d6, kalkan: 0xece6d6, arma: 0xb02030, sapka: 1, mig: 0x1a1a1a });
+const fransizG = batiPiyadeG({ tufek: 1, tunik: 0x2a3a9a, zirh: 0xece6d6, kalkan: 0x2a3a9a, arma: 0xb02030, sapka: 1, mig: 0x1a1a1a });
 const fransizSuvariG = agirAtliG({ ortu: 0x2a3a9a, tunik: 0x2a3a9a, kalkan: 0xd8b040, arma: 0xb02030 });
 const nisanciG = aticiG({ tunik: 0x3a4a3a, silah: 'tufek' });
-const yunanG = batiPiyadeG({ tunik: 0x2a5aa8, zirh: 0x2a5aa8, kalkan: 0x2a5aa8, arma: 0xece6d6, sapka: 1, mig: 0x2a2a3a });
+const yunanG = batiPiyadeG({ tufek: 1, tunik: 0x2a5aa8, zirh: 0x2a5aa8, kalkan: 0x2a5aa8, arma: 0xece6d6, sapka: 1, mig: 0x2a2a3a });
 // 1911–1923: haki ve gri-yeşil üniformalar (kalkan yerine sırt çantası rengi)
-const italyanG = batiPiyadeG({ tunik: 0x6a7258, zirh: 0x5e664c, kalkan: 0x4e5640, arma: 0x2a6a3a, sapka: 1, mig: 0x3a3e30 });
+const italyanG = batiPiyadeG({ tufek: 1, tunik: 0x6a7258, zirh: 0x5e664c, kalkan: 0x4e5640, arma: 0x2a6a3a, sapka: 1, mig: 0x3a3e30 });
 const italyanSuvariG = hafifAtliG({ at: 0x5a3a22, tunik: 0x6a7258, kalkan: 0x4e5640, mig: 0x3a3e30 });
-const bulgarG = batiPiyadeG({ tunik: 0x6e6450, zirh: 0x5e5644, kalkan: 0x4e4636, arma: 0xb02030, sapka: 1, mig: 0x4a4434 });
-const ingilizG = batiPiyadeG({ tunik: 0xa08a5a, zirh: 0x8e7a4e, kalkan: 0x7a6a44, arma: 0x8e7a4e, sapka: 1, mig: 0x6a6a4a });
-const anzakG = batiPiyadeG({ tunik: 0x9a8050, zirh: 0x8a7246, kalkan: 0x6e5c3a, arma: 0x8a7246, sapka: 1, mig: 0x8a7048 });
-const hintG = batiPiyadeG({ tunik: 0xa89060, zirh: 0x968052, kalkan: 0x7e6c46, arma: 0x968052, mig: 0xd8c8a0 });
+const bulgarG = batiPiyadeG({ tufek: 1, tunik: 0x6e6450, zirh: 0x5e5644, kalkan: 0x4e4636, arma: 0xb02030, sapka: 1, mig: 0x4a4434 });
+const ingilizG = batiPiyadeG({ tufek: 1, tunik: 0xa08a5a, zirh: 0x8e7a4e, kalkan: 0x7a6a44, arma: 0x8e7a4e, sapka: 1, mig: 0x6a6a4a });
+const anzakG = batiPiyadeG({ tufek: 1, tunik: 0x9a8050, zirh: 0x8a7246, kalkan: 0x6e5c3a, arma: 0x8a7246, sapka: 1, mig: 0x8a7048 });
+const hintG = batiPiyadeG({ tufek: 1, tunik: 0xa89060, zirh: 0x968052, kalkan: 0x7e6c46, arma: 0x968052, mig: 0xd8c8a0 });
 const hintSuvariG = hafifAtliG({ at: 0x6a4a2a, tunik: 0xa89060, kalkan: 0x7e6c46, mig: 0xd8c8a0 });
-const dagPiyadeG = batiPiyadeG({ tunik: 0x5a5a48, zirh: 0x4e4e3e, kalkan: 0x40402f, arma: 0x8a2a2a, sapka: 1, mig: 0x3a3a2e });
-const evzonG = batiPiyadeG({ tunik: 0x8a8460, zirh: 0x7a7452, kalkan: 0x605a40, arma: 0xb02030, mig: 0xb02030 });
+const dagPiyadeG = batiPiyadeG({ tufek: 1, tunik: 0x5a5a48, zirh: 0x4e4e3e, kalkan: 0x40402f, arma: 0x8a2a2a, sapka: 1, mig: 0x3a3a2e });
+const evzonG = batiPiyadeG({ tufek: 1, tunik: 0x8a8460, zirh: 0x7a7452, kalkan: 0x605a40, arma: 0xb02030, mig: 0xb02030 });
 const yunanSuvariG = hafifAtliG({ at: 0x5a3a20, tunik: 0x7a7a52, kalkan: 0x5a5a3c, mig: 0x4a4a3a });
 const mitralyozG = aticiG({ tunik: 0x6a6a50, silah: 'tufek' });
 const FOE_GEO = { piyade: piyadeG(), okcu: okcuG, katafrakt: katafraktG, varang: varangG, akrit: akritG, frank: frankG, arbalet: arbaletG, sovalye: sovalyeG, kalkanli: kalkanliG,
@@ -492,42 +480,42 @@ const ATLI_GEO = { katafrakt: katafraktG, akrit: akritG, sovalye: sovalyeG, alan
 // Sipahi: kızıl-altın çullu doru at, firuze kaftan, sorguçlu miğfer, yuvarlak kalkan, flamalı mızrak.
 // rider=false: binicisiz (Sipahi Gözü görünümünde oyuncu bu atın üstündedir; yalnızca eller ve dizginler görünür)
 function sipahiParts(rider) {
-  return [
-    P(BOX(.44, .48, 1.2), 0x6a3a1e, Mx(0, .94, 0)),
-    P(BOX(.5, .24, .78), 0xb3202a, Mx(0, 1.08, .1)), P(BOX(.51, .04, .79), 0xe3a92b, Mx(0, .96, .1)),
-    ...[[-.15, .45], [.15, .45], [-.15, -.45], [.15, -.45]].map(([x, z]) => P(BOX(.11, .72, .11), 0x3a2416, Mx(x, .36, z))),
-    P(BOX(.22, .5, .3), 0x6a3a1e, Mx(0, 1.34, -.62, 1, 1, 1, -.5, 0, 0)),
-    P(BOX(.18, .21, .42), 0x5a301a, Mx(0, 1.58, -.82, 1, 1, 1, -.2, 0, 0)),
-    P(BOX(.19, .07, .3), 0xd5dbe0, Mx(0, 1.7, -.84, 1, 1, 1, -.2, 0, 0)),
-    P(BOX(.06, .44, .12), 0x1a1210, Mx(0, 1.44, -.5, 1, 1, 1, -.5, 0, 0)),
-    P(BOX(.07, .5, .08), 0x1a1210, Mx(0, .86, .66, 1, 1, 1, .35, 0, 0)),
-    P(SPH(.07, 6, 4), 0xc8303a, Mx(0, 1.5, -.72)),
-    P(BOX(.035, .035, 2.0), 0x6b4a2b, Mx(.24, 1.5, -.5)),
-    P(CONE(.04, .2, 4), 0xd5dbe0, Mx(.24, 1.5, -1.6, 1, 1, 1, -Math.PI / 2, 0, 0)),
-    P(BOX(.012, .16, .34), 0xc8303a, Mx(.24, 1.58, -1.3)),
-    ...[-.1, .1].map(x => P(BOX(.02, .02, .5), 0x3a2416, Mx(x, 1.48, -.42, 1, 1, 1, .32, 0, 0))),
-    ...(rider ? [
-      P(BOX(.5, .14, .36), ARMY1D, Mx(0, 1.22, .02)),
-      P(CYL(.16, .21, .5, 7), ARMY1, Mx(0, 1.52, .02)),
-      P(CYL(.2, .2, .06, 7), ARMY2, Mx(0, 1.33, .02)),
-      P(SPH(.13, 7, 5), 0xe2b68c, Mx(0, 1.88, .02)),
-      P(CYL(.17, .17, .08, 7), 0xf3ead6, Mx(0, 1.96, .02)),
-      P(CONE(.15, .34, 7), 0xd5dbe0, Mx(0, 2.15, .02)),
-      P(BOX(.04, .24, .04), 0xc8303a, Mx(0, 2.4, .07, 1, 1, 1, .3, 0, 0)),
-      P(CYL(.24, .24, .05, 12), ARMY2, Mx(-.27, 1.5, .02, 1, 1, 1, 0, 0, Math.PI / 2)),
-      P(SPH(.06, 6, 4), 0xc8303a, Mx(-.3, 1.5, .02))
-    ] : [
-      ...[-.13, .13].map(x => P(SPH(.055, 6, 4), 0xe2b68c, Mx(x, 1.44, -.24))),
-      ...[-.13, .13].map(x => P(BOX(.09, .09, .3), ARMY1, Mx(x * 1.3, 1.48, -.08, 1, 1, 1, .4, 0, 0)))
-    ])
-  ];
+  const atO = { renk: 0x6a3a1e, ortu: 0xb3202a, kenar: 0xe3a92b };
+  if (!rider) { const p = at(atO); _B.identity();   // binicisiz: Sipahi Gözü'nde yalnızca eller ve dizgin görünür
+    [-.13, .13].forEach(x => { p.push(P(SPH(.055, 6, 4), 0xe2b68c, Mx(x, 1.44, -.24))); p.push(P(CYL(.05, .045, .32, 6), ARMY1, Mx(x * 1.3, 1.5, -.08, 1, 1, 1, 1.15, 0, 0))); });
+    return p; }
+  const p = atli(atO, { sadak: true, kalkan: { tip: 'yuvarlak', renk: ARMY2, arma: 0xc8303a }, silah: 'mizrak', pelerin: ARMY1D });
+  p.push(P(BOX(.01, .09, .2), 0xc8303a, Mx(.25, 2.5, -.2)));   // mızrak flaması
+  return p;
 }
 const sipahiG = merge(sipahiParts(true)), binekG = merge(sipahiParts(false));
+window.MODEL_TRIS = () => { const r = { akinci: akinciG, sipahi: sipahiG, piyade: FOE_GEO.piyade, sovalye: FOE_GEO.sovalye, italyan: FOE_GEO.italyan, akrit: FOE_GEO.akrit }; for (const k in r) r[k] = r[k].attributes.position.count / 3; return r; };
 // Serdar: ordunun önünde sancak taşıyan sipahi
 const serdarG = merge([...sipahiParts(true), P(BOX(.04, 2.3, .04), 0x5b3a1e, Mx(-.34, 2.3, .2)), P(BOX(.02, .6, .9), 0xb3202a, Mx(-.34, 3.05, .66)),
   P(BOX(.022, .07, .91), 0xe3a92b, Mx(-.34, 2.72, .66)), P(SPH(.07, 6, 4), 0xe3a92b, Mx(-.34, 3.48, .2))]);
-const armyMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-const goldMat = new THREE.MeshPhongMaterial({ color: 0xe8b33a, specular: 0xfff2b0, shininess: 90, emissive: 0x3d2800 });
+// bacak gölgelendiricisi: leg = (genlik, evre, kalça y, kalça z). Örnek evresi örneğin konumundan; uLeg.x genlik (0: duruş), uLeg.y adım hızı
+const legT = { value: 0 };
+function bacakli(mat, u) {
+  mat.onBeforeCompile = sh => { sh.uniforms.legT = legT; sh.uniforms.uLeg = u;
+    sh.vertexShader = 'uniform float legT; uniform vec2 uLeg; attribute vec4 leg;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      if (leg.x != 0.0) {
+        #ifdef USE_INSTANCING
+          float iph = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.3;
+        #else
+          float iph = 0.0;
+        #endif
+        float an = sin(legT * uLeg.y + iph + leg.y) * uLeg.x * leg.x, ca = cos(an), sa = sin(an);
+        float yy = transformed.y - leg.z, zz = transformed.z - leg.w;
+        transformed.y = leg.z + yy * ca - zz * sa; transformed.z = leg.w + yy * sa + zz * ca;
+      }`); };
+  mat.customProgramCacheKey = () => 'bacak';
+  return mat;
+}
+const armyLeg = { value: new THREE.Vector2(0, 11) }, foeLeg = { value: new THREE.Vector2(.35, 9) }, heroLeg = { value: new THREE.Vector2(0, 10) };
+const armyMat = bacakli(new THREE.MeshLambertMaterial({ vertexColors: true }), armyLeg);
+const foeMat = bacakli(new THREE.MeshLambertMaterial({ vertexColors: true }), foeLeg);
+const deadMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const goldMat = bacakli(new THREE.MeshPhongMaterial({ color: 0xe8b33a, specular: 0xfff2b0, shininess: 90, emissive: 0x3d2800 }), heroLeg);
 const dummy = new THREE.Object3D();
 function inst(g, m, n) { const im = new THREE.InstancedMesh(g, m, n); im.castShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; scene.add(im); return im; }
 const MAXC = 220, MAXE = 500, MAXA = 280;
@@ -536,7 +524,8 @@ const heroMesh = inst(akinciG, goldMat, M.MAX_HERO);
 const MAXS = 36, sipahiMesh = inst(sipahiG, armyMat, MAXS);   // ordunun dış halkasında atlı sipahiler
 const serdar = new THREE.Mesh(serdarG, armyMat), binek = new THREE.Mesh(binekG, armyMat);   // önde sancaklı serdar; Sipahi Gözü'nde oyuncunun atı
 serdar.castShadow = binek.castShadow = true; binek.visible = false; scene.add(serdar); scene.add(binek);
-const foeMesh = {}; for (const k in FOE_GEO) foeMesh[k] = inst(FOE_GEO[k], armyMat, MAXE);
+const foeMesh = {}; for (const k in FOE_GEO) foeMesh[k] = inst(FOE_GEO[k], foeMat, MAXE);
+const foeGolge = () => { for (const k in foeMesh) foeMesh[k].castShadow = S.q === 'yuksek'; }; foeGolge();   // kalabalık düşman gölgesi yalnız yüksek kalitede (telefonda üçgen yükü yarıya iner)
 const arrowMat = new THREE.MeshBasicMaterial({ color: M.WEAPONS[0].c });
 const arrowMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.07, .07, .8), arrowMat, MAXA); arrowMesh.frustumCulled = false; arrowMesh.count = 0; scene.add(arrowMesh);
 const foeArrowMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.06, .06, .7), new THREE.MeshBasicMaterial({ color: 0x6b1a14 }), 60); foeArrowMesh.frustumCulled = false; foeArrowMesh.count = 0; scene.add(foeArrowMesh);
@@ -955,7 +944,7 @@ function buildLevelView(G) {
       const B = M.BOSSES[o.id];
       const atli = !!M.FOES[B.tip].atli;
       const geo = atli ? ATLI_GEO[B.tip] : B.tip === 'piyade' ? piyadeG(MAC ? dk(FOE1, .8) : B.renk, 0xc9a24a) : FOE_GEO[B.tip];
-      const m = new THREE.Mesh(geo, armyMat); const sc = atli ? 2.6 : 3.4; m.scale.set(sc, sc, sc); m.rotation.y = Math.PI; m.castShadow = true;
+      const m = new THREE.Mesh(geo, foeMat); const sc = atli ? 2.6 : 3.4; m.scale.set(sc, sc, sc); m.rotation.y = Math.PI; m.castShadow = true;
       const g = new THREE.Group(); g.add(m);
       const crown = new THREE.Mesh(CYL(.5, .4, .3, 8), capMat); crown.position.y = (atli ? 2.3 : 1.55) * sc; g.add(crown);
       const L = makeLabel(512, 128); drawBossBar(L, B.ad, o.hp, o.max); const spr = labelSprite(L, 5.2, 1.3); spr.position.y = (atli ? 2.3 : 1.6) * sc + 1.6; g.add(spr);
@@ -1442,7 +1431,7 @@ function pollPad(dt) {
 window.addEventListener('gamepadconnected', () => { padActive = true; setTimeout(() => { const f = focusables()[0]; if (f) f.focus(); }, 50); });
 
 /* ================= DÜŞEN AKINCILAR ================= */
-const MAXD = 70, deadMesh = inst(akinciG, armyMat, MAXD), DEAD = [];
+const MAXD = 70, deadMesh = inst(akinciG, deadMat, MAXD), DEAD = [];
 let lostSeen = 0, lossPop = 0, lossShown = 0, lossT = 0;
 function updateDead(dt) {
   if (!G) return;
@@ -1560,9 +1549,13 @@ function frame(now) {
     if (showBubble) { const p = sipahiGozu() ? { vis: true, x: window.innerWidth * 0.3, y: window.innerHeight * 0.88 } : toScreen(G.x, 2.4 + (G.heroes ? 2.6 : 0), G.z); b.hidden = !p.vis; b.style.left = p.x + 'px'; b.style.top = p.y + 'px'; const label = fmt(G.count) + (G.heroes ? '<small>+' + G.heroes + ' Alp</small>' : ''); if (b.innerHTML !== label) b.innerHTML = label; } else b.hidden = true;
     $('progFill').style.width = (M.progress(G) * 100).toFixed(1) + '%';
   }
+  if (G && Q.has('yakin')) { const k = +Q.get('yakin') || 0, ang = k * .9; camera.fov = 40; camera.updateProjectionMatrix();   // ekran görüntüsü: modellere yakından bak (?kare=N&yakin=0..6)
+    const fx = k >= 4 ? G.x : G.x, fz = k >= 4 ? (G.objs.filter(o => (o.t === 'squad' || o.t === 'boss') && o.alive && o.z < G.z).sort((a, b) => b.z - a.z)[0] || { z: G.z - 20 }).z : G.z - G.Rz;
+    camera.position.set(fx + Math.sin(ang) * 5, 2.4, fz + (k >= 4 ? 6 : -Math.cos(ang) * 5)); camera.lookAt(fx, .9, fz); }
   const sk = window.His && !(window.VR && VR.on) && G && (mode === 'play' || mode === 'dying') ? His.ofset(0.35) : null;
   if (sk) { camera.position.x += sk.x; camera.position.y += sk.y; }
-  windU.value = T; updateSky(dt); updateFx(dt);
+  windU.value = T; legT.value = T; updateSky(dt); updateFx(dt);
+  { const run = G && (mode === 'play' && !paused || G.state === 'march') ? 1 : 0; armyLeg.value.x += ((run ? .5 : 0) - armyLeg.value.x) * Math.min(1, dt * 6); heroLeg.value.x = armyLeg.value.x * .8; }
   renderer.render(scene, camera);
   if (!renderer.xr.isPresenting) requestAnimationFrame(frame);
 }
