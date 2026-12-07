@@ -854,10 +854,17 @@ function buildWorld(ti, mood, road) {
   }
 }
 const MT_GEO = (() => { const g = new THREE.ConeGeometry(1, 1, 9, 3), p = g.attributes.position, r = mulberry(77); for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < .49) { const k = 1 + (r() - .5) * .28; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); p.setY(i, y + (r() - .5) * .06); } } g.translate(0, .5, 0); g.computeVertexNormals(); return g; })();
-const KAPI_GEO = merge([P(BOX(4.4, 3.0, .3), 0x4a3424, Mx(0, 1.5, 0)), P(new THREE.CylinderGeometry(2.2, 2.2, .3, 12, 1, false, -Math.PI / 2, Math.PI), 0x4a3424, Mx(0, 3.0, 0, 1, 1, 1, Math.PI / 2, 0, 0)),
-  ...[.6, 1.6, 2.6].map(y => P(BOX(4.44, .12, .34), 0x2a2a2e, Mx(0, y, 0))), P(BOX(.08, 5.1, .34), 0x1e1610, Mx(0, 2.55, 0)),
-  ...[-1.2, 1.2].map(x => P(new THREE.TorusGeometry(.18, .035, 4, 8), 0x9a9aa4, Mx(x * .5, 1.5, .2)))]);
-const KERVAN_AT = merge(at({ renk: 0x8a6a4a, ortu: 0x7a1b2a, kenar: 0xe3a92b }));
+// kale kapısı kanatları: menteşe x=0'da; sol kanat +x'e, sağ kanat -x'e uzanır, üstte kemer çeyreği
+function kanatGeo(sd) {
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(sd * 2.2, 0); sh.lineTo(sd * 2.2, 5.2); sh.absarc(sd * 2.2, 3, 2.2, Math.PI / 2, sd > 0 ? Math.PI : 0, sd < 0); sh.lineTo(0, 0);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: false }); g.translate(0, 0, -.15);
+  return merge([P(g, 0x4a3424, Mx(0, 0, 0)), ...[.6, 1.6, 2.6, 3.6].map(y => P(BOX(2.1, .12, .34), 0x2a2a2e, Mx(sd * 1.1, y, 0))),
+    P(new THREE.TorusGeometry(.18, .035, 4, 8), 0x9a9aa4, Mx(sd * 1.85, 1.5, .2)), ...[.9, 2.0, 3.1].map(y => P(SPH(.05, 4, 3), 0x9a9aa4, Mx(sd * 1.95, y, .17)))]);
+}
+const KANAT_L = kanatGeo(1), KANAT_R = kanatGeo(-1);
+// sur duvarının kemer üstü: dikdörtgenden kemer oyuğu çıkarılmış taş
+const KEMER_UST = (() => { const sh = new THREE.Shape(); sh.moveTo(-2.2, 3); sh.lineTo(-2.2, 6); sh.lineTo(2.2, 6); sh.lineTo(2.2, 3); sh.absarc(0, 3, 2.2, 0, Math.PI, false);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 2.2, bevelEnabled: false }); g.translate(0, 0, -1.1); return g; })();
 const CAM_GEO = merge([P(CONE(1.35, 2.0, 7), 0xb0b0b0, Mx(0, -.7, 0)), P(CONE(1.05, 1.8, 7), 0xd8d8d8, Mx(0, .2, 0)), P(CONE(.7, 1.4, 7), 0xffffff, Mx(0, 1.0, 0))]);
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -1007,11 +1014,14 @@ function buildLevelView(G) {
   }
   // Bizans kalesi (bölüm sonu)
   const fz = G.L.endZ - 12, f = new THREE.Group();
-  const wall = new THREE.Mesh(BOX(34, 6, 2.2), stoneMat); wall.position.y = 3; wall.castShadow = true; wall.receiveShadow = true; f.add(wall);
+  [-1, 1].forEach(sd => { const w = new THREE.Mesh(BOX(14.8, 6, 2.2), stoneMat); w.position.set(sd * 9.6, 3, 0); w.castShadow = true; w.receiveShadow = true; f.add(w); });   // kapı açıklığı bırakan sur
+  const ust = new THREE.Mesh(KEMER_UST, stoneMat); ust.castShadow = true; f.add(ust);
+  const esik = new THREE.Mesh(BOX(4.4, .08, 2.4), stoneDark); esik.position.set(0, .04, 0); f.add(esik);
   const cg = BOX(.8, .8, 2.3); for (let x = -16.5; x <= 16.6; x += 1.5) { const c = new THREE.Mesh(cg, stoneMat); c.position.set(x, 6.4, 0); f.add(c); }
   [-8, 8].forEach(x => { const t = new THREE.Mesh(CYL(2.4, 2.6, 9, 10), stoneDark); t.position.set(x, 4.5, 0); t.castShadow = true; f.add(t); for (let a = 0; a < 10; a++) { const c = new THREE.Mesh(BOX(.7, .8, .7), stoneDark); const an = a / 10 * Math.PI * 2; c.position.set(x + Math.cos(an) * 2.2, 9.4, Math.sin(an) * 2.2); f.add(c); } });
   // kemerli kale kapısı: taş kemer, demir kuşaklı ahşap kanatlar; zaferde kanatlar açılır (gizlenir), kemer kalır
-  const gate = new THREE.Mesh(KAPI_GEO, vcMat); gate.position.set(0, 0, 1.15); f.add(gate);
+  const kL = new THREE.Mesh(KANAT_L, vcMat), kR = new THREE.Mesh(KANAT_R, vcMat); kL.position.set(-2.2, 0, .9); kR.position.set(2.2, 0, .9); f.add(kL); f.add(kR);
+  const gate = { kL, kR, acik: -1 };
   const kemer = new THREE.Mesh(new THREE.TorusGeometry(2.42, .32, 5, 14, Math.PI), stoneDark); kemer.position.set(0, 3.0, 1.2); f.add(kemer);
   [-1, 1].forEach(sd => { const ay = new THREE.Mesh(BOX(.62, 3.0, .7), stoneDark); ay.position.set(sd * 2.42, 1.5, 1.2); f.add(ay);
     [-8, 8].forEach(x => { for (let k = 0; k < 2; k++) { const m = new THREE.Mesh(BOX(.22, .9, .1), new THREE.MeshBasicMaterial({ color: 0x1a140e })); m.position.set(x + sd * 1.2, 4.2 + k * 2.4, 2.62); f.add(m); } }); });
@@ -1136,7 +1146,7 @@ function handleEvents() {
       case 'hit': SFX.tick(); if (Math.random() < .4) puff(e.x + (Math.random() - .5) * 2, .8, e.z, .9); break;
       case 'clash': SFX.tick(); if (Math.random() < .5) puff(e.x + (Math.random() - .5) * 2.5, .9, e.z, 1.4); if (Math.random() < .35) kivilcim(e.x + (Math.random() - .5) * 2.5, 1.1, e.z, 0xffe0a0, 4, 4); break;
       case 'bossHit': if (Math.random() < .3) { puff(e.x + (Math.random() - .5) * 2, 1, e.z, 1.6); if (!ornek('vurus', { ses: 0.4, ara: 0.12 })) noise(0.1, 0.06, 600); } break;
-      case 'win': HIS('buyuk'); VIEW.fort.banners.forEach(b => { b.material = flagMat; }); zafer(G.x, G.z); VIEW.fort.gate.visible = false; davul(0, true); break;
+      case 'win': HIS('buyuk'); VIEW.fort.banners.forEach(b => { b.material = flagMat; }); zafer(G.x, G.z); VIEW.fort.gate.acik = 0; davul(0, true); break;
     }
   }
 }
@@ -1560,6 +1570,7 @@ function renderObjs(dt, t) {
     } else if (v.die !== undefined && v.die > 0) { v.die -= dt; const s = Math.max(0.01, v.die / 0.3); v.g.scale.set(s, s, s); if (v.die <= 0) v.g.visible = false; }
     else if (v.g && !o.alive && v.die === undefined) { v.g.visible = false; if (v.lane) v.lane.visible = false; }
   }
+  if (VIEW.fort && VIEW.fort.gate.acik >= 0 && VIEW.fort.gate.acik < 1) { const k = VIEW.fort.gate; k.acik = Math.min(1, k.acik + dt * 1.1); const e = 1 - Math.pow(1 - k.acik, 3); k.kL.rotation.y = e * 1.75; k.kR.rotation.y = -e * 1.75; }   // zaferde kale kapısı içeri açılır
   for (const gv of VIEW.gates) if (gv.anim >= 0 && gv.t < 1) { gv.t = Math.min(1, gv.t + dt * 3); const p = gv.panels[gv.anim]; p.scale.set(1 + gv.t * .3, Math.max(.01, 1 - gv.t), 1); p.material.opacity = 1 - gv.t; }
   for (const p of puffs) if (p.life > 0) { p.life -= dt; const k = 1 - p.life / p.max; p.s.scale.setScalar(p.size * (0.6 + k * (p.toz ? 2.2 : 1.2))); p.s.material.opacity = Math.max(0, (p.toz ? 0.42 : 0.85) * (1 - k)); p.s.position.y += dt * (p.toz ? .5 : 1.2); if (p.life <= 0) p.s.visible = false; }
 }
