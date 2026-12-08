@@ -1,7 +1,6 @@
-# Malazgirt 2.2 Reels: çekimler (out/NN, 1080×1920 kareler) + geçişler ölçü başında + kartlar + "Yıkılmaz Bu Kale" (120 vuruş, ölçü 2 sn).
+# Malazgirt 2.2 Reels: çekimler (out/NN, 1080×1920 kareler) + geçişler her 2 sn'lik ölçü başında + kartlar + oyunun kendi sesi (ses.py → ses.wav).
 import json, subprocess, os
-BAR = 2.0; T0 = 93.61; D = 0.3          # şarkıda 93,61. sn bir ölçü başı; 101,61'de nakarat yükselir, 146'da şarkı biter
-SARKI = '/home/claude/emreanduv.github.io/muzik/yikilmaz-bu-kale.m4a'
+BAR = 2.0; D = 0.3
 CIKTI = 'Malazgirt-Akincilari-Reels.mp4'
 meta = [(s['ad'], s['bars'], i) for i, s in enumerate(json.load(open('plan.json')))]; N = len(meta); L = sum(b for _, b, _ in meta) * BAR
 TR = ['fadewhite', 'slideleft', 'zoomin', 'smoothleft', 'wipeup', 'circleopen', 'slideup', 'fade']
@@ -26,7 +25,7 @@ for i, (n, b, _) in enumerate(meta):
     a, e = cut[i], cut[i + 1]
     if n == 'son': ovs.append(('son', a, L))
     else: ovs.append((n, a, e))
-inp = ['-i', 'govde.mp4', '-ss', f'{T0:.4f}', '-t', f'{L + 0.5:.4f}', '-i', SARKI]
+inp = ['-i', 'govde.mp4', '-i', 'ses.wav']   # ses: oyunun kendi müziği ve efektleri (ses.py)
 f = []
 for j, (n, a, b) in enumerate(ovs):
     inp += ['-loop', '1', '-t', f'{L:.4f}', '-i', f'ov-{n}.png']
@@ -36,7 +35,7 @@ for j, (n, a, b) in enumerate(ovs):
 cur = '0:v'
 for j in range(len(ovs)): f.append(f"[{cur}][o{j}]overlay=0:0:shortest=1[v{j}]"); cur = f'v{j}'
 f.append(f"[{cur}]format=yuv420p[vo]")
-f.append(f"[1:a]afade=t=in:d=0.15,afade=t=out:st={L - 1.6:.3f}:d=1.6,aresample=48000[ao]")
+f.append("[1:a]aresample=48000[ao]")
 run(inp + ['-filter_complex', ';'.join(f), '-map', '[vo]', '-map', '[ao]', '-t', f'{L:.4f}', '-c:v', 'libx264', '-b:v', '6M', '-maxrate', '8M', '-bufsize', '12M', '-preset', 'slow', '-profile:v', 'high', '-r', '30',
            '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', 'reels.tmp.mp4'])
 os.rename('reels.tmp.mp4', CIKTI); print('ok', L)

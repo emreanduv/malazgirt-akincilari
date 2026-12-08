@@ -33,7 +33,7 @@ P['kanca'] = f'''<div class="ust" style="height:640px"></div><div class="alt"></
 <div class="c a" style="top:210px;font-size:118px">Malazgirt<br>Akıncıları</div>
 <div class="c b sh" style="top:470px;font-size:52px">1923 bölümlük akın</div>
 <div class="c b sh" style="top:1540px">Ordunu büyüt, seferi bitir</div>
-<div class="c d sh" style="top:1625px">{NOTE}Yıkılmaz Bu Kale · Mr. Anduv!</div>'''
+<div class="c d sh" style="top:1625px">Bir avuç akıncıyla yola çık</div>'''
 P['kapi'] = kart(E('NASIL OYNANIR'), 'Doğru kapıyı<br>seç', 'Çarpı katlar, eksi eritir', 'Parmağını sağa sola kaydır')
 P['buyu'] = kart(E('NASIL OYNANIR'), 'Ordunu<br>büyüt', 'Ordu büyüdükçe yol genişler', 'Akıncılar hızlanır')
 P['yakin'] = kart(E('YENİ GÖRÜNÜM'), 'Dörtnala<br>atlar', 'Sarıklı miğferli akıncılar', 'Baştan çizilen askerler ve atlar')
@@ -50,7 +50,7 @@ P['son'] = f'''<div style="position:absolute;inset:0;background:radial-gradient(
 <div class="c" style="top:900px"><span style="display:inline-block;padding:20px 46px 14px;border:4px solid #f0b232;border-radius:999px;font-weight:800;font-size:52px;background:#1d3f6e">App Store’da · İlk 100 bölüm ücretsiz</span></div>
 <div class="c d" style="top:1060px">App Store’da “Malazgirt” diye arat</div>
 <div class="c d" style="top:1130px">40 sefer · 1923 bölüm · Reklamsız</div>
-<div class="c d" style="top:1240px">{NOTE}Yıkılmaz Bu Kale · Mr. Anduv!</div>
+<div class="c d" style="top:1200px">Türkçe ve İngilizce</div>
 <div class="c" style="top:1360px;font-weight:800;font-size:56px;color:#f0b232">Bir Mr. Anduv! yapımıdır.</div>'''
 async def main():
     async with async_playwright() as p:
