@@ -11,6 +11,9 @@ function bot(G, o) {
   botCore(G, o);
 }
 function botCore(G, o) {
+  // 0) Hendek kapıdan önce geliyorsa önce köprüye hizalan (uzun kolda kapı erken görünür)
+  const hd0 = G.objs.find(o => o.alive && o.t === 'hendek' && G.z - o.z < 16 && G.z - o.z > -1);
+  if (hd0 && !G.gates.some(g => !g.passed && g.z > hd0.z)) { G.tx = hd0.bx; return; }
   // 1) Yakın kapı varsa iyi tarafı seç
   const g = G.gates.find(g => !g.passed && G.z - G.Rz - g.z < 30 && G.z - G.Rz - g.z > -1.5);   // kolun başına göre
   if (g) {
