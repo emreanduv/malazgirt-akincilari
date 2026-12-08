@@ -63,7 +63,8 @@ def dongu(x, n, xf=SR):   # parçayı uç uca ekler, eklerde 1 sn çapraz geçi�
         o[i:i + len(seg)] += seg; i += len(x) - xf
     return o[:n]
 savas = ornek('muzik-savas'); col = ornek('muzik-col')
-m = dongu(savas, N) * 0.55
+# savaş havasının 26-29. saniyelerindeki sakin bölüm "Bölüm 1071" kartına (videoda 28. sn) denk gelsin: müzik parçanın son 2 saniyesinden başlar
+on = int(2.0 * SR); m = np.concatenate([savas[-on:], dongu(savas, N)])[:N] * 0.55
 ts = int(cut[-2] * SR); fx = int(0.8 * SR)
 m[ts:] *= np.concatenate([np.linspace(1, 0, fx), np.zeros(max(0, N - ts - fx))])[:N - ts]
 c = col[:N - ts] * 0.45; c[:fx] *= np.linspace(0, 1, fx)[:len(c[:fx])]; m[ts:ts + len(c)] += c
