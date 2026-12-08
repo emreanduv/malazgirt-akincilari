@@ -13,6 +13,7 @@ const SPEED = 9;           // ilk bölümdeki ileri yürüyüş hızı (speedOf 
 const ARROW_V = 44, ARROW_LIFE = 0.75;   // ok menzili ≈ 33
 const HERO_POW = 20, HERO_HP = 15, MAX_HERO = 3;
 const MAX_COUNT = 999;
+const HILAL = 0.9;   // Turan taktiği: çarpışmada ordu hilal olur, kanatlar düşmanı sarar (8+ askerde)
 const crowdR = n => 0.34 * Math.sqrt(clamp(n, 1, 220));
 // Kol nizamı (2.2.2): ordu enine yayılmaz, tarihî akıncı kolu gibi geriye doğru uzar.
 // Önde en çok 7 sıra yaya (cephe dar kalır, kapıya/geçide nokta atışı girer), atlı sipahiler iki yanda birer kol.
@@ -2171,7 +2172,7 @@ function step(G, dt) {
       o.acc += rate * dt; const k = Math.floor(o.acc);
       if (k > 0) {
         o.acc -= k; const kk = Math.min(k, o.n); o.n -= kk; G.kills += kk;
-        o.lossAcc = (o.lossAcc || 0) + kk * F.p * (1 - G.st.zirh);
+        o.lossAcc = (o.lossAcc || 0) + kk * F.p * (1 - G.st.zirh) * (G.count >= 8 ? HILAL : 1);   // hilal: kanatlar kuşatır, kayıp azalır
         const l = Math.floor(o.lossAcc); o.lossAcc -= l; loseSoldiers(G, l);
         ev(G, 'clash', { x: (o.x + G.x) / 2, z: G.z - G.Rz });
       }
@@ -2206,6 +2207,6 @@ function rewardOf(G, win, firstClear) {
   return Math.min(Math.round(L.reward * 0.3), 4 + Math.floor(G.kills / 6)) + loot;
 }
 
-const API = { nominalUp, hitObj, totalPow, buildLevel, CAL, ROAD, levelPos, regionOf, regLen, SEF0, SEFR0, REG0, lanesOf, roadOf, speedOf, laneAt, laneX, WEAPONS, FOES, UPG, UPMAX, upCap, upCost, stats, REGIONS, SEFERLER, SOON, NL, seferOf, BOSSES, LEVELS, newGame, step, progress, starsOf, rewardOf, applyOp, crowdR, dizilis, dizilisYeri, gecitCap, HERO_POW, MAX_HERO };
+const API = { nominalUp, hitObj, totalPow, buildLevel, CAL, ROAD, levelPos, regionOf, regLen, SEF0, SEFR0, REG0, lanesOf, roadOf, speedOf, laneAt, laneX, WEAPONS, FOES, UPG, UPMAX, upCap, upCost, stats, REGIONS, SEFERLER, SOON, NL, seferOf, BOSSES, LEVELS, newGame, step, progress, starsOf, rewardOf, applyOp, crowdR, HILAL, dizilis, dizilisYeri, gecitCap, HERO_POW, MAX_HERO };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MANTIK = API;
 })(typeof window !== 'undefined' ? window : globalThis);

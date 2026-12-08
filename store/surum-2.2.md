@@ -33,3 +33,4 @@ Emre'nin isteği: mağazaya 1923 bölümlü sürüm "en son güncel ve zirve hal
 - **Okçular nişan alır:** dar kolun okları öndeki en yakın birliğe yandan da yönelir (eski geniş ordunun kapladığı ene kadar); böylece okçu gücü azalmaz.
 - **Kamera:** uzun kolda kamera ordunun önüne bakar ve biraz geri çekilir.
 - **Denge:** aynı geliştirmeyle (60) 1000, 1453, 1701, 1901, 1923. bölümlerde kazanma oranı eskiyle aynı ya da biraz yüksek (19/19, 19/15, 17/6, 10/2, 14/13; yeni/eski, 20 denemede).
+- **Hilal (Turan taktiği):** yolda kol nizamı; öndeki düşman birliğine ya da deve yaklaşınca yayalar öne dönük iç içe yaylara, atlılar boynuzların ucuna geçer, ordu hilal olur (ortası geride, uçları önde; boynuzlar yoldan taşmaz). Çarpışmada kanatlar düşmanı sardığı için kayıp %10 az (8 ve üstü askerde, `HILAL = 0.9`). İlk kez görülünce "🌙 Hilal" ipucu kartı (TR/EN). Denge: 1923 bölümün hepsi geçiliyor, toplam deneme 2181 (kol nizamı 2245, eski 3111).

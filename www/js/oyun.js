@@ -552,11 +552,36 @@ arrowMat.vertexColors = true;
 const arrowMesh = new THREE.InstancedMesh(OK_GEO, arrowMat, MAXA); arrowMesh.frustumCulled = false; arrowMesh.count = 0; scene.add(arrowMesh);
 const foeArrowMesh = new THREE.InstancedMesh(OK_GEO, new THREE.MeshBasicMaterial({ color: 0x8a2a1c, vertexColors: true }), 60); foeArrowMesh.frustumCulled = false; foeArrowMesh.count = 0; scene.add(foeArrowMesh);
 const OFF = []; for (let i = 0; i < MAXC; i++) OFF.push({ x: 0, z: 0, ph: (i * 1.7) % 6.28, yeni: true });   // kol nizamı: yerler M.dizilisYeri'nden, yumuşak geçişle
-let dizT = 0;
+let dizT = 0, hilal = 0;
+// Hilal (Turan taktiği): yolda kol nizamı; öndeki düşmana yaklaşınca kanatlar öne açılır, ordu hilal olur
+function hilalHedef() {
+  if (!G || G.count < 8 || G.state !== 'play') return 0;
+  const on = G.z - G.Rz;
+  for (const o of G.objs) if (o.alive && (o.t === 'squad' || o.t === 'boss') && o.z < G.z && on - (o.z + (o.d || 1) / 2) < 7) return 1;
+  return 0;
+}
+function hilalYeri(D, i, p, h) {
+  if (h <= 0.001) return p;
+  // hilal: yayalar öne dönük iç içe yaylara dizilir (ortası geride, uçları önde); atlılar boynuzların ucunda
+  const R0 = 2.4 + Math.sqrt(D.na) * 0.28, zc = -D.boy / 2 - 0.4, TH = 1.15;
+  let th, k;
+  if (i < D.na) {
+    k = 0; let j = i, cap = 9;
+    while (j >= cap) { j -= cap; k++; cap = 9 + 4 * k; }
+    const kalan = D.na - (i - j), say = Math.min(cap, kalan);
+    th = say > 1 ? (j / (say - 1) * 2 - 1) * TH * Math.min(1, 0.45 + say / cap * 0.55) : 0;
+  } else { const a = i - D.na, yan = a % 2 ? 1 : -1, r = Math.floor(a / 2); k = r % 3; th = yan * (TH + 0.16 + Math.floor(r / 3) * 0.11); }
+  const Rr = R0 + k * 0.6;
+  const q = { x: Math.sin(th) * Rr, z: zc + R0 * (Math.cos(th) - Math.cos(TH)) + k * 0.6 * Math.cos(th) };
+  if (G) { const yl = G.road - 0.7; q.x = Math.max(-yl - G.x, Math.min(yl - G.x, q.x)); }   // boynuzlar yoldan taşmasın
+  return { x: p.x + (q.x - p.x) * h, z: p.z + (q.z - p.z) * h };
+}
 function dizilisGuncelle(m, t) {
   const dt = Math.min(0.1, Math.max(0, t - dizT)); dizT = t;
-  const D = M.dizilis(m), k = Math.min(1, dt * 5);
-  for (let i = 0; i < m; i++) { const o = OFF[i], p = M.dizilisYeri(D, i);
+  const D = M.dizilis(m), k = Math.min(1, dt * 5), hh = hilalHedef();
+  hilal += (hh - hilal) * Math.min(1, dt * (hh ? 3 : 1.5));
+  if (hh && S.tips && !S.tips.hilal && mode === 'play') coach('hilal');
+  for (let i = 0; i < m; i++) { const o = OFF[i], p = hilalYeri(D, i, M.dizilisYeri(D, i), hilal);
     if (o.yeni) { o.x = p.x; o.z = p.z + 1.2; o.yeni = false; }   // yeni katılan arkadan yetişir
     o.x += (p.x - o.x) * k; o.z += (p.z - o.z) * k; }
   for (let i = m; i < MAXC; i++) OFF[i].yeni = true;
@@ -1731,6 +1756,7 @@ const TIPS = [
   ['tas', '🪨', 'Mancınık taşı', 'Kırmızı halkaya taş düşecek: halkanın dışına çekil.'],
   ['gecit', '⛰️', 'Dar geçit', 'Sığmayan akıncılar sıkışıp kaybolur. Ortadan geç; tabelada kaç kişi sığdığı yazar.'],
   ['hendek', '🌉', 'Hendek', 'Yalnızca köprünün üstünden kayıpsız geçilir.'],
+  ['hilal', '🌙', 'Hilal', 'Yolda ordun kol hâlinde ilerler; düşmana yaklaşınca kanatlar öne açılır ve ordu hilal olur. Kanatlar düşmanı sarar, çarpışmada daha az akıncı kaybedersin.'],
   ['sur', '🏰', 'Sur duvarı', 'Yolu kapatıyor: oklarla yık, sonra geç.'],
   ['gulle', '💣', 'Top güllesi!', 'Kırmızı şerit güllenin yolu: şeritten çekil.'],
   ['sipahi', '🗡️', 'Sipahi Gözü', 'Atın sırtındasın: kısa dokunarak (Boşluk / A) önündeki düşmana kılıç vur. 🐎 / 🦅 düğmesiyle görüşü değiştir.'],
