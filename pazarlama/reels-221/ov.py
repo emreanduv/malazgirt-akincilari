@@ -43,7 +43,7 @@ P['1071'] = kart(Y('BÖLÜM 1071'), 'Malazgirt', 'Her şeyin başladığı ova',
 P['1453'] = kart(Y('BÖLÜM 1453'), 'İstanbul’un<br>Fethi', 'Şafakta surlara', '')
 P['gece'] = kart(E('DOKUZ ASIRLIK AKIN'), 'Gece, kar,<br>yağmur, sis', 'İznik’ten Çanakkale’ye 40 sefer', '')
 P['final'] = kart(Y('BÖLÜM 1923'), 'Büyük<br>final', '29 Ekim 1923', '')
-P['son'] = f'''<div style="position:absolute;inset:0;background:#0c1c34e0"></div>
+P['son'] = f'''<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1d3f6e,#0c1c34 70%)"></div>
 <div class="c etk" style="top:400px">MR. ANDUV!</div>
 <div class="c a" style="top:470px;font-size:124px">Malazgirt<br>Akıncıları</div>
 <div class="c" style="top:770px"><span class="yil">1071</span><span style="font-weight:800;font-size:46px;color:#f0b232;margin:0 22px">&#8594;</span><span class="yil">1923</span></div>

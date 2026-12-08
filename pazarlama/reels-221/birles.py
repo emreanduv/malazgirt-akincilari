@@ -25,7 +25,6 @@ ovs = []
 for i, (n, b, _) in enumerate(meta):
     a, e = cut[i], cut[i + 1]
     if n == 'son': ovs.append(('son', a, L))
-    elif n == 'final': ovs.append((n, a, e - BAR * 1.2))   # son ölçüde oyunun kendi "1923!" zafer ekranı yazısız görünür
     else: ovs.append((n, a, e))
 inp = ['-i', 'govde.mp4', '-ss', f'{T0:.4f}', '-t', f'{L + 0.5:.4f}', '-i', SARKI]
 f = []
@@ -38,6 +37,6 @@ cur = '0:v'
 for j in range(len(ovs)): f.append(f"[{cur}][o{j}]overlay=0:0:shortest=1[v{j}]"); cur = f'v{j}'
 f.append(f"[{cur}]format=yuv420p[vo]")
 f.append(f"[1:a]afade=t=in:d=0.15,afade=t=out:st={L - 1.6:.3f}:d=1.6,aresample=48000[ao]")
-run(inp + ['-filter_complex', ';'.join(f), '-map', '[vo]', '-map', '[ao]', '-t', f'{L:.4f}', '-c:v', 'libx264', '-crf', '19', '-preset', 'medium', '-profile:v', 'high', '-r', '30',
+run(inp + ['-filter_complex', ';'.join(f), '-map', '[vo]', '-map', '[ao]', '-t', f'{L:.4f}', '-c:v', 'libx264', '-b:v', '6M', '-maxrate', '8M', '-bufsize', '12M', '-preset', 'slow', '-profile:v', 'high', '-r', '30',
            '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', 'reels.tmp.mp4'])
 os.rename('reels.tmp.mp4', CIKTI); print('ok', L)
