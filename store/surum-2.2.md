@@ -24,3 +24,12 @@ Emre'nin isteği: mağazaya 1923 bölümlü sürüm "en son güncel ve zirve hal
 - **Hata:** 7 Aralık'taki kale kapısı değişikliğinde (`fa9fd2d`) ganimet arabasını çeken atın modeli `KERVAN_AT` yanlışlıkla silinmişti. Ganimet arabası olan bölümler (1923 bölümün 696'sı, ilki 60. bölüm) `ReferenceError` ile açılmıyordu; kaldığı bölüm bunlardan biri olan oyuncuda ana menü önizlemesi de kırılıyordu. 2.2.1 (App Store incelemesi) ve 8 Aralık sabahki Android paketi bu hatayı taşıyor. Hata Reels çekimi sırasında oyun kare kare oynatılırken bulundu.
 - **Düzeltme:** tanım geri kondu.
 - **Bir daha olmasın:** `araclar/bolum-denetimi.py` oyunu tarayıcıda açar, 1923 bölümün her biri için önizleme ve sahne kurar; tek bölüm açılmazsa yayın kontrolü (`yayin-kontrol.sh`) derlemeyi durdurur. Düzeltmeden önce çalıştırıldığında 7'de bir taramada 275 bölümün 86'sını yakaladı, düzeltmeden sonra 1923/1923 açılıyor. (`node --check` söz dizimine bakar, tanımsız adı görmez.)
+
+# Sürüm 2.3.0: kol nizamı (9 Aralık 2026, TestFlight'ta denenecek)
+
+- **Görüş (test kullanıcısı):** ordu yuvarlak bir küme hâlinde enine büyümesin, tarihî filmlerdeki gibi geriye doğru uzasın; kapılara ve hedeflere nokta atışı girilsin, dar yollara ve geçitlere sığılsın.
+- **Kol nizamı:** askerler sıra sıra dizilir; önde en çok 7 sıra yaya, ordu büyüdükçe geriye doğru uzar. Atlı sipahiler iki yanda birer kol. Yeni katılan askerler arkadan yetişir, dizilişler yumuşak geçer (`mantik.js` → `dizilis`, `dizilisYeri`).
+- **Kurallar kolun başına göre:** kapı, kolun başı kapıdan geçince sayılır; dar geçitte kolun başı geçitten çıkınca dönebilir, gövde arkadan izler. Cephe dar olduğu için mancınık taşı, gülle ve hendekten kaçmak kolaylaşır.
+- **Okçular nişan alır:** dar kolun okları öndeki en yakın birliğe yandan da yönelir (eski geniş ordunun kapladığı ene kadar); böylece okçu gücü azalmaz.
+- **Kamera:** uzun kolda kamera ordunun önüne bakar ve biraz geri çekilir.
+- **Denge:** aynı geliştirmeyle (60) 1000, 1453, 1701, 1901, 1923. bölümlerde kazanma oranı eskiyle aynı ya da biraz yüksek (19/19, 19/15, 17/6, 10/2, 14/13; yeni/eski, 20 denemede).

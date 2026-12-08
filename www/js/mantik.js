@@ -14,6 +14,25 @@ const ARROW_V = 44, ARROW_LIFE = 0.75;   // ok menzili ≈ 33
 const HERO_POW = 20, HERO_HP = 15, MAX_HERO = 3;
 const MAX_COUNT = 999;
 const crowdR = n => 0.34 * Math.sqrt(clamp(n, 1, 220));
+// Kol nizamı (2.2.2): ordu enine yayılmaz, tarihî akıncı kolu gibi geriye doğru uzar.
+// Önde en çok 7 sıra yaya (cephe dar kalır, kapıya/geçide nokta atışı girer), atlı sipahiler iki yanda birer kol.
+const DZ_SX = 0.6, DZ_SZ = 0.55, DZ_AZ = 0.83, DZ_KANAT = 0.65;
+const atliSay = n => n < 8 ? 0 : Math.min(36, Math.floor(n / 7));
+const dizilis = n => {
+  n = clamp(Math.round(n), 1, 220);
+  const ns = atliSay(n), na = n - ns, c = clamp(Math.round(Math.sqrt(na / 3)), 1, 7), sira = Math.ceil(na / c);
+  const yaya = sira * DZ_SZ, atli = Math.ceil(ns / 2) * DZ_AZ, boy = Math.max(yaya, atli);
+  return { n, ns, na, c, sira, en: c * DZ_SX / 2 + (ns ? DZ_KANAT : 0), boy,
+    Rx: c * DZ_SX / 2 + (ns ? DZ_KANAT : 0) + 0.3, Rz: boy / 2 + 0.3 };
+};
+// i. askerin ordu merkezine göre yeri (önü -z). Yayalar 0..na-1, atlılar na..n-1
+const dizilisYeri = (D, i) => {
+  const on = -D.boy / 2;
+  if (i < D.na) { const r = Math.floor(i / D.c), j = i % D.c, sonSira = r === D.sira - 1, cc = sonSira ? D.na - r * D.c : D.c;
+    return { x: (j - (cc - 1) / 2) * DZ_SX, z: on + r * DZ_SZ + DZ_SZ / 2 }; }
+  const k = i - D.na, yan = k % 2 ? 1 : -1, r = Math.floor(k / 2);
+  return { x: yan * (D.c * DZ_SX / 2 + DZ_KANAT * 0.75), z: on + r * DZ_AZ + DZ_AZ / 2 };
+};
 
 const WEAPONS = [
   { ad: 'Sade Yay', m: 1, c: 0xf4ead2 },
@@ -1993,11 +2012,16 @@ function fire(G, dt) {
   while (G.fireT >= iv) {
     G.fireT -= iv;
     const n = Math.min(total, 10), each = totalPow(G) * 0.12 / n, shown = Math.min(G.count, 220);
+    const yan = Math.max(3, crowdR(shown) * 0.85 + 1.5); let hedef = null, hd = 1e9;
+    for (const o of G.objs) if (o.alive && (o.t === 'squad' || o.t === 'boss') && o.z < G.z - G.Rz && G.z - o.z < ARROW_V * ARROW_LIFE && Math.abs(o.x - G.x) < yan + o.w / 2) { const d = G.z - o.z; if (d < hd) { hd = d; hedef = o; } }
     for (let k = 0; k < n; k++) {
       let x, y, z;
       if (G.heroes > 0 && (k < G.heroes || shown === 0)) { const j = k % G.heroes; x = G.x + (j - (G.heroes - 1) / 2) * 1.4; y = 2.2; z = G.z - G.Rz - 1.2; }
-      else { const j = Math.floor(G.rnd() * Math.max(shown, 1)), a = j * 2.39996, r = 0.34 * Math.sqrt(j); x = G.x + Math.cos(a) * r * 0.85; y = 0.95; z = G.z + Math.sin(a) * r * 1.15 - 0.3; }
-      G.arrows.push({ x, y, z, pz: z, dmg: each, life: ARROW_LIFE });
+      else { const D = dizilis(Math.max(shown, 1)), p = dizilisYeri(D, Math.floor(G.rnd() * Math.min(D.na, D.c * 6))); x = G.x + p.x; y = 0.95; z = G.z + p.z - 0.3; }
+      // nişan: dar kolun okçuları öndeki en yakın birliğe yandan da nişan alır (eski geniş ordunun kapladığı ene kadar)
+      let vx = (G.rnd() - 0.5) * 0.8 * ARROW_V / 15;
+      if (hedef) { const tt = Math.max(0.12, (z - hedef.z) / ARROW_V); vx = (hedef.x + (G.rnd() - 0.5) * hedef.w * 0.8 - x) / tt; }
+      G.arrows.push({ x, y, z, pz: z, vx, dmg: each, life: ARROW_LIFE });
     }
   }
 }
@@ -2027,7 +2051,7 @@ function step(G, dt) {
   G.events.length = 0;
   if (G.state === 'win' || G.state === 'lose') return;
   G.t += dt;
-  G.Rz = crowdR(G.count) * 1.15 + 0.3; G.Rx = crowdR(G.count) * 0.85 + 0.3;
+  { const D = dizilis(G.count); G.Rz = D.Rz; G.Rx = D.Rx; }
   if (G.state === 'march') {
     G.z -= 7 * dt; G.x += (0 - G.x) * Math.min(1, dt * 3); G.march += dt; G.arrows.length = 0;
     if (G.march > 1.8) G.state = 'win';
@@ -2037,7 +2061,8 @@ function step(G, dt) {
   G.clash = false; G.atBoss = false;
   G.z -= speed * dt;
   let lim = Math.max(0, G.road - 0.4 - G.Rx);
-  for (const o of G.objs) if (o.t === 'gecit' && G.z - G.Rz * 0.5 <= o.z && G.z + G.Rz * 0.5 >= o.z - o.len) lim = Math.min(lim, Math.max(0, o.w - 0.3 - Math.min(G.Rx, o.w - 0.6)));
+  const gw = Math.min(G.Rz * 0.5, 3.1), gz = G.z - G.Rz + gw;   // kolun başı geçitten çıkınca dönebilir, gövde yılan gibi arkadan izler
+  for (const o of G.objs) if (o.t === 'gecit' && gz - gw <= o.z && gz + gw >= o.z - o.len) lim = Math.min(lim, Math.max(0, o.w - 0.3 - Math.min(G.Rx, o.w - 0.6)));
   G.tx = clamp(G.tx, -lim, lim);
   G.x += (G.tx - G.x) * Math.min(1, dt * 10); G.x = clamp(G.x, -lim, lim);
   if (G.z < G.L.endZ + G.Rz + 1) G.z = G.L.endZ + G.Rz + 1;
@@ -2055,7 +2080,7 @@ function step(G, dt) {
   const near = G.objs.filter(o => o.alive && o.t !== 'tas' && o.t !== 'gecit' && o.t !== 'hendek' && o.t !== 'gulle' && o.z < G.z + 2 && o.z > G.z - 40);
   for (const o of near) if (o.t === 'squad') foeDims(o);
   for (let a = G.arrows.length - 1; a >= 0; a--) {
-    const A = G.arrows[a]; A.pz = A.z; A.z -= ARROW_V * dt; A.life -= dt;
+    const A = G.arrows[a]; A.pz = A.z; A.z -= ARROW_V * dt; A.x += (A.vx || 0) * dt; A.life -= dt;
     let dead = A.life <= 0;
     if (!dead) for (const o of near) {
       if (!o.alive || Math.abs(A.x - o.x) > o.w / 2) continue;
@@ -2157,7 +2182,7 @@ function step(G, dt) {
   for (let s = G.foeShots.length - 1; s >= 0; s--) { G.foeShots[s].t += dt * 1.6; if (G.foeShots[s].t >= 1) G.foeShots.splice(s, 1); }
   // kapılar
   for (const g of G.gates) {
-    if (g.passed || G.z - G.Rz * 0.3 > g.z) continue;
+    if (g.passed || G.z - G.Rz - 0.4 > g.z) continue;   // kolun başı kapıdan geçince
     g.passed = true; g.idx = laneAt(G, G.x, g.opts.length);
     const o = g.opts[g.idx], before = G.count;
     G.count = applyOp(G.count, o);
@@ -2181,6 +2206,6 @@ function rewardOf(G, win, firstClear) {
   return Math.min(Math.round(L.reward * 0.3), 4 + Math.floor(G.kills / 6)) + loot;
 }
 
-const API = { nominalUp, hitObj, totalPow, buildLevel, CAL, ROAD, levelPos, regionOf, regLen, SEF0, SEFR0, REG0, lanesOf, roadOf, speedOf, laneAt, laneX, WEAPONS, FOES, UPG, UPMAX, upCap, upCost, stats, REGIONS, SEFERLER, SOON, NL, seferOf, BOSSES, LEVELS, newGame, step, progress, starsOf, rewardOf, applyOp, crowdR, gecitCap, HERO_POW, MAX_HERO };
+const API = { nominalUp, hitObj, totalPow, buildLevel, CAL, ROAD, levelPos, regionOf, regLen, SEF0, SEFR0, REG0, lanesOf, roadOf, speedOf, laneAt, laneX, WEAPONS, FOES, UPG, UPMAX, upCap, upCost, stats, REGIONS, SEFERLER, SOON, NL, seferOf, BOSSES, LEVELS, newGame, step, progress, starsOf, rewardOf, applyOp, crowdR, dizilis, dizilisYeri, gecitCap, HERO_POW, MAX_HERO };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MANTIK = API;
 })(typeof window !== 'undefined' ? window : globalThis);

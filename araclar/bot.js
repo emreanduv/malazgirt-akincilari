@@ -12,7 +12,7 @@ function bot(G, o) {
 }
 function botCore(G, o) {
   // 1) Yakın kapı varsa iyi tarafı seç
-  const g = G.gates.find(g => !g.passed && G.z - g.z < 30 && G.z - g.z > -1);
+  const g = G.gates.find(g => !g.passed && G.z - G.Rz - g.z < 30 && G.z - G.Rz - g.z > -1.5);   // kolun başına göre
   if (g) {
     const n = g.opts.length, v = g.opts.map(op => M.applyOp(G.count, op)), ord = v.map((x, k) => k).sort((a, b) => v[b] - v[a]);
     let pick = ord[0];
