@@ -213,7 +213,7 @@ const SEFERLER = [
   { ad: 'Prut', yil: '1711', alt: 'Baltacı Mehmed Paşa\'nın seferi', zafer: 'PRUT!',
     epilog: '22 Temmuz 1711. Prut kıyısında kuşatılan Rus ordusu barış istemek zorunda kaldı. Azak geri alındı.' },
   { ad: 'Malazgirt\'e Dönüş', yil: '1071', alt: 'Her şeyin başladığı ova', zafer: 'MALAZGİRT!', nb: 3,
-    epilog: '26 Ağustos 1071\'de bir avuç akıncıyla başlayan yol, 1071 bölüm sonra yine Malazgirt Ovası\'nda tamamlandı. Asırlar boyu taşınan sancak artık senin elinde, Akıncı Bey.' },
+    epilog: '26 Ağustos 1071\'de bir avuç akıncıyla başlayan yol, 1071 bölüm sonra yine Malazgirt Ovası\'na vardı. Yol 1923\'e uzanıyor. Asırlar boyu taşınan sancak artık senin elinde, Akıncı Bey.' },
   { ad: 'Mora', yil: '1715', alt: 'Damat Ali Paşa\'nın seferi', zafer: 'MORA!',
     epilog: '1715. Yüz gün içinde Mora yarımadasının bütün kaleleri geri alındı. Venedik Mora\'dan çekildi.' },
   { ad: 'Belgrad', yil: '1737–1739', alt: 'Hisarcık ve Belgrad', zafer: 'BELGRAD!',
@@ -1635,7 +1635,7 @@ const BOSS_TXT = {
   kamanicekomutani: 'Kamaniçe Komutanı son kapıda. Lehistan seferinin son hamlesi.',
   ruskomutani: 'Rus Generali piyadesini sıraya dizdi. Önce kalabalığı erit.',
   carmuhafizi: 'Çar Muhafızı grenadiyerleriyle karşında. Prut\'un son hamlesi.',
-  malazgirtfinal: 'Bizans İmparatorluk Ordusu bütün görkemiyle karşında. Bin yetmiş bir bölümün son hamlesi, Akıncı Bey.',
+  malazgirtfinal: 'Bizans İmparatorluk Ordusu bütün görkemiyle karşında. Malazgirt\'e dönüşün son hamlesi, Akıncı Bey.',
   proveditor: 'Venedik Proveditörü kalesinin burcunda. Askerlerini dağıt.',
   avusturyamaresal: 'Avusturya Mareşali beyaz üniformalı piyadesini sıraya dizdi. Kalabalığı erit.',
   belgradmuhafizi: 'Belgrad Kale Muhafızı son burçta. Belgrad seferinin son hamlesi.',
@@ -1648,7 +1648,7 @@ const BOSS_TXT = {
   grandukmuhafizi: 'Grandükün Muhafızları son hattı tutuyor. Plevne\'nin son hamlesi.',
   yunankomutani: 'Yunan Komutanı piyadesini sırtlara dizdi. Önce kalabalığı erit.',
   yunanbaskomutani: 'Yunan Başkomutanı son mevzide. Dömeke\'nin son hamlesi.',
-  fetihfinal: 'Son imparatorun ordusu surların önünde. Bin dört yüz elli üç bölümün son hamlesi, Akıncı Bey.',
+  fetihfinal: 'Son imparatorun ordusu surların önünde. İstanbul\'un fethinin son hamlesi, Akıncı Bey.',
   italyankomutani: 'İtalyan Komutanı piyadesini kum tepelerine dizdi. Önce kalabalığı erit.',
   italyansuvaribasi: 'İtalyan Süvari Başı vahadan çıktı. Hızlı gelir, okla erken karşıla.',
   mitralyozbasi: 'Makineli Tüfek Başı mevzisini kum torbalarının ardına kurdu. Menzile girmeden erit.',
@@ -1726,7 +1726,7 @@ const UNLOCK_TXT = {
   1271: 'Yeni sefer: Silistre! Nişancılar sahada: uzaktan isabetle ateş ederler. Kaidelerde Cihan Yayı.',
   1321: 'Yeni sefer: Plevne! Tabyaları tut, Rus hücumlarını püskürt.',
   1371: 'Yeni sefer: Dömeke! Yunan piyadesi Teselya sırtlarında.',
-  1421: 'Son sefer: Fetih Yolu! Bin dört yüz elli üçüncü bölüme son otuz iki adım.',
+  1421: 'Fetih Yolu! Bin dört yüz elli üçüncü bölüme son otuz iki adım.',
   1453: 'Yeni sefer: Trablusgarp! İtalyan piyadesi Afrika kıyısına çıktı. Çöl yollarında kervanları kaçırma.',
   1455: 'İtalyan süvarileri sahada: vahaların arasından hızlı gelirler, okla erken karşıla.',
   1503: 'Yeni sefer: Edirne! Bulgar piyadesi Trakya\'da. Tabyalar, hendekler ve sur duvarları seni bekliyor.',
@@ -2041,6 +2041,14 @@ function step(G, dt) {
   G.tx = clamp(G.tx, -lim, lim);
   G.x += (G.tx - G.x) * Math.min(1, dt * 10); G.x = clamp(G.x, -lim, lim);
   if (G.z < G.L.endZ + G.Rz + 1) G.z = G.L.endZ + G.Rz + 1;
+  // Sona varıldı ama son düşman hâlâ ayakta (ör. ordu eriyip yalnız Alp kaldı, yandan geçildi): takılıp kalınmasın.
+  // Ordu son düşmana döner; 6 sn içinde çözülmezse son düşman üstüne yürür, çarpışma kazananı belirler.
+  const son = G.objs.find(o => (o.t === 'boss' || o.final) && o.alive);
+  if (son && G.z <= G.L.endZ + G.Rz + 1.05) {
+    G.sonT = (G.sonT || 0) + dt;
+    const sx = clamp(son.x, -lim, lim); G.tx = sx; G.x += (sx - G.x) * Math.min(1, dt * 4);
+    if (G.sonT > 6) { son.x += (G.x - son.x) * Math.min(1, dt * 2); const hz = G.z - G.Rz - (son.d || 1) / 2; son.z += clamp(hz - son.z, -5 * dt, 5 * dt); }
+  } else G.sonT = 0;
 
   fire(G, dt);
   // oklar

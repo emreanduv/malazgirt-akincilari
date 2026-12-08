@@ -62,30 +62,36 @@ const skin = new THREE.MeshLambertMaterial({ color: 0xe2b68c });
 const cloth = new THREE.MeshLambertMaterial({ color: 0xf3ead6 });
 const dark = new THREE.MeshLambertMaterial({ color: 0x3a2a1f });
 const wood = new THREE.MeshPhongMaterial({ color: 0x7a4520, shininess: 40 });
+const steel2 = new THREE.MeshPhongMaterial({ color: 0xaab6c4, specular: 0xffffff, shininess: 110 });
 const hero = new THREE.Group();
 function add(geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); hero.add(m); return m; }
-add(new THREE.BoxGeometry(.32, .42, .22), dark, 0, .21, 0);
-add(new THREE.CylinderGeometry(.19, .3, .56, 20), tq, 0, .68, 0);
-add(new THREE.CylinderGeometry(.235, .235, .08, 20), gold, 0, .5, 0);
-add(new THREE.TorusGeometry(.215, .025, 8, 24), gold, 0, .86, 0, Math.PI / 2, 0, 0);
-add(new THREE.BoxGeometry(.48, .14, .26), tqd, 0, .92, 0);
-add(new THREE.SphereGeometry(.17, 24, 16), skin, 0, 1.08, 0);
-add(new THREE.CylinderGeometry(.205, .2, .1, 24), cloth, 0, 1.16, 0);
-add(new THREE.ConeGeometry(.2, .46, 24), steel, 0, 1.42, 0);
-add(new THREE.SphereGeometry(.035, 10, 8), gold, 0, 1.66, 0);
-add(new THREE.ConeGeometry(.045, .22, 8), red, 0, 1.75, 0);
-add(new THREE.SphereGeometry(.028, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1b1b1b }), -.06, 1.1, .158);
-add(new THREE.SphereGeometry(.028, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1b1b1b }), .06, 1.1, .158);
-add(new THREE.BoxGeometry(.16, .035, .04), dark, 0, 1.02, .16);
+// 2.2: oyundaki yeni akıncı: sarıklı yuvarlak miğfer, sorguç, sakal, kepenek, torna kaftan
+const L = (pts, n = 40) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n);
+add(L([[.06, 0], [.31, .02], [.27, .26], [.23, .46], [.26, .62], [.27, .7], [.2, .8], [.03, .83]]), tq, 0, .1, 0);      // kaftan (etekli)
+add(new THREE.CylinderGeometry(.258, .258, .08, 32), gold, 0, .52, 0);                                                     // kuşak
+add(new THREE.BoxGeometry(.09, .08, .05), gold, 0, .52, .26);
+add(new THREE.CylinderGeometry(.3, .4, .72, 32, 1, true, Math.PI - 1.15, 2.3), tqd, 0, .5, -.02);                         // kepenek (sırtta)
+[-1, 1].forEach(s => add(new THREE.SphereGeometry(.085, 20, 14), tqd, s * .25, .78, 0));                                  // omuzlar
+add(new THREE.CylinderGeometry(.075, .085, .1, 20), skin, 0, .88, 0);
+add(new THREE.SphereGeometry(.16, 32, 24), skin, 0, 1.0, 0);                                                               // baş
+add(new THREE.SphereGeometry(.115, 24, 16), dark, 0, .92, .07).scale.set(1, .85, .75);                                    // sakal
+add(new THREE.SphereGeometry(.024, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1b1b1b }), -.055, 1.03, .145);
+add(new THREE.SphereGeometry(.024, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1b1b1b }), .055, 1.03, .145);
+add(new THREE.SphereGeometry(.03, 10, 8), new THREE.MeshLambertMaterial({ color: 0xd09a70 }), 0, .99, .16);              // burun
+add(new THREE.TorusGeometry(.165, .055, 16, 40), cloth, 0, 1.13, 0, Math.PI / 2, 0, 0);                                    // sarık
+add(L([[.18, 0], [.17, .1], [.125, .2], [.055, .26], [.014, .31], [0, .37]], 40), steel2, 0, 1.13, 0);                     // yuvarlak miğfer, kısa uç
+add(new THREE.SphereGeometry(.035, 12, 10), gold, 0, 1.5, 0);
+add(new THREE.ConeGeometry(.045, .3, 12), red, 0, 1.61, -.07, -.5, 0, 0);                                                  // sorguç
+add(new THREE.SphereGeometry(.03, 10, 8), red, 0, 1.2, .16);                                                              // miğfer taşı
 // sol elde dikey yay, sırtta sadak
-const bowG = new THREE.Group(); bowG.position.set(-.36, .86, .12);
+const bowG = new THREE.Group(); bowG.position.set(-.4, .74, .14);
 const arc = new THREE.Mesh(new THREE.TorusGeometry(.42, .028, 8, 28, Math.PI), wood); arc.rotation.z = Math.PI / 2; bowG.add(arc);
 const tip1 = new THREE.Mesh(new THREE.SphereGeometry(.04, 8, 6), gold); tip1.position.set(0, .42, 0); bowG.add(tip1);
 const tip2 = tip1.clone(); tip2.position.y = -.42; bowG.add(tip2);
 const str = new THREE.Mesh(new THREE.BoxGeometry(.01, .84, .01), new THREE.MeshBasicMaterial({ color: 0xfff6d8 })); bowG.add(str);
 hero.add(bowG);
-add(new THREE.BoxGeometry(.13, .5, .13), wood, .12, .9, -.2, .3, 0, 0);
-for (let k = 0; k < 3; k++) add(new THREE.ConeGeometry(.03, .1, 6), red, .08 + k * .04, 1.2, -.27, .3, 0, 0);
+add(new THREE.CylinderGeometry(.065, .06, .5, 16), wood, .12, .82, -.24, .3, 0, 0);
+for (let k = 0; k < 3; k++) add(new THREE.ConeGeometry(.03, .1, 6), cloth, .08 + k * .04, 1.1, -.3, .3, 0, 0);
 scene.add(hero);
 hero.rotation.y = 0.5;
 if (tur === 'splash') { cam.position.set(0, 1.05, 4.6); cam.lookAt(0, .9, 0); } else if (tur === 'ikon-on') { cam.position.set(0, 1.2, 6.2); cam.lookAt(0, .95, 0); } else { cam.position.set(0, 1.3, 3.75); cam.lookAt(0, 1.08, 0); }
@@ -94,11 +100,11 @@ renderer.render(scene, cam);
 const t = document.getElementById('txt');
 if (tur === 'splash') {
   t.style.top = (H * 0.6) + 'px';
-  t.innerHTML = '<div style="font-size:' + (H * 0.035) + 'px;letter-spacing:.3em;color:#f0b232">1071</div><div style="font-size:' + (H * 0.075) + 'px;line-height:.95;text-shadow:0 ' + H * .005 + 'px 0 #122a4b">MALAZGİRT</div><div style="display:inline-block;margin-top:' + H * .01 + 'px;font-size:' + (H * 0.032) + 'px;letter-spacing:.14em;padding:' + H * .003 + 'px ' + H * .02 + 'px 0;background:#137479;border:' + H * .003 + 'px solid #f0b232;border-radius:' + H * .008 + 'px">AKINCILARI</div>';
+  t.innerHTML = '<div style="font-size:' + (H * 0.035) + 'px;letter-spacing:.3em;color:#f0b232">1071 · 1923</div><div style="font-size:' + (H * 0.075) + 'px;line-height:.95;text-shadow:0 ' + H * .005 + 'px 0 #122a4b">MALAZGİRT</div><div style="display:inline-block;margin-top:' + H * .01 + 'px;font-size:' + (H * 0.032) + 'px;letter-spacing:.14em;padding:' + H * .003 + 'px ' + H * .02 + 'px 0;background:#137479;border:' + H * .003 + 'px solid #f0b232;border-radius:' + H * .008 + 'px">AKINCILARI</div>';
 }
 if (tur === 'feature') {
   t.style.left = (W * 0.5) + 'px'; t.style.right = '24px'; t.style.top = '92px'; t.style.textAlign = 'left';
-  t.innerHTML = '<div style="font-size:30px;letter-spacing:.3em;color:#f0b232">1071</div><div style="font-size:78px;line-height:.92;text-shadow:0 4px 0 #122a4b">MALAZGİRT</div><div style="display:inline-block;margin-top:10px;font-size:36px;letter-spacing:.12em;padding:2px 20px 0;background:#137479;border:3px solid #f0b232;border-radius:10px">AKINCILARI</div><div style="margin-top:22px;font-size:26px;color:#ffe9a8;line-height:1.2">Akıncılarını topla, kapıyı seç,<br>Bizans ordusunu dağıt.</div>';
+  t.innerHTML = '<div style="font-size:30px;letter-spacing:.3em;color:#f0b232">1071 · 1923</div><div style="font-size:78px;line-height:.92;text-shadow:0 4px 0 #122a4b">MALAZGİRT</div><div style="display:inline-block;margin-top:10px;font-size:36px;letter-spacing:.12em;padding:2px 20px 0;background:#137479;border:3px solid #f0b232;border-radius:10px">AKINCILARI</div><div style="margin-top:22px;font-size:26px;color:#ffe9a8;line-height:1.2">Akıncılarını topla, kapıyı seç:<br>1071’den 1923’e 1923 bölüm.</div>';
 }
 document.title = 'hazir';
 </script></body></html>

@@ -1,14 +1,5 @@
-Yeni görünüm ve Serbest Akın!
-• Baştan yenilenen görüntü: gök kubbesi, güneş ışıması ve süzülen bulutlar; gece yıldızlar
-• Yollar artık aşınmış taş döşeme, ortasında firuze çini yıldızlar; kenarlarda çimen ve çakıl
-• Rüzgârda dalgalanan sancaklar, çini çerçeveli kapılar, ordunun ardında toz bulutu
-• Kapıda, kırılan engelde, Alp ve yay kazanırken parıltılar; zaferde altın ışınlar
-• Askerler ve atlar baştan çizildi: sarıklı akıncı miğferi, yuvarlak gövdeler, sakal, kepenek, kılıç ve sadak; boynu, yelesi ve kuyruğuyla gerçek atlar
-• Altın Alp: altın zırh, kızıl pelerin, uzun sorguçlu miğfer; rakip komutanlar taçlı miğfer ve pelerinle, son yıllarda kepli subay olarak
-• Ganimet sandıkları, mermer kaideler, kemerli kale kapıları, okçu okları, karlı doruklu dağlar ve katmanlı çam ormanları yeniden çizildi
-• Yürüyen ordu: yayalar adım atar, atlar dörtnala koşar
-• Her dönemin düşmanı kendi miğferi, zırhı, kalkanı ve silahıyla; tüfek çağında tüfek ve sırt çantası
-• Yeni ilk sekme Serbest Akın: 1071'den 1923'e 1923 bölümün herhangi birinden rastgele bir akına çık, rekorunu kır
-• Daha güçlü savaş hissi: ağır çarpışmada ekran sarsılır, telefon titrer
-• Menü müziği ilk açılışta hemen çalar
-Bütün oyuncularımıza teşekkürler!
+Küçük ama önemli düzeltmeler:
+• Yeni ikon: oyundaki yeni akıncı, sarıklı miğferiyle
+• Ordu eriyip yalnız Altın Alp kaldığında kalenin önünde takılı kalınıyordu; artık son savaş her zaman sonuçlanır
+• Oyun içi metinler toparlandı: 1071 Malazgirt'e dönüş, 1453 İstanbul'un Fethi, 1923 büyük final
+• Yeni görünümle çekilmiş mağaza görselleri

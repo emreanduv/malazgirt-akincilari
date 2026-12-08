@@ -1,14 +1,5 @@
-A brand-new look and Free Raid!
-• Fully refreshed visuals: a sky dome with sunlight and drifting clouds, and stars at night
-• Roads are now worn stone paving with turquoise tile stars, with grass and pebbles along the edges
-• Banners wave in the wind, gates have tiled frames, and dust rises behind your army
-• Sparkles at gates, broken obstacles and new heroes and bows, and golden rays on victory
-• Soldiers and horses redrawn from scratch: turbaned raider helmets, rounded bodies, beards, cloaks, swords and quivers, and real horses with necks, manes and tails
-• Golden Alp: golden armour, a red cloak and a tall plumed helmet; rival commanders with crowned helmets and cloaks, and as capped officers in the final years
-• Redrawn loot chests, marble plinths, arched fortress gates, arrows, snow-capped mountains and layered pine forests
-• A marching army: foot soldiers step and horses gallop
-• Every era's enemies with their own helmets, armour, shields and weapons, with rifles and backpacks in the rifle age
-• New first tab, Free Raid: ride into a random level from any of the 1923 levels between 1071 and 1923 and beat your record
-• Stronger battle feel: the screen shakes and the phone vibrates on heavy clashes
-• Menu music now plays right from the first launch
-Thanks to all our players!
+Small but important fixes:
+• New icon: the game's new raider with his turbaned helmet
+• When your army melted away and only a Golden Alp was left, you could get stuck in front of the fortress; the last battle now always ends
+• In-game texts tidied up: 1071 the return to Manzikert, 1453 the Conquest of Istanbul, 1923 the grand finale
+• New store screenshots showing the new look
