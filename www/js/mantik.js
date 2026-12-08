@@ -1923,7 +1923,7 @@ function buildLevel(i, f) {
   if (i === NL - 1) brief = 'Bin dokuz yüz yirmi üçüncü bölüm. 29 Ekim 1923, akşam. Malazgirt\'ten beri asırlar boyu büyüttüğün ordu son kez saf tuttu. Bu bölümü bitir, Akıncı Bey: yol burada tamamlanıyor.';
   if (i === 1452) brief = 'Bin dört yüz elli üçüncü bölüm. 29 Mayıs 1453, şafak vakti. Asırlar boyu büyüttüğün ordu İstanbul surlarının önünde. Gedik açıldı, Akıncı Bey: şehir seni bekliyor.';
   if (i === 1070) brief = 'Bin yetmiş birinci bölüm. Her şeyin başladığı ova: Malazgirt. Asırlar boyu büyüttüğün ordunla Bizans İmparatorluk Ordusu\'nun karşısındasın. Sancağı yüksek tut, Akıncı Bey.';
-  if (i === 0) brief = 'Sultan Alparslan\'ın akıncıları yola çıktı. Parmağını kaydır, artı kapılardan geç, mavi blokları okla kır. Sondaki Bizans öncülerini dağıt.';
+  if (i === 0) brief = 'Sultan Alparslan\'ın akıncıları yola çıktı. Parmağını kaydır, artı kapılardan geç, ganimet sandıklarını okla kır. Sondaki Bizans öncülerini dağıt.';
   return { i, sf, reg, k, ad: R.names[k], brief, objs, gates, endZ: bossZ, len: -bossZ + 40, boss: !!boss, reward: 60 + 10 * i, lanes, road, speed: speedOf(i) };
 }
 const GECIT_LOSS = 0.3, GULLE_V = 13;

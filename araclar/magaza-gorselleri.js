@@ -7,6 +7,8 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const URL = 'http://localhost:8765';
 const which = process.argv[2] || 'hepsi';
+// mağaza görüntülerinde ipucu kartı çıkmasın: oyunun bütün ipucu anahtarları görülmüş sayılır
+const IPUCU = [...require('fs').readFileSync(path.join(ROOT, 'www/js/oyun.js'), 'utf8').matchAll(/^\s*\['([a-z_]+)', '[^']*', '/gm)].map(m => m[1]).concat(['move', 'gate', 'sipahi']);
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
@@ -40,7 +42,7 @@ const which = process.argv[2] || 'hepsi';
       require('fs').mkdirSync(path.dirname(path.join(ROOT, pre)), { recursive: true });
       for (const [ad, u, wait] of scenes) {
         const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
-        await p.addInitScript(l => localStorage.setItem('malazgirt-akincilari-v1', JSON.stringify({ lang: l, sound: false })), dil);
+        await p.addInitScript(([l, t]) => localStorage.setItem('malazgirt-akincilari-v1', JSON.stringify({ lang: l, sound: false, tips: Object.fromEntries(t.map(k => [k, 1])) })), [dil, IPUCU]);
         await p.goto(URL + u); await p.waitForTimeout(wait);
         await p.screenshot({ path: path.join(ROOT, `${pre}-${ad}.png`) });
         await p.close(); console.log('✓', `${pre}-${ad}.png`);

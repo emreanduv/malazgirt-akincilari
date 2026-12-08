@@ -53,7 +53,7 @@ const UI = {
   'Malazgirt Akıncıları\'nda {n}. bölümü {s} yıldızla geçtim! Sen de akına katıl:': 'I beat level {n} of Malazgirt Akıncıları with {s} stars! Join the raid:',
   'Ordunu yönet': 'Lead your army', 'Parmağını sağa sola kaydır (klavyede ← → ya da A / D). Akıncıların kendiliğinden ilerler ve durmadan ok atar.': 'Swipe left and right (← → or A / D on a keyboard). Your raiders ride forward on their own and shoot non-stop.',
   'Kapıyı seç': 'Pick a gate', 'Her kapının iki yüzü var: + ve × ordunu büyütür, − ve ÷ eritir. Büyüten tarafa geç.': 'Every gate has two sides: + and × grow your army, − and ÷ shrink it. Ride through the side that grows it.',
-  'Mavi blok': 'Blue block', 'Okla kır, üstündeki sayı kadar akıncı katılır. Çarpma: birkaç akıncı kaybedersin.': 'Shoot it down and as many raiders as its number join you. Don\'t ram it: you would lose a few raiders.',
+  'Ganimet sandığı': 'Loot chest', 'Okla kır, üstündeki sayı kadar akıncı katılır. Çarpma: birkaç akıncı kaybedersin.': 'Shoot it down and as many raiders as its number join you. Don\'t ram it: you would lose a few raiders.',
   'Düşman birliği': 'Enemy unit', 'Okların onu uzaktan eritir; çarpışınca iki taraf da asker kaybeder. Önce ordunu büyüt.': 'Your arrows wear it down from afar; in a clash both sides lose soldiers. Grow your army first.',
   'Kale önündeki ordu': 'The army at the fortress', 'Bölümün sonu. Kalabalık bir orduyla var, kale düşsün.': 'The end of the level. Arrive with a big army and the fortress falls.',
   'Yay kaidesi': 'Bow pedestal', 'Üstündeki sayıyı okla sıfırla: daha güçlü bir yay kazanırsın, ordunun gücü katlanır.': 'Shoot its number down to zero to win a stronger bow and multiply your army\'s power.',
