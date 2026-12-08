@@ -1,0 +1,98 @@
+[
+{
+"ad": "kanca",
+"bars": 3,
+"q": "kare=1790&hava=ogle",
+"lv": 1790,
+"ileri": 430,
+"bubble": true,
+"nk": 192
+},
+{
+"ad": "kapi",
+"bars": 2,
+"q": "kare=0",
+"lv": 0,
+"ileri": 330,
+"bubble": true,
+"nk": 132
+},
+{
+"ad": "buyu",
+"bars": 2,
+"q": "kare=120&hava=sabah",
+"lv": 120,
+"ileri": 300,
+"bubble": true,
+"nk": 132
+},
+{
+"ad": "yakin",
+"bars": 2,
+"q": "kare=1070&yakin=1&hava=ikindi",
+"lv": 1070,
+"ileri": 200,
+"nk": 132
+},
+{
+"ad": "sipahi",
+"bars": 2,
+"q": "kare=49&gorus=sipahi&hava=ogle",
+"lv": 49,
+"ileri": 75,
+"nk": 132
+},
+{
+"ad": "kale",
+"bars": 3,
+"q": "kare=49&hava=ikindi",
+"lv": 49,
+"ileri": 40,
+"bubble": true,
+"css": "#scrWin,#scrLose{display:none!important}",
+"nk": 192
+},
+{
+"ad": "1071",
+"bars": 2,
+"q": "kare=1070",
+"lv": 1070,
+"ileri": 330,
+"bubble": true,
+"nk": 132
+},
+{
+"ad": "1453",
+"bars": 2,
+"q": "kare=1452",
+"lv": 1452,
+"ileri": 330,
+"bubble": true,
+"nk": 132
+},
+{
+"ad": "gece",
+"bars": 2,
+"q": "kare=1600&hava=gece",
+"lv": 1600,
+"ileri": 200,
+"bubble": true,
+"nk": 132
+},
+{
+"ad": "final",
+"bars": 4,
+"q": "kare=1922",
+"lv": 1922,
+"ileri": 60,
+"bubble": true,
+"once": 30,
+"nk": 252
+},
+{
+"ad": "son",
+"bars": 2,
+"q": "kare=1922&ekran=menu",
+"nk": 162
+}
+]

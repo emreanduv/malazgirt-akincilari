@@ -1,0 +1,4 @@
+[{"ad":"kale","q":"kare=49","lv":49,"ileri":40,"nk":240,"bubble":true,"css":"#scrWin,#scrLose{display:none!important}"},
+ {"ad":"yakin","q":"kare=1070&yakin=1","lv":1070,"ileri":200,"nk":90},
+ {"ad":"gece","q":"kare=1600&hava=gece","lv":1600,"ileri":200,"nk":60,"bubble":true},
+ {"ad":"final","q":"kare=1922","lv":1922,"ileri":60,"nk":300,"bubble":true}]
