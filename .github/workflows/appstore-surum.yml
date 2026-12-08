@@ -1,13 +1,21 @@
 name: App Store sürümü hazırla
 # Yeni App Store sürümünü açar (yoksa), Türkçe metinleri (store/appstore-metadata/tr) ve
-# ekran görüntülerini (store/screenshots-ios) yükler. İncelemeye GÖNDERMEZ: derleme seçimi ve
-# "Add for Review / Submit" App Store Connect'te elle yapılır.
+# ekran görüntülerini (store/screenshots-ios) yükler. 'derleme' verilirse o TestFlight derlemesini sürüme ekler;
+# 'gonder: evet' yalnız Emre yayına onay verdiyse kullanılır (incelemeye gönderir).
 on:
   workflow_dispatch:
     inputs:
       version_name:
         description: "App Store sürümü (ör. 1.2.0)"
         required: true
+      derleme:
+        description: "Bu sürüme eklenecek TestFlight derleme numarası (boşsa eklenmez)"
+        required: false
+        default: ""
+      gonder:
+        description: "Emre'nin onayıyla Apple incelemesine gönder (evet/hayir)"
+        required: false
+        default: "hayir"
 env:
   ASC_KEY_ID: DJSHKK6T3P
   ASC_ISSUER_ID: f4943ef8-df6f-42c8-a561-58554097ea35
@@ -37,4 +45,7 @@ jobs:
           fastlane deliver --api_key_path api_key.json --app_identifier com.anduv.malazgirt \
             --app_version "${{ inputs.version_name }}" --skip_binary_upload true --skip_app_version_update false \
             --screenshots_path fastlane/screenshots --metadata_path fastlane/metadata --overwrite_screenshots true \
-            --precheck_include_in_app_purchases false --force true --run_precheck_before_submit false --submit_for_review false
+            --precheck_include_in_app_purchases false --force true --run_precheck_before_submit false \
+            ${{ inputs.derleme != '' && format('--build_number {0}', inputs.derleme) || '' }} \
+            --submit_for_review ${{ inputs.gonder == 'evet' && 'true' || 'false' }} \
+            --submission_information '{"add_id_info_uses_idfa": false, "export_compliance_uses_encryption": false}' --automatic_release true
