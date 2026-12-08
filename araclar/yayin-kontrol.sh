@@ -34,6 +34,10 @@ if grep -q 'ses-kurtarici.js' www/index.html && grep -q 'W.sesKurtar = later' ww
 # G94: bütün betiklerin söz dizimi (bozuk bir dosya mağazaya gidemez)
 sozdizimi=0; for f in www/*.js www/js/*.js; do node --check "$f" 2>/dev/null || { echo "::error::Söz dizimi hatası: $f"; sozdizimi=1; }; done
 [ $sozdizimi -eq 0 ] && echo "✓ betiklerin söz dizimi (node --check)" || hata=1
+# Bütün bölümler açılıyor mu (8 Aralık 2026: tanımı silinen bir model 696 bölümü açılmaz yapmıştı; node --check bunu görmez)
+if ! python3 -c "import playwright" 2>/dev/null; then python3 -m pip install -q --break-system-packages playwright >/dev/null 2>&1 || python3 -m pip install -q playwright >/dev/null 2>&1; fi
+python3 -m playwright install chromium >/dev/null 2>&1 || true
+if python3 araclar/bolum-denetimi.py; then echo "✓ 1923 bölümün hepsi açılıyor"; else echo "::error::Açılmayan bölüm var (araclar/bolum-denetimi.py)"; hata=1; fi
 # G117: oyun hissi (sarsıntı + vuruş duraklaması)
 if grep -q 'his.js' www/index.html && grep -q 'His.olcek' www/js/oyun.js; then echo "✓ oyun hissi (G117)"; else echo "::error::Oyun hissi eksik (his.js, His.olcek)"; hata=1; fi
 # G82: açılış serbest modda

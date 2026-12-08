@@ -1,4 +1,5 @@
 Küçük ama önemli düzeltmeler:
+• Ganimet arabası olan bölümler (60. bölümden itibaren) açılmıyordu; bütün 1923 bölüm yeniden açılıyor
 • Yeni ikon: oyundaki yeni akıncı, sarıklı miğferiyle
 • Ordu eriyip yalnız Altın Alp kaldığında kalenin önünde takılı kalınıyordu; artık son savaş her zaman sonuçlanır
 • Oyun içi metinler toparlandı: 1071 Malazgirt'e dönüş, 1453 İstanbul'un Fethi, 1923 büyük final

@@ -1,4 +1,5 @@
 Small but important fixes:
+• Levels with a loot wagon (from level 60 on) would not open; all 1923 levels open again
 • New icon: the game's new raider with his turbaned helmet
 • When your army melted away and only a Golden Alp was left, you could get stuck in front of the fortress; the last battle now always ends
 • In-game texts tidied up: 1071 the return to Manzikert, 1453 the Conquest of Istanbul, 1923 the grand finale

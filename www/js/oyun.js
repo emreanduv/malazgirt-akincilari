@@ -19,7 +19,7 @@ const NL = M.NL, NSF = M.SEFERLER.length;
 
 /* ================= KAYIT ================= */
 const SKEY = 'malazgirt-akincilari-v1';
-const SURUM = '2.2.1';
+const SURUM = '2.2.2';
 const D = window.DIL, t = D.t, HOST = D.HOST;
 const FREE_LIMIT = 100;   // mobilde yeni oyuncu için ücretsiz bölüm sayısı (ilk iki sefer); gerisi Tam Sürüm
 // 1.5'ten önce oynayanlar bulundukları yerden bir sonraki eşiğe kadar ücretsiz devam eder (ör. 244. bölümdeki oyuncu 250'ye kadar)
@@ -862,6 +862,7 @@ function kanatGeo(sd) {
     P(new THREE.TorusGeometry(.18, .035, 4, 8), 0x9a9aa4, Mx(sd * 1.85, 1.5, .2)), ...[.9, 2.0, 3.1].map(y => P(SPH(.05, 4, 3), 0x9a9aa4, Mx(sd * 1.95, y, .17)))]);
 }
 const KANAT_L = kanatGeo(1), KANAT_R = kanatGeo(-1);
+const KERVAN_AT = merge(at({ renk: 0x8a6a4a, ortu: 0x7a1b2a, kenar: 0xe3a92b }));   // ganimet arabasını çeken at (fa9fd2d'de yanlışlıkla silinmişti)
 // sur duvarının kemer üstü: dikdörtgenden kemer oyuğu çıkarılmış taş
 const KEMER_UST = (() => { const sh = new THREE.Shape(); sh.moveTo(-2.2, 3); sh.lineTo(-2.2, 6); sh.lineTo(2.2, 6); sh.lineTo(2.2, 3); sh.absarc(0, 3, 2.2, 0, Math.PI, false);
   const g = new THREE.ExtrudeGeometry(sh, { depth: 2.2, bevelEnabled: false }); g.translate(0, 0, -1.1); return g; })();
