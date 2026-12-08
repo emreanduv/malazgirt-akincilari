@@ -73,5 +73,5 @@ mix = mix[:int(L * SR)]
 k = int(1.4 * SR); mix[-k:] *= np.linspace(1, 0, k)
 mix[:int(.05 * SR)] *= np.linspace(0, 1, int(.05 * SR))
 pk = np.max(np.abs(mix)); mix = np.tanh(mix / pk * 1.6) / np.tanh(1.6) * 0.89
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ac', '2', 'ses.wav'], input=mix.astype(np.float32).tobytes(), check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', 'loudnorm=I=-12:TP=-1.2:LRA=11', '-ac', '2', 'ses.wav'], input=mix.astype(np.float32).tobytes(), check=True)
 print('ok', round(L, 2), 'sn')
