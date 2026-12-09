@@ -35,10 +35,10 @@ P['kanca'] = f'''<div class="ust" style="height:640px"></div><div class="alt"></
 <div class="c b sh" style="top:1540px">Ordunu büyüt, seferi bitir</div>
 <div class="c d sh" style="top:1625px">Bir avuç akıncıyla yola çık</div>'''
 P['kapi'] = kart(E('NASIL OYNANIR'), 'Doğru kapıyı<br>seç', 'Çarpı katlar, eksi eritir', 'Parmağını sağa sola kaydır')
-P['buyu'] = kart(E('NASIL OYNANIR'), 'Ordunu<br>büyüt', 'Ordu büyüdükçe yol genişler', 'Akıncılar hızlanır')
+P['buyu'] = kart(E('YENİ: KOL NİZAMI'), 'Akıncı<br>kolu', 'Ordu büyüdükçe geriye uzar', 'Önde dar cephe, atlılar iki yanda')
 P['yakin'] = kart(E('YENİ GÖRÜNÜM'), 'Dörtnala<br>atlar', 'Sarıklı miğferli akıncılar', 'Baştan çizilen askerler ve atlar')
 P['sipahi'] = kart(E('YENİ GÖRÜŞ'), 'Sipahi<br>Gözü', 'Atın sırtından savaşa gir', 'Tek dokunuşla kuşbakışından ata geç')
-P['kale'] = kart(E('HER SEFERİN SONUNDA'), 'Kalenin kapısı<br>açılır', 'Komutanı yen, sancağını dik', '')
+P['kale'] = kart(E('YENİ: HİLAL'), 'Düşmanı<br>sar', 'Kanatlar açılır, ordu hilale döner', 'Sonra kalenin kapısı açılır')
 P['1071'] = kart(Y('BÖLÜM 1071'), 'Malazgirt', 'Her şeyin başladığı ova', 'Gün batımında dönüş')
 P['1453'] = kart(Y('BÖLÜM 1453'), 'İstanbul’un<br>Fethi', 'Şafakta surlara', '')
 P['gece'] = kart(E('DOKUZ ASIRLIK AKIN'), 'Gece, kar,<br>yağmur, sis', 'İznik’ten Çanakkale’ye 40 sefer', '')
