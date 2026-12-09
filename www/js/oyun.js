@@ -1788,6 +1788,8 @@ function coachTick(dt) {
   for (const o of G.objs) { if (!o.alive) continue; const k = tipKey(o); if (k && !S.tips[k] && ahead(o.z + (o.d || 0) / 2)) return coach(k); }
 }
 $('coach').addEventListener('pointerdown', e => { e.stopPropagation(); coachHide(); });
+// test ekibi (Testers Community, Kervan Yolu raporu, 9 Aralık 2026; G124): "Rehberi atla" bütün ipuçlarını görülmüş sayar; Nasıl Oynanır → "Rehberi baştan göster" geri açar
+$('coachAtla').addEventListener('pointerdown', e => { e.stopPropagation(); TIPS.forEach(r => S.tips[r[0]] = 1); persist(); coachHide(); toast(t('Rehber kapatıldı. Nasıl Oynanır ekranından baştan açabilirsin.')); });
 
 let helpFrom = 'menu';
 function openHelp(from) {

@@ -29,7 +29,7 @@ const UI = {
   'YENİ SEFERDE AÇILIR': 'UNLOCKS NEXT CAMPAIGN', 'EN ÜST SEVİYE': 'MAX LEVEL', '{a} geliştir, {b} akçe': 'Upgrade {a}, {b} coins',
   'Geri': 'Back', 'Önceki sefer': 'Previous campaign', 'Sonraki sefer': 'Next campaign', 'Duraklat': 'Pause', 'Oyun alanı': 'Game area',
   'Ayarlar': 'Settings', 'Dil': 'Language', 'Ses efektleri': 'Sound effects', 'Mehter (müzik)': 'Mehter (music)', 'Grafik kalitesi': 'Graphics quality',
-  'Düşük': 'Low', 'Orta': 'Medium', 'Yüksek': 'High', 'Tam ekran': 'Fullscreen', 'Açık': 'On', 'Kapalı': 'Off', 'Oyundan çık': 'Quit game', 'Tamam': 'Done',
+  'Düşük': 'Low', 'Orta': 'Medium', 'Yüksek': 'High', 'Tam ekran': 'Fullscreen', 'Rehberi atla': 'Skip the guide', 'Rehber kapatıldı. Nasıl Oynanır ekranından baştan açabilirsin.': 'Guide turned off. You can turn it back on from How to Play.', 'Açık': 'On', 'Kapalı': 'Off', 'Oyundan çık': 'Quit game', 'Tamam': 'Done',
   'Tam Sürüm': 'Full Version', 'TAM SÜRÜMÜ AL': 'GET THE FULL VERSION', 'Satın alımları geri yükle': 'Restore purchases', 'Şimdi değil': 'Not now',
   'İlk iki sefer, yani 100 bölüm ücretsiz. Tam sürümle 1923 bölümün, 40 seferin hepsi tek seferlik ödemeyle açılır. Reklam yok, abonelik yok.':
     'The first two campaigns, 100 levels, are free. The Full Version unlocks all 1923 levels and 40 campaigns with a single payment. No ads, no subscription.',

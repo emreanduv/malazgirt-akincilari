@@ -107,6 +107,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #coach{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 118px);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:12px;width:min(92vw,460px);box-sizing:border-box;
   background:var(--paper);color:var(--ink);border-radius:18px;padding:10px 14px;box-shadow:0 5px 0 var(--paper-d),0 10px 24px rgba(0,0,0,.35);border:3px solid var(--gold);animation:coachIn .35s ease-out}
 #coach[hidden]{display:none}
+#coachAtla{display:block;margin-top:6px;padding:4px 0;background:none;border:0;color:inherit;opacity:.75;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
 #coach b{font-size:34px;line-height:1;flex:none}
 #coach strong{display:block;font-size:17px;color:var(--lapis-d,#12305a)}
 #coach span{display:block;font-size:15px;font-weight:600;line-height:1.3}
@@ -245,7 +246,7 @@ body.vr-on #hud,body.vr-on #weapon,body.vr-on #bubble,body.vr-on #pops,body.vr-o
 <div id="bubble" hidden></div>
 <div id="hint" hidden data-t>← Kaydır →</div>
 <div id="pops"></div>
-<div id="coach" hidden role="status" aria-live="polite"><b id="coachIc"></b><div><strong id="coachH"></strong><span id="coachT"></span></div></div>
+<div id="coach" hidden role="status" aria-live="polite"><b id="coachIc"></b><div><strong id="coachH"></strong><span id="coachT"></span><button id="coachAtla" type="button" data-t>Rehberi atla</button></div></div>
 <div id="toast" hidden role="status" aria-live="polite"></div>
 
 <button id="sndBtn" aria-label="Sesi kapat"></button>

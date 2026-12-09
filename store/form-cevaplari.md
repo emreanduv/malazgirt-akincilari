@@ -37,4 +37,4 @@
 - **Fiyat:** Mağaza formunda "Ücretsiz" (indirme ücretsiz); oyun içinde Tam Sürüm 1,99 $ · **Erişilebilirlik:** Tüm ülkeler
 - **Destek URL'si:** gizlilik politikası linki · **Pazarlama URL'si:** boş bırakılabilir
 - **İnceleme notu (Review Notes):** "Malazgirt Akıncıları is a fully offline arcade runner set in 1071. Swipe left/right to choose gates and grow your army. No login, no ads, no data collection. The game is a free download; the first part is open, and a one-time in-app purchase (Full Version, $1.99, non-consumable) unlocks the rest and can be restored from Settings ("Restore purchase")."
-- **Telif:** © 2026 Emre Anduv
+- **Telif:** 2026 Mr. Anduv! (gerçek ad mağaza sayfasında yazılmaz)
