@@ -1,6 +1,7 @@
-Küçük ama önemli düzeltmeler:
-• Ganimet arabası olan bölümler (60. bölümden itibaren) açılmıyordu; bütün 1923 bölüm yeniden açılıyor
-• Yeni ikon: oyundaki yeni akıncı, sarıklı miğferiyle
-• Ordu eriyip yalnız Altın Alp kaldığında kalenin önünde takılı kalınıyordu; artık son savaş her zaman sonuçlanır
-• Oyun içi metinler toparlandı: 1071 Malazgirt'e dönüş, 1453 İstanbul'un Fethi, 1923 büyük final
-• Yeni görünümle çekilmiş mağaza görselleri
+Kol nizamı ve hilal:
+• Ordun artık yuvarlak bir küme değil, tarihî akıncı kolu: önde dar bir cephe, büyüdükçe geriye uzar; atlı sipahiler iki yanda. Kapılara ve dar geçitlere nokta atışı girersin
+• Düşmana yaklaşınca kanatlar öne açılır, ordu hilal olur (Turan taktiği); kanatlar düşmanı sarar, çarpışmada daha az akıncı kaybedersin
+• Okçular öndeki düşmana nişan alır
+• Zorluk yeniden ayarlandı: ilk bölümler rahat, ilerledikçe zorlaşır, 1923. bölüm gerçek bir final
+• Yeni sesler: kılıç, ok, at, altın, ordugâh ve destan havasında müzik; bildirime bakıp dönünce ses kaybolmaz
+• İpucu kartında "Rehberi atla"

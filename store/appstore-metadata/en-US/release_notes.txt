@@ -1,6 +1,7 @@
-Small but important fixes:
-• Levels with a loot wagon (from level 60 on) would not open; all 1923 levels open again
-• New icon: the game's new raider with his turbaned helmet
-• When your army melted away and only a Golden Alp was left, you could get stuck in front of the fortress; the last battle now always ends
-• In-game texts tidied up: 1071 the return to Manzikert, 1453 the Conquest of Istanbul, 1923 the grand finale
-• New store screenshots showing the new look
+Column march and the crescent:
+• Your army is no longer a round crowd but a historic raider column: a narrow front that grows backwards, with mounted sipahis on both flanks. Hit gates and narrow passes with pinpoint aim
+• Near the enemy the wings swing forward into a crescent (the Turan tactic); the wings envelop the enemy, so you lose fewer raiders in the clash
+• Archers now aim at the enemy ahead
+• Difficulty rebalanced: early levels are relaxed, it gets harder as you go, level 1923 is a true finale
+• New sounds: swords, arrows, horses, gold, camp ambience and epic music; sound no longer drops after checking a notification
+• "Skip guide" on tip cards
