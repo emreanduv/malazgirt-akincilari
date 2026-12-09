@@ -12,7 +12,7 @@ function bot(G, o) {
 }
 function botCore(G, o) {
   // 0) Hendek kapıdan önce geliyorsa önce köprüye hizalan (uzun kolda kapı erken görünür)
-  const hd0 = G.objs.find(o => o.alive && o.t === 'hendek' && G.z - o.z < 16 && G.z - o.z > -1);
+  const hd0 = G.objs.find(o => o.alive && o.t === 'hendek' && G.z - G.Rz * 0.5 - o.z < 16 && G.z - o.z > -1);
   if (hd0 && !G.gates.some(g => !g.passed && g.z > hd0.z)) { G.tx = hd0.bx; return; }
   // 1) Yakın kapı varsa iyi tarafı seç
   const g = G.gates.find(g => !g.passed && G.z - G.Rz - g.z < 30 && G.z - G.Rz - g.z > -1.5);   // kolun başına göre
@@ -30,7 +30,7 @@ function botCore(G, o) {
   const gl = G.objs.find(o => o.alive && !o.done && o.t === 'gulle' && o.warn && o.z < G.z && Math.abs(G.x - o.x) < o.r + G.Rx * 0.5 + 0.4);
   if (gl) { const gap = gl.r + G.Rx * 0.5 + 0.8; let tx = gl.x > G.x ? gl.x - gap : gl.x + gap; if (Math.abs(tx) > G.road - 1) tx = gl.x > 0 ? gl.x - gap : gl.x + gap; G.tx = tx; return; }
   // 1c) Hendek yaklaşıyorsa köprüye hizalan
-  const hd = G.objs.find(o => o.alive && o.t === 'hendek' && G.z - o.z < 16 && G.z - o.z > -1);
+  const hd = G.objs.find(o => o.alive && o.t === 'hendek' && G.z - G.Rz * 0.5 - o.z < 16 && G.z - o.z > -1);
   if (hd) { G.tx = hd.bx; return; }
   // 2) Önündeki yapıya: eritebiliyorsa hizalan, eritemiyorsa kaç
   const dps = (G.count + G.heroes * M.HERO_POW) * G.st.dmg * M.WEAPONS[G.wTier].m * G.st.rate;
