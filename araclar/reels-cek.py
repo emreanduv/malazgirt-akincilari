@@ -49,6 +49,8 @@ async def main():
             if 'lv' in s:
                 r = await pg.evaluate(KUR, [s['lv'], s.get('ileri'), s.get('guc'), s.get('yay'), BOT]); print('  kur', r, flush=True)
             if s.get('js'): await pg.evaluate(s['js'])
+            # kur ordunun yerini bir anda değiştirir; kamera yetişsin diye kayıttan önce biraz oynatılır (2.3 kol nizamında ilk kare ordusuz kalıyordu)
+            for _ in range(s.get('sonra', 30 if 'lv' in s else 0)): await pg.evaluate("__tick(33.333)")
             # ses günlüğü: oyunun çaldığı her ses (gerçek kayıt adı ya da SFX adı) kare numarasıyla yazılır; videonun sesi bundan kurulur
             await pg.evaluate(SESLOG)
             d = os.path.join(OUT, f"{i:02d}"); os.makedirs(d, exist_ok=True); t0 = time.time()
