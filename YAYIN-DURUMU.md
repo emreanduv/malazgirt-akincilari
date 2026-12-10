@@ -4,7 +4,7 @@
 - Durum: **Waiting for Review** (sürüm 1.0.0, derleme 1)
 - App Store Connect uygulama no: 6822718671 · Bundle ID `com.anduv.malazgirt` · SKU `malazgirt-akincilari`
 - Kategori: Oyunlar → Aksiyon, Strateji · Yaş: 9+ · Fiyat: 1,99 $ (ücretsiz indirme + oyun içinde Tam Sürüm), 175 ülke
-- Gizlilik: Data Not Collected (yayınlandı) · Politika: https://claude.ai/artifact/43bGxpeyeirDMs3kTxexB4 (herkese açık olmalı)
+- Gizlilik: Data Not Collected (yayınlandı) · Politika: https://emreanduv.github.io/malazgirt/ (vitrin; 10 Aralık 2026, eski claude.ai bağlantısından taşındı; mağazaya bir sonraki metadata gönderiminde gider)
 - Ekran görüntüleri: 5 iPhone 6.9" + 5 iPad 13" (GitHub iş akışı "App Store ekran görüntüleri" ile yüklendi)
 
 ## Google Play (Android)
