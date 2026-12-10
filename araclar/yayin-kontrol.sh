@@ -42,4 +42,6 @@ if python3 araclar/bolum-denetimi.py; then echo "✓ 1923 bölümün hepsi açı
 if grep -q 'his.js' www/index.html && grep -q 'His.olcek' www/js/oyun.js; then echo "✓ oyun hissi (G117)"; else echo "::error::Oyun hissi eksik (his.js, His.olcek)"; hata=1; fi
 # G82: açılış serbest modda
 if grep -q 'id="tFree"' www/index.html && grep -q "S.tab = 'free'" www/js/oyun.js; then echo "✓ açılış serbest modda (G82)"; else echo "::error::Serbest Akın sekmesi eksik (G82)"; hata=1; fi
+# Tanımsız isim (10 Aralık 2026; Malazgirt dersi: 8 Aralık'ta silinen bir tanım 696 bölümü açılmaz yapmıştı, node --check görmez)
+if bash araclar/tanimsiz-denetimi.sh www; then echo "✓ tanımsız isim yok"; else echo "::error::Tanımsız isim var (araclar/tanimsiz-denetimi.sh)"; HATA=1; hata=1; fi
 [ $hata -eq 0 ] && echo "Yayın kontrolü geçti." || { echo "Yayın kontrolü BAŞARISIZ — derleme durduruldu."; exit 1; }
