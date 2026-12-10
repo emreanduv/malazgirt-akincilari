@@ -1,0 +1,955 @@
+{
+ "zaman": "2026-12-10T16:05:24Z",
+ "uygulamalar": [
+  {
+   "id": "6826874224",
+   "ad": "Yaşam Rehberi: Zikirmatik",
+   "paket": "com.anduv.yasamrehberi",
+   "surumler": [
+    [
+     "20a7955c-6fb6-40b7-bb7c-c5fc63b03782",
+     "1.6.2",
+     "WAITING_FOR_REVIEW",
+     "2026-12-07T03:11:24-08:00"
+    ],
+    [
+     "054edda0-dbff-4a7b-a21f-7125a3586505",
+     "1.6.1",
+     "READY_FOR_SALE",
+     "2026-11-27T00:18:17-08:00"
+    ],
+    [
+     "afea5084-6188-479f-9478-c35478a9ba18",
+     "1.6.0",
+     "READY_FOR_SALE",
+     "2026-11-24T02:19:48-08:00"
+    ],
+    [
+     "9f193462-3629-43df-bb50-3f4a88939f47",
+     "1.5.1",
+     "READY_FOR_SALE",
+     "2026-11-22T12:05:13-08:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "f8bbcc15-3f6f-491b-b775-3596dcffd342",
+     "WAITING_FOR_REVIEW",
+     "2026-12-10T14:12:52.168Z"
+    ],
+    [
+     "29094511-67a8-4ec3-adf2-29e21cda6c23",
+     "COMPLETE",
+     "2026-11-27T13:05:01.014Z"
+    ],
+    [
+     "0c5029a4-7805-44dd-a39b-6876e95eab29",
+     "COMPLETE",
+     "2026-11-27T08:19:24.245Z"
+    ],
+    [
+     "52073d09-f579-4987-bbc1-1c9dec4acc1b",
+     "COMPLETE",
+     "2026-11-24T11:12:57.228Z"
+    ],
+    [
+     "9870e51a-a11f-4b87-8abc-e4b8cf10efa3",
+     "COMPLETE",
+     "2026-11-22T20:07:01.555Z"
+    ],
+    [
+     "eb40fd24-2c5f-49c2-8098-3a24fd531d62",
+     "COMPLETE",
+     "2026-11-21T22:33:25.695Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.6.2",
+    "45",
+    "VALID",
+    "2026-12-10T05:49:00-08:00"
+   ]
+  },
+  {
+   "id": "6757344306",
+   "ad": "Champion Battle Soccer Manager",
+   "paket": "com.championchess.manager",
+   "surumler": [
+    [
+     "75b65c21-42f5-498c-837c-378ff6c5885f",
+     "4.25.2",
+     "READY_FOR_SALE",
+     "2026-12-07T03:04:01-08:00"
+    ],
+    [
+     "5604c71c-e325-4a5b-bdff-d64f72466335",
+     "4.24.2",
+     "READY_FOR_SALE",
+     "2026-11-29T08:02:51-08:00"
+    ],
+    [
+     "babb6fc9-b287-413d-a832-745c9e936c8b",
+     "4.24.0",
+     "READY_FOR_SALE",
+     "2026-11-23T01:05:45-08:00"
+    ],
+    [
+     "b86a439b-c09b-4d8a-ba25-33e639a617de",
+     "4.23.7",
+     "READY_FOR_SALE",
+     "2026-11-18T20:49:29-08:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "9dc614ca-8ac3-445d-8448-0765a0a41ac4",
+     "COMPLETE",
+     "2026-12-07T17:34:37.455Z"
+    ],
+    [
+     "f8cc641d-8ada-4b3e-a468-e2d89babbc23",
+     "COMPLETE",
+     "2026-11-29T16:03:30.733Z"
+    ],
+    [
+     "7c417695-b2ee-427d-a171-2b0168a04642",
+     "COMPLETE",
+     "2026-11-23T09:06:33.799Z"
+    ],
+    [
+     "a5b50853-61fa-48bd-9297-4ccc72c5a417",
+     "COMPLETE",
+     "2026-11-19T04:50:03.998Z"
+    ],
+    [
+     "c1d81cdf-4144-4916-b473-734194fda8ba",
+     "COMPLETE",
+     "2026-11-18T07:04:20.426Z"
+    ],
+    [
+     "2b20457d-7218-48b7-9dac-2e6e344e6f60",
+     "COMPLETE",
+     "2026-11-18T05:57:11.24Z"
+    ]
+   ],
+   "son_derleme": [
+    "4.27.0",
+    "129",
+    "VALID",
+    "2026-12-10T03:19:36-08:00"
+   ]
+  },
+  {
+   "id": "6843790198",
+   "ad": "Dönen Sofra",
+   "paket": "com.anduv.donensofra",
+   "surumler": [
+    [
+     "de3c007d-2fb2-4338-a14c-b23e100129e8",
+     "1.0.0",
+     "WAITING_FOR_REVIEW",
+     "2026-12-06T13:22:17-08:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "e837080b-a8c8-401c-a352-952ae8c7d423",
+     "WAITING_FOR_REVIEW",
+     "2026-12-07T17:20:23.857Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.0.0",
+    "42",
+    "VALID",
+    "2026-12-10T00:40:09-08:00"
+   ]
+  },
+  {
+   "id": "6822718671",
+   "ad": "Malazgirt: Medieval War",
+   "paket": "com.anduv.malazgirt",
+   "surumler": [
+    [
+     "946394ef-3f1d-4a0c-bb0e-a41095440158",
+     "2.3.0",
+     "READY_FOR_SALE",
+     "2026-12-09T06:26:46-08:00"
+    ],
+    [
+     "853947dc-9207-4d6d-8a62-cba4e5910e8a",
+     "2.2.2",
+     "READY_FOR_SALE",
+     "2026-12-07T20:59:32-08:00"
+    ],
+    [
+     "9c80417c-ab1e-4b67-b8a6-aeb2215311d7",
+     "2.2.0",
+     "READY_FOR_SALE",
+     "2026-12-07T02:50:38-08:00"
+    ],
+    [
+     "86cfc78e-3071-4244-928b-3cb5cb5cb7d3",
+     "2.0.6",
+     "READY_FOR_SALE",
+     "2026-11-28T00:15:34-08:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "5dfadcbe-8cbe-4443-904c-f8130773c9bd",
+     "COMPLETE",
+     "2026-12-09T14:27:39.175Z"
+    ],
+    [
+     "1b2885d5-f309-42fe-9366-a92fe1d8c408",
+     "COMPLETE",
+     "2026-12-08T20:09:23.715Z"
+    ],
+    [
+     "b710b9c1-7088-4e35-865e-ce7dae5423f4",
+     "COMPLETE",
+     "2026-12-08T05:02:49.153Z"
+    ],
+    [
+     "4a05c744-cacb-4cbf-beaa-a549f0f2b84b",
+     "COMPLETE",
+     "2026-12-07T14:19:43.631Z"
+    ],
+    [
+     "d4768733-e74d-45e7-ad09-7e9dc1be75f1",
+     "COMPLETE",
+     "2026-11-28T08:15:48.719Z"
+    ],
+    [
+     "e2054170-6aaa-494c-8fbe-ad9748368aad",
+     "COMPLETE",
+     "2026-11-21T22:32:37.22Z"
+    ]
+   ],
+   "son_derleme": [
+    "2.3.0",
+    "37",
+    "VALID",
+    "2026-12-09T04:09:28-08:00"
+   ]
+  },
+  {
+   "id": "6841711266",
+   "ad": "Sehir Turu",
+   "paket": "com.anduv.istanbulturu",
+   "surumler": [
+    [
+     "de7e7957-dd23-4a76-a28a-e8be34804312",
+     "1.0",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-12-01T15:02:23-08:00"
+    ]
+   ],
+   "incelemeler": [],
+   "son_derleme": [
+    "1.0.31",
+    "58902052.0.30",
+    "VALID",
+    "2026-12-09T10:37:53-08:00"
+   ]
+  },
+  {
+   "id": "6837800818",
+   "ad": "Kervan Yolu: Truck Simulator",
+   "paket": "com.anduv.kervanyolu",
+   "surumler": [
+    [
+     "d6fe0d1d-918a-49f7-bd3d-cf09be349054",
+     "1.3.4",
+     "READY_FOR_SALE",
+     "2026-12-07T08:44:46-08:00"
+    ],
+    [
+     "48e935ad-cc52-4c6f-9a34-9a8662d65ce3",
+     "1.3.2",
+     "READY_FOR_SALE",
+     "2026-12-06T12:52:57-08:00"
+    ],
+    [
+     "15064fd3-4542-4387-81e0-0cd33112dd0b",
+     "1.3.1",
+     "READY_FOR_SALE",
+     "2026-12-05T10:36:08-08:00"
+    ],
+    [
+     "0cca45d3-7be5-4e8e-a987-fe093cb966f4",
+     "1.2.2",
+     "READY_FOR_SALE",
+     "2026-12-03T20:34:50-08:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "d899afdf-f4a9-40bd-9e57-b8b670212861",
+     "COMPLETE",
+     "2026-12-08T05:24:13.807Z"
+    ],
+    [
+     "577eedda-5389-4952-ab2e-8ea872cab9b3",
+     "COMPLETE",
+     "2026-12-07T16:47:04.287Z"
+    ],
+    [
+     "f71673da-8094-4419-911e-71ba1d274f9c",
+     "COMPLETE",
+     "2026-12-06T20:54:53.424Z"
+    ],
+    [
+     "89225068-861f-498f-ab28-7388e41ff0bc",
+     "COMPLETE",
+     "2026-12-05T23:22:22.765Z"
+    ],
+    [
+     "b7938b1b-e92d-4f75-ad52-b6960a567bc2",
+     "COMPLETE",
+     "2026-12-05T22:50:12.562Z"
+    ],
+    [
+     "8948e88c-f088-4a21-9982-791a5b2db94f",
+     "COMPLETE",
+     "2026-12-05T18:38:23.837Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.3.5",
+    "96",
+    "VALID",
+    "2026-12-08T12:01:26-08:00"
+   ]
+  },
+  {
+   "id": "6824240380",
+   "ad": "Kaptan Mecit: Retro Soccer",
+   "paket": "com.anduv.kaptanmecit",
+   "surumler": [
+    [
+     "ae2807e8-c9e4-4466-a67a-7eb1568c3d6c",
+     "1.7.10",
+     "READY_FOR_SALE",
+     "2026-12-07T03:07:18-08:00"
+    ],
+    [
+     "26dba21f-1839-4c79-b7af-21e25a434e6c",
+     "1.7.9",
+     "READY_FOR_SALE",
+     "2026-11-28T00:16:08-08:00"
+    ],
+    [
+     "1ff2698d-0be0-4184-9045-465b8bb859d0",
+     "1.7.8",
+     "READY_FOR_SALE",
+     "2026-11-25T12:50:39-08:00"
+    ],
+    [
+     "e14c4fcc-aad6-417b-bc68-01662b3745e5",
+     "1.7.7",
+     "READY_FOR_SALE",
+     "2026-11-23T01:04:31-08:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "fff99a98-f666-4c6c-b884-bff197e78896",
+     "COMPLETE",
+     "2026-12-07T16:26:18.445Z"
+    ],
+    [
+     "0e311444-51f8-4a14-9684-bd2860ebda40",
+     "COMPLETE",
+     "2026-11-25T20:51:52.253Z"
+    ],
+    [
+     "1a75731f-6b12-4b2b-85a6-bf67783c40a6",
+     "COMPLETE",
+     "2026-11-23T09:05:53.769Z"
+    ],
+    [
+     "af7feaac-870b-4fbb-85f4-bdc5cf23e628",
+     "COMPLETE",
+     "2026-11-18T07:35:35.054Z"
+    ],
+    [
+     "794aadfa-f69d-4605-8f00-1c8d05ba621d",
+     "COMPLETE",
+     "2026-11-21T22:33:08.358Z"
+    ],
+    [
+     "146afec5-f07d-4d86-9bdc-bcd7bc715036",
+     "COMPLETE",
+     "2026-11-28T08:17:51.262Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.7.10",
+    "51",
+    "VALID",
+    "2026-12-07T07:58:46-08:00"
+   ]
+  },
+  {
+   "id": "6828892980",
+   "ad": "Nutuk Salonu: Atatürk ve Nutuk",
+   "paket": "com.anduv.nutukakisi",
+   "surumler": [
+    [
+     "6230d681-1376-4079-b264-cefd137d07ec",
+     "1.2.4",
+     "READY_FOR_SALE",
+     "2026-12-07T03:10:20-08:00"
+    ],
+    [
+     "ec898cdb-f2ad-432c-91e8-52fdfa16d909",
+     "1.2.3",
+     "READY_FOR_SALE",
+     "2026-10-30T07:13:43-07:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "9501d09e-4b42-46e5-a2af-09390967891a",
+     "COMPLETE",
+     "2026-12-07T16:18:58.254Z"
+    ],
+    [
+     "cc7b1b70-1b5c-4523-a856-7559a57b9474",
+     "COMPLETE",
+     "2026-11-24T10:12:24.056Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.2.4",
+    "11",
+    "VALID",
+    "2026-12-07T07:30:30-08:00"
+   ]
+  },
+  {
+   "id": "6836176563",
+   "ad": "Gökalp",
+   "paket": "com.anduv.gokalp",
+   "surumler": [
+    [
+     "9c34bf42-32eb-4133-94c9-59b88fb53cf0",
+     "1.0",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-11-17T20:54:02-08:00"
+    ]
+   ],
+   "incelemeler": [],
+   "son_derleme": [
+    "1.0",
+    "6",
+    "VALID",
+    "2026-12-07T08:45:13-08:00"
+   ]
+  },
+  {
+   "id": "6824639205",
+   "ad": "Kırmızı Yalı",
+   "paket": "com.anduv.kirmiziyali",
+   "surumler": [
+    [
+     "b5830c41-4405-4eff-abb3-6f0e0fda9183",
+     "1.0.0",
+     "REJECTED",
+     "2026-10-19T12:25:15-07:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "2b84eede-e594-4523-a316-0eb8165e0e5f",
+     "COMPLETE",
+     "2026-10-19T20:28:05.021Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.3.3",
+    "7",
+    "VALID",
+    "2026-11-21T00:06:08-08:00"
+   ]
+  },
+  {
+   "id": "6822507365",
+   "ad": "Hisar: Kara Gece",
+   "paket": "com.anduv.hisar",
+   "surumler": [
+    [
+     "2e358925-588b-459d-a896-dfbdbcef4b41",
+     "1.1.0",
+     "REJECTED",
+     "2026-10-13T16:11:00-07:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "413bd9ec-adc2-4cf2-9048-6839244a0a53",
+     "COMPLETE",
+     "2026-10-16T21:56:02.7Z"
+    ],
+    [
+     "38e0ebf2-9665-4a6a-95d8-c4e1ea13cafe",
+     "COMPLETE",
+     "2026-10-14T08:44:41.945Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.3.5",
+    "15",
+    "VALID",
+    "2026-11-21T00:06:19-08:00"
+   ]
+  },
+  {
+   "id": "6823958201",
+   "ad": "Topçular",
+   "paket": "com.anduv.topcular",
+   "surumler": [
+    [
+     "cc39dba9-cc72-4c7a-ba2b-aa68c4fa7b02",
+     "1.0.0",
+     "REJECTED",
+     "2026-10-17T05:28:24-07:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "e2669715-8903-4222-bcfb-807391c4b4e2",
+     "COMPLETE",
+     "2026-10-18T06:30:43.587Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.4.3",
+    "15",
+    "VALID",
+    "2026-11-21T00:06:31-08:00"
+   ]
+  },
+  {
+   "id": "6824003538",
+   "ad": "Legend Heads",
+   "paket": "com.anduv.legendheads",
+   "surumler": [
+    [
+     "99990896-a887-4921-8d55-93d5b753772d",
+     "1.4.5",
+     "REJECTED",
+     "2026-10-17T09:16:24-07:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "0e37d4dd-0300-49f1-acda-e9e6e4b8c77f",
+     "UNRESOLVED_ISSUES",
+     "2026-11-21T15:41:35.348Z"
+    ],
+    [
+     "bf41a815-ca97-48ec-85fe-286c8e917dc3",
+     "COMPLETE",
+     "2026-10-18T06:28:05.62Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.4.6",
+    "27",
+    "VALID",
+    "2026-11-21T12:34:16-08:00"
+   ]
+  },
+  {
+   "id": "6836187844",
+   "ad": "Tamga Yolu: Creature Collector",
+   "paket": "com.anduv.tamgayolu",
+   "surumler": [
+    [
+     "0a58d173-8895-4dcf-addc-cd96212f78b8",
+     "1.0.2",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-12-07T03:09:19-08:00"
+    ],
+    [
+     "4fe8f359-2d1a-445b-a12e-6821e112730a",
+     "1.0.1",
+     "READY_FOR_SALE",
+     "2026-11-28T00:03:47-08:00"
+    ],
+    [
+     "929f2613-f4a3-45d3-9aaa-64b52823166a",
+     "1.0.0",
+     "READY_FOR_SALE",
+     "2026-11-17T20:56:18-08:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "ad7ee8ca-fc3b-4643-b536-325c515a5663",
+     "COMPLETE",
+     "2026-11-28T08:05:00.931Z"
+    ],
+    [
+     "4c6d622c-f94f-45e9-8d03-6c47162e386c",
+     "COMPLETE",
+     "2026-11-21T23:50:54.095Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.0.1",
+    "7",
+    "VALID",
+    "2026-11-28T00:03:51-08:00"
+   ]
+  },
+  {
+   "id": "6836176481",
+   "ad": "Karagöz & Hacivat: Platformer",
+   "paket": "com.anduv.tulpar",
+   "surumler": [
+    [
+     "a8cf3616-857b-4b62-a58d-7f59afb7bd35",
+     "1.1.3",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-12-07T03:08:19-08:00"
+    ],
+    [
+     "6d4d67a1-1f02-4087-ac73-60d70c9cb4f6",
+     "1.1.2",
+     "READY_FOR_SALE",
+     "2026-11-28T00:05:03-08:00"
+    ],
+    [
+     "a49ea2a8-2e5c-43c5-9836-ec48bc40ab54",
+     "1.1.1",
+     "READY_FOR_SALE",
+     "2026-11-22T11:06:57-08:00"
+    ],
+    [
+     "7bba6b3b-ff49-4db5-8796-7b545193e5a8",
+     "1.1.0",
+     "READY_FOR_SALE",
+     "2026-11-17T20:55:22-08:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "dd2b700d-59b9-485e-8f1d-3e344dd7c769",
+     "COMPLETE",
+     "2026-11-28T08:05:17.23Z"
+    ],
+    [
+     "ed73d33d-c472-4451-83a7-13e4c51bea63",
+     "COMPLETE",
+     "2026-11-22T19:14:15.346Z"
+    ],
+    [
+     "bf8fc38c-c26e-4fa8-816f-2935ec62947f",
+     "COMPLETE",
+     "2026-11-21T10:33:34.316Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.1.2",
+    "11",
+    "VALID",
+    "2026-11-28T00:03:45-08:00"
+   ]
+  },
+  {
+   "id": "6824180601",
+   "ad": "Kurt Yolu: Retro Story RPG",
+   "paket": "com.anduv.kurtyolu",
+   "surumler": [
+    [
+     "468aadbd-393c-468c-8210-a2a43ceee5d5",
+     "1.6.3",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-12-07T03:06:16-08:00"
+    ],
+    [
+     "1835e035-bb75-4617-971c-c82af78d2b8b",
+     "1.6.2",
+     "READY_FOR_SALE",
+     "2026-11-28T00:15:51-08:00"
+    ],
+    [
+     "dcd24cbd-eee2-4675-bd9a-8ede3263aa3a",
+     "1.6.1",
+     "READY_FOR_SALE",
+     "2026-11-21T14:32:39-08:00"
+    ],
+    [
+     "1caa40bb-93e0-48be-acb2-1146f9f0e1e1",
+     "1.6.0",
+     "READY_FOR_SALE",
+     "2026-11-17T01:55:47-08:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "d11100f1-c0be-453e-acfc-5f2c21251a06",
+     "COMPLETE",
+     "2026-11-28T08:16:05.336Z"
+    ],
+    [
+     "62ae3e16-9927-4028-8c6b-a42f297e8a5b",
+     "COMPLETE",
+     "2026-11-21T22:32:55.01Z"
+    ],
+    [
+     "19def475-de7a-4c04-bac3-ea00916bcdf3",
+     "COMPLETE",
+     "2026-11-18T04:30:37.221Z"
+    ],
+    [
+     "a59e4bf8-bd61-4e6c-994c-f8032a10faaf",
+     "COMPLETE",
+     "2026-11-17T12:01:15.7Z"
+    ],
+    [
+     "d7c56c50-cb43-4d60-b301-4640949d6112",
+     "COMPLETE",
+     "2026-11-17T10:52:45.456Z"
+    ],
+    [
+     "998b6007-35ad-44b9-b39e-c896e3516c7f",
+     "COMPLETE",
+     "2026-11-17T10:09:24.875Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.6.2",
+    "25",
+    "VALID",
+    "2026-11-28T00:14:50-08:00"
+   ]
+  },
+  {
+   "id": "6836515355",
+   "ad": "Yokuş Yolu: Hill Climb Cars",
+   "paket": "com.anduv.yokusyolu",
+   "surumler": [
+    [
+     "28f8b55d-5745-40e6-bb2f-0fa5eb55c7cb",
+     "1.0.4",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-12-07T03:05:09-08:00"
+    ],
+    [
+     "0971d12a-a36f-4f31-acbe-2588a25f4781",
+     "1.0.3",
+     "READY_FOR_SALE",
+     "2026-11-29T08:04:02-08:00"
+    ],
+    [
+     "bd7e152a-13d4-423c-9dc4-8f579b624990",
+     "1.0.2",
+     "READY_FOR_SALE",
+     "2026-11-21T12:11:03-08:00"
+    ],
+    [
+     "2e3e329a-c785-4795-952e-99c87e07e39b",
+     "1.0.1",
+     "READY_FOR_SALE",
+     "2026-11-21T01:30:08-08:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "9d19ea5f-3d8f-4cc4-9b70-0b5fab36fa5f",
+     "COMPLETE",
+     "2026-11-29T16:04:43.171Z"
+    ],
+    [
+     "5c775c71-55ab-4997-8b53-d14f15e9e124",
+     "COMPLETE",
+     "2026-11-21T20:19:06.473Z"
+    ],
+    [
+     "e1691762-e3a7-41b5-a69f-a8ad90a1c50f",
+     "COMPLETE",
+     "2026-11-21T09:43:07.765Z"
+    ],
+    [
+     "f2616c0d-4861-43c9-9f34-dbd8027b7f87",
+     "COMPLETE",
+     "2026-11-20T05:30:47.469Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.0.3",
+    "9",
+    "VALID",
+    "2026-11-23T01:19:50-08:00"
+   ]
+  },
+  {
+   "id": "6837797266",
+   "ad": "Yel Kanadı: Space Shooter",
+   "paket": "com.anduv.yelkanadi",
+   "surumler": [
+    [
+     "e8b82018-20a6-42da-8cc8-97e094e5ceea",
+     "1.0.2",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-12-07T03:02:57-08:00"
+    ],
+    [
+     "dac9b540-0307-4b38-9a23-dda153a67682",
+     "1.0.1",
+     "READY_FOR_SALE",
+     "2026-11-30T08:51:58-08:00"
+    ],
+    [
+     "034c08ab-2f61-4b9e-9c16-d400578a9cfa",
+     "1.0",
+     "READY_FOR_SALE",
+     "2026-11-21T11:19:02-08:00"
+    ]
+   ],
+   "incelemeler": [
+    [
+     "9b52e0b9-0961-44e7-980f-6c9ff93a1f08",
+     "COMPLETE",
+     "2026-11-30T17:05:28.535Z"
+    ],
+    [
+     "7dd514b0-8cf1-4c20-855b-ed1ed481a551",
+     "COMPLETE",
+     "2026-11-28T14:36:05.902Z"
+    ]
+   ],
+   "son_derleme": [
+    "1.0.1",
+    "2",
+    "VALID",
+    "2026-11-30T08:58:54-08:00"
+   ]
+  },
+  {
+   "id": "6841216037",
+   "ad": "Ayaz",
+   "paket": "com.anduv.ayazkopru",
+   "surumler": [
+    [
+     "b7f3c1b9-ca3a-479b-a214-49123da30f93",
+     "1.0",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-11-30T16:17:36-08:00"
+    ]
+   ],
+   "incelemeler": [],
+   "son_derleme": [
+    "1.1.0",
+    "104",
+    "VALID",
+    "2026-12-01T11:42:24-08:00"
+   ]
+  },
+  {
+   "id": "6836188740",
+   "ad": "Demir Kağnı",
+   "paket": "com.anduv.demirkagni",
+   "surumler": [
+    [
+     "a59d3d13-64bb-4d6b-a399-85b366f6cdff",
+     "1.0.0",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-11-17T20:57:10-08:00"
+    ]
+   ],
+   "incelemeler": [],
+   "son_derleme": [
+    "1.0.0",
+    "13",
+    "VALID",
+    "2026-12-01T11:55:37-08:00"
+   ]
+  },
+  {
+   "id": "6837795722",
+   "ad": "Denge: Kalori ve Su Takibi",
+   "paket": "com.anduv.denge",
+   "surumler": [
+    [
+     "21e63276-c4fe-4096-800f-21626b26192a",
+     "1.0",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-11-21T11:09:56-08:00"
+    ]
+   ],
+   "incelemeler": [],
+   "son_derleme": [
+    "1.0.0",
+    "2",
+    "VALID",
+    "2026-11-21T11:13:42-08:00"
+   ]
+  },
+  {
+   "id": "6830736627",
+   "ad": "Gezi Pasaportu",
+   "paket": "com.anduv.gezipasaportu",
+   "surumler": [
+    [
+     "fb435fe0-cd00-4515-ba5d-80769c9c3bfd",
+     "1.0",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-11-04T07:37:08-08:00"
+    ]
+   ],
+   "incelemeler": [],
+   "son_derleme": [
+    "1.0.1",
+    "6",
+    "VALID",
+    "2026-11-21T00:11:01-08:00"
+   ]
+  },
+  {
+   "id": "6829551444",
+   "ad": "Fırsat Vitrini",
+   "paket": "com.anduv.firsatakisi",
+   "surumler": [
+    [
+     "02e71983-d37e-4039-928f-f7b163890731",
+     "1.0",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-11-01T14:25:49-08:00"
+    ]
+   ],
+   "incelemeler": [],
+   "son_derleme": [
+    "1.0.2",
+    "3",
+    "VALID",
+    "2026-11-21T00:09:55-08:00"
+   ]
+  },
+  {
+   "id": "6829435134",
+   "ad": "Saat Vitrini",
+   "paket": "com.anduv.saatvitrini",
+   "surumler": [
+    [
+     "b4f8e780-8ddd-427d-8908-25cf1071f47d",
+     "1.0.0",
+     "PREPARE_FOR_SUBMISSION",
+     "2026-11-01T04:26:00-08:00"
+    ]
+   ],
+   "incelemeler": [],
+   "son_derleme": [
+    "1.0.2",
+    "4",
+    "VALID",
+    "2026-11-21T00:10:57-08:00"
+   ]
+  }
+ ]
+}
