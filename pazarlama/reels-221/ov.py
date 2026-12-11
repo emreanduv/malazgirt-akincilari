@@ -47,8 +47,9 @@ P['son'] = f'''<div style="position:absolute;inset:0;background:radial-gradient(
 <div class="c etk" style="top:400px">MR. ANDUV!</div>
 <div class="c a" style="top:470px;font-size:124px">Malazgirt<br>Akıncıları</div>
 <div class="c" style="top:770px"><span class="yil">1071</span><span style="font-weight:800;font-size:46px;color:#f0b232;margin:0 22px">&#8594;</span><span class="yil">1923</span></div>
-<div class="c" style="top:900px"><span style="display:inline-block;padding:20px 46px 14px;border:4px solid #f0b232;border-radius:999px;font-weight:800;font-size:52px;background:#1d3f6e">App Store’da · İlk 100 bölüm ücretsiz</span></div>
-<div class="c d" style="top:1060px">App Store’da “Malazgirt” diye arat</div>
+<div class="c" style="top:880px"><span style="display:inline-block;padding:20px 40px 14px;border:4px solid #f0b232;border-radius:999px;font-weight:800;font-size:48px;background:#1d3f6e">App Store · Google Play · Meta Quest</span></div>
+<div class="c b" style="top:1000px;font-size:50px;color:#f0b232">İlk 100 bölüm ücretsiz</div>
+<div class="c d" style="top:1075px">Telefonda, tablette ve VR’da “Malazgirt” diye arat</div>
 <div class="c d" style="top:1130px">40 sefer · 1923 bölüm · Reklamsız</div>
 <div class="c d" style="top:1200px">Türkçe ve İngilizce</div>
 <div class="c" style="top:1360px;font-weight:800;font-size:56px;color:#f0b232">Bir Mr. Anduv! yapımıdır.</div>'''
