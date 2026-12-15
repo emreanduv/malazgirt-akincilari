@@ -22,4 +22,4 @@ Malazgirt Akıncıları'nda akıncı başının kısa replikleri (`www/js/oyun.j
 | zafer | kale düşünce | Yol açıldı. Akın sürüyor! | The road is open. The raid rides on! |
 | ganimet | büyük ganimette (≥50 akçe) | Ganimet ordunun hakkıdır, adil bölüşün. | The spoils belong to the army. Share them fairly. |
 
-Her replik bölüm başına en çok bir kez, iki replik arası en az 6 sn; çalarken müzik %35'e kısılır. Ayarlar → Konuşmalar ile kapanır. VR'da kapalı.
+Her replik bölüm başına en çok bir kez, iki replik arası en az 6 sn; çalarken müzik %35'e kısılır. Ayarlar → Konuşmalar ile kapanır. Quest (VR) sürümünde de çalar.
