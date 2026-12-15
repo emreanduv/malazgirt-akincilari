@@ -97,7 +97,7 @@ const ornek = (ad, o) => !!(S.sound && audio() && window.OrnekSes && OrnekSes.ca
 const VOX_ADLAR = ['basla', 'hucum', 'ok', 'bozgun', 'kale', 'serbet', 'zafer', 'ganimet'];
 let voxSon = -99, voxBolum = {};
 function vox(ad) {
-  if (!S.sound || S.vox === false || !AC || !window.OrnekSes || (window.VR && VR.on)) return;
+  if (!S.sound || S.vox === false || !AC || !window.OrnekSes) return;
   const simdi = AC.currentTime; if (simdi - voxSon < 6 || voxBolum[ad]) return;
   const dosya = 'vox-' + (D.lang === 'en' ? 'en' : 'tr') + '-' + ad;
   if (!OrnekSes.cal(dosya, { ses: 1.0, perde: 0 })) return;
