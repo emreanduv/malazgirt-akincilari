@@ -20,3 +20,6 @@ Bu klasördeki bütün dosyalar **CC0 1.0 (kamu malı)** lisanslıdır: ticari k
 | muzik-savas | Negev Fight Loop.wav | Desert calmness and fighting (orchestral) | Dizzy Crow | CC0 | https://opengameart.org/content/desert-calmness-and-fighting-orchestral-141 |
 
 Yeni dosya eklerken: yalnız CC0 (ya da Emre'nin kendi şarkıları); sayfadaki lisans yazısı okunur, bu tabloya satır eklenir, ürünün Yardım → "Lisanslar ve kaynaklar" bölümüne "Ses: OpenGameArt CC0 (artisticdude, rubberduck, Dizzy Crow)" yazılır.
+
+## Konuşmalar (15 Aralık 2026)
+`vox-tr-*.ses`, `vox-en-*.ses` (sekiz replik × iki dil): geliştiricinin kendi profesyonel ses klonuyla ElevenLabs Eleven v4'te üretildi; hak sahibi geliştiricidir. Metinler ve yöntem: `araclar/replik/README.md`. Bölme/eşitleme: sessizlikten sekiz parça, loudnorm −16 LUFS, AAC 96 kb/s mono.
