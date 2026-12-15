@@ -92,6 +92,19 @@ const mus = fn => function () { const o = OUT; OUT = MUSG; try { fn.apply(this, 
 const davul = mus(function (delay = 0, big = false) { tone(big ? 70 : 95, big ? 0.32 : 0.16, 'sine', big ? 0.22 : 0.12, 0.5, delay); noise(0.08, big ? 0.1 : 0.05, 500, delay); });
 let lastTick = 0;
 const ornek = (ad, o) => !!(S.sound && audio() && window.OrnekSes && OrnekSes.cal(ad, o));
+/* ---------- Konuşmalar (G127): akıncı başının kısa replikleri, geliştiricinin kendi ses klonuyla (ElevenLabs, TR + EN; kayıt araclar/replik/README.md).
+   Seyrek çalar (en az 6 sn arayla, her replik bölüm başına en çok bir kez), çalarken müzik kısılır. Dosya yoksa sessiz geçer. Ayarlar → Konuşmalar. */
+const VOX_ADLAR = ['basla', 'hucum', 'ok', 'bozgun', 'kale', 'serbet', 'zafer', 'ganimet'];
+let voxSon = -99, voxBolum = {};
+function vox(ad) {
+  if (!S.sound || S.vox === false || !AC || !window.OrnekSes || (window.VR && VR.on)) return;
+  const simdi = AC.currentTime; if (simdi - voxSon < 6 || voxBolum[ad]) return;
+  const dosya = 'vox-' + (D.lang === 'en' ? 'en' : 'tr') + '-' + ad;
+  if (!OrnekSes.cal(dosya, { ses: 1.0, perde: 0 })) return;
+  voxSon = simdi; voxBolum[ad] = 1;
+  if (MUSG) { const g = MUSG.gain, v = g.value; try { g.cancelScheduledValues(simdi); g.setValueAtTime(v, simdi); g.linearRampToValueAtTime(v * 0.35, simdi + 0.15); g.setTargetAtTime(v, simdi + 2.6, 0.4); } catch (e) {} }
+}
+function voxYukle() { if (!window.OrnekSes || !AC) return; const l = D.lang === 'en' ? 'en' : 'tr'; OrnekSes.kur({ onYukle: ['muzik-col', 'muzik-savas'].concat(VOX_ADLAR.map(a => 'vox-' + l + '-' + a)) }); }
 const SFX = {
   tick() { const n = performance.now(); if (n - lastTick < 60) return; lastTick = n; if (ornek(Math.random() < .7 ? 'kilic' : 'savur', { ses: 0.22, ara: 0.07 })) return; tone(900 + Math.random() * 300, 0.04, 'triangle', 0.025); },
   gain() { if (ornek('akce', { ses: 0.2, ara: 0.09 })) return; tone(880, 0.06, 'triangle', 0.04); },
@@ -1161,6 +1174,7 @@ function startGame(i, free) {
   mode = 'play'; paused = false; hintT = (i === 0 || FREE) && !S.tips.move ? 99 : 0; dragSum = 0; coachHide();
   show(null); $('hLvl').textContent = t('Bölüm {n}', { n: i + 1 }); updateWeapon();
   drumOn = true; drumT = 0.3; unlockAudio();
+  voxBolum = {}; voxYukle(); setTimeout(() => { if (mode === 'play' && G) vox('basla'); }, 900);
   if (MAC) { $('hLvl').textContent = MAC.bk + ' – ' + MAC.rk; banner(MAC.bk + ' ordusu', MAC.rk + ' kalesine'); } else if (FREE) { const SF = M.SEFERLER[M.seferOf(i)]; $('hLvl').textContent = t('Serbest Akın'); banner(t('Serbest Akın'), SF.ad + ' · ' + SF.yil); } else banner(G.L.ad, M.REGIONS[G.L.reg].ad);
 }
 function previewLevel(i) { G = M.newGame(i, S.up); buildLevelView(G); camX = 0; camZ = 0; mode = 'menu'; drumOn = false; }
@@ -1183,8 +1197,8 @@ function handleEvents() {
   for (const e of G.events) {
     switch (e.type) {
       case 'gain': popup('+' + e.v, e.x, 1.8, e.z); SFX.gain(); break;
-      case 'loot': popup(t('+{n} akçe', { n: e.v }), e.x, 3, e.z, 'gold'); SFX.buy(); break;
-      case 'serbet': { const v = VIEW.objs.get(e.o); if (v) v.die = 0.3; popup(t('Şerbet! Akıncılar coştu'), G.x, 3.4, G.z - G.Rz, 'gold');
+      case 'loot': if (e.v >= 50) vox('ganimet'); popup(t('+{n} akçe', { n: e.v }), e.x, 3, e.z, 'gold'); SFX.buy(); break;
+      case 'serbet': { setTimeout(() => vox('serbet'), 700); const v = VIEW.objs.get(e.o); if (v) v.die = 0.3; popup(t('Şerbet! Akıncılar coştu'), G.x, 3.4, G.z - G.Rz, 'gold');
         kivilcim(e.o.x, 1.2, e.o.z, 0xffc860, 18, 5); if (!ornek('kin', { ses: 0.8, hiz: 1.15 })) SFX.buy(); tone(520, 0.12, 'sine', 0.08, 0.3); setTimeout(() => tone(780, 0.16, 'sine', 0.07, 0.3), 110);
         if (window.Titresim && Titresim.hafif) Titresim.hafif(); break; }
       case 'serbetKacti': { const v = VIEW.objs.get(e.o); if (v) v.die = 0.3; break; }
@@ -1195,12 +1209,12 @@ function handleEvents() {
       case 'hero': kivilcim(e.x, 2, e.z, 0xffd060, 24, 6); popup(t('Altın Alp katıldı!'), e.x, 3.2, e.z, 'gold'); if (G.heroes >= 3) achieve('ALP3'); SFX.hero(); break;
       case 'troops': popup(t('+{n} akıncı', { n: e.v }), e.x, 3, e.z, 'gold'); SFX.good(); break;
       case 'gulleWarn': tone(70, 0.25, 'sine', 0.12, 0.4); noise(0.2, 0.12, 200); break;
-      case 'crash': lossShown += e.v; popup((e.gecit ? t('Sıkıştı −') : e.hendek ? t('Hendek −') : e.gulle ? t('Gülle −') : '−') + e.v, e.x, 2.4, e.z, 'bad'); SFX.crash(); HIS(e.v >= 20 || e.gulle ? 'buyuk' : 'orta'); break;
+      case 'crash': if (G.peak > 20 && G.count < G.peak * 0.35) vox('bozgun'); lossShown += e.v; popup((e.gecit ? t('Sıkıştı −') : e.hendek ? t('Hendek −') : e.gulle ? t('Gülle −') : '−') + e.v, e.x, 2.4, e.z, 'bad'); SFX.crash(); HIS(e.v >= 20 || e.gulle ? 'buyuk' : 'orta'); break;
       case 'break': { const v = VIEW.objs.get(e.o); if (v) v.die = 0.3; puff(e.o.x, 1, e.o.z, 2.4); puff(e.o.x + .6, 1.4, e.o.z, 1.8); kivilcim(e.o.x, 1.2, e.o.z, 0xffc070, 14, 7); SFX.break(); HIS('orta'); break; }
       case 'hit': SFX.tick(); if (Math.random() < .4) puff(e.x + (Math.random() - .5) * 2, .8, e.z, .9); break;
-      case 'clash': SFX.tick(); if (Math.random() < .5) puff(e.x + (Math.random() - .5) * 2.5, .9, e.z, 1.4); if (Math.random() < .35) kivilcim(e.x + (Math.random() - .5) * 2.5, 1.1, e.z, 0xffe0a0, 4, 4); break;
-      case 'bossHit': if (Math.random() < .3) { puff(e.x + (Math.random() - .5) * 2, 1, e.z, 1.6); if (!ornek('vurus', { ses: 0.4, ara: 0.12 })) noise(0.1, 0.06, 600); } break;
-      case 'win': HIS('buyuk'); VIEW.fort.banners.forEach(b => { b.material = flagMat; }); zafer(G.x, G.z); VIEW.fort.gate.acik = 0; davul(0, true); break;
+      case 'clash': vox('hucum'); SFX.tick(); if (Math.random() < .5) puff(e.x + (Math.random() - .5) * 2.5, .9, e.z, 1.4); if (Math.random() < .35) kivilcim(e.x + (Math.random() - .5) * 2.5, 1.1, e.z, 0xffe0a0, 4, 4); break;
+      case 'bossHit': vox('ok'); if (Math.random() < .3) { puff(e.x + (Math.random() - .5) * 2, 1, e.z, 1.6); if (!ornek('vurus', { ses: 0.4, ara: 0.12 })) noise(0.1, 0.06, 600); } break;
+      case 'win': vox('zafer'); HIS('buyuk'); VIEW.fort.banners.forEach(b => { b.material = flagMat; }); zafer(G.x, G.z); VIEW.fort.gate.acik = 0; davul(0, true); break;
     }
   }
 }
@@ -1394,7 +1408,7 @@ let setFrom = 'menu';
 $('setBtn').addEventListener('click', () => { SFX.click(); setFrom = curScr || 'menu'; show('set'); });
 function segOn(id, v) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); }
 function renderSet() {
-  segOn('setTema', S.tema || 'aydinlik'); segOn('setLang', D.lang); segOn('setView', S.view === 'sipahi' ? 'sipahi' : 'kus'); segOn('setQ', S.q); segOn('setFs', S.fs ? 1 : 0);
+  segOn('setVox', S.vox === false ? 0 : 1); segOn('setTema', S.tema || 'aydinlik'); segOn('setLang', D.lang); segOn('setView', S.view === 'sipahi' ? 'sipahi' : 'kus'); segOn('setQ', S.q); segOn('setFs', S.fs ? 1 : 0);
   $('setSfx').value = S.vol.sfx; $('setMus').value = S.vol.mus;
   $('setFsRow').hidden = !(HOST || document.fullscreenEnabled) || D.platform === 'android' || D.platform === 'ios';
   $('setFullRow').hidden = !PAID;
@@ -1407,6 +1421,7 @@ const temaMq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : 
 function temaUygula() { const v = S.tema || 'aydinlik'; document.documentElement.classList.toggle('koyu', v === 'koyu' || (v === 'sistem' && !!temaMq && temaMq.matches)); }
 if (temaMq && temaMq.addEventListener) temaMq.addEventListener('change', temaUygula); temaUygula();
 $('setTema').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.tema = v; persist(); temaUygula(); renderSet(); });
+$('setVox').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.vox = v === '1'; persist(); renderSet(); });
 $('setQ').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.q = v; persist(); applyQuality(); renderSet(); curTheme = -1; if (G && mode === 'menu') previewLevel(nextLevel()); });
 $('setFs').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (v === undefined) return; SFX.click(); S.fs = +v; persist(); applyFullscreen(); renderSet(); });
 $('setSfx').addEventListener('input', e => { S.vol.sfx = +e.target.value; applyVolume(); });
@@ -1637,9 +1652,10 @@ function renderObjs(dt, t) {
 }
 
 let last = performance.now(), T = 0;
+function voxKale() { if (!G || mode !== 'play' || voxBolum.kale) return; const son = G.objs.find(o => o.final); if (son && son.alive && G.z - son.z < 38 && G.z > son.z) vox('kale'); }
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
-  pollPad(dt); muzikDurum();
+  pollPad(dt); muzikDurum(); voxKale();
   if (G) {
     if (darbeT > 0) darbeT -= dt; darbeK = Math.max(0, darbeK - dt * 5);
     if (mode === 'play' && !paused) {
