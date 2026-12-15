@@ -1,7 +1,4 @@
-Column march and the crescent:
-• Your army is no longer a round crowd but a historic raider column: a narrow front that grows backwards, with mounted sipahis on both flanks. Hit gates and narrow passes with pinpoint aim
-• Near the enemy the wings swing forward into a crescent (the Turan tactic); the wings envelop the enemy, so you lose fewer raiders in the clash
-• Archers now aim at the enemy ahead
-• Difficulty rebalanced: early levels are relaxed, it gets harder as you go, level 1923 is a true finale
-• New sounds: swords, arrows, horses, gold, camp ambience and epic music; sound no longer drops after checking a notification
-• "Skip guide" on tip cards
+The raid leader's voice and a new theme:
+• The raid leader now speaks: short lines at the start of a level, the first charge, the giant, when the army thins, near the fortress, at the sherbet, on victory and for big spoils (Turkish and English)
+• Music ducks while he speaks; turn Voice lines on or off in Settings
+• Theme in Settings: System, Light or Dark; System follows your phone's light/dark setting

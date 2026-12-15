@@ -1,7 +1,4 @@
-Kol nizamı ve hilal:
-• Ordun artık yuvarlak bir küme değil, tarihî akıncı kolu: önde dar bir cephe, büyüdükçe geriye uzar; atlı sipahiler iki yanda. Kapılara ve dar geçitlere nokta atışı girersin
-• Düşmana yaklaşınca kanatlar öne açılır, ordu hilal olur (Turan taktiği); kanatlar düşmanı sarar, çarpışmada daha az akıncı kaybedersin
-• Okçular öndeki düşmana nişan alır
-• Zorluk yeniden ayarlandı: ilk bölümler rahat, ilerledikçe zorlaşır, 1923. bölüm gerçek bir final
-• Yeni sesler: kılıç, ok, at, altın, ordugâh ve destan havasında müzik; bildirime bakıp dönünce ses kaybolmaz
-• İpucu kartında "Rehberi atla"
+Akıncı başının sesi ve yeni tema:
+• Akıncı başı artık konuşuyor: bölüm başında, ilk hücumda, devle karşılaşınca, ordu eridiğinde, kaleye yaklaşınca, şerbette, zaferde ve büyük ganimette kısa replikler (Türkçe ve İngilizce)
+• Konuşma sırasında müzik kısılır; Ayarlar'dan Konuşmalar açılıp kapanabilir
+• Ayarlar'da Tema: Sistem, Aydınlık ya da Koyu; Sistem, telefonun açık/koyu ayarını izler
