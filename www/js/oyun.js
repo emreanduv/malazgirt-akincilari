@@ -1394,7 +1394,7 @@ let setFrom = 'menu';
 $('setBtn').addEventListener('click', () => { SFX.click(); setFrom = curScr || 'menu'; show('set'); });
 function segOn(id, v) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); }
 function renderSet() {
-  segOn('setLang', D.lang); segOn('setView', S.view === 'sipahi' ? 'sipahi' : 'kus'); segOn('setQ', S.q); segOn('setFs', S.fs ? 1 : 0);
+  segOn('setTema', S.tema || 'aydinlik'); segOn('setLang', D.lang); segOn('setView', S.view === 'sipahi' ? 'sipahi' : 'kus'); segOn('setQ', S.q); segOn('setFs', S.fs ? 1 : 0);
   $('setSfx').value = S.vol.sfx; $('setMus').value = S.vol.mus;
   $('setFsRow').hidden = !(HOST || document.fullscreenEnabled) || D.platform === 'android' || D.platform === 'ios';
   $('setFullRow').hidden = !PAID;
@@ -1402,6 +1402,11 @@ function renderSet() {
   $('setQuit').hidden = !(HOST && HOST.quit);
 }
 $('setLang').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.lang = v; D.setLang(v); persist(); drawSnd(); renderSet(); if (G && mode === 'menu') previewLevel(nextLevel()); });
+// Tema: Sistem / Aydınlık / Koyu (varsayılan Aydınlık; Sistem cihazın açık/koyu ayarını izler; G125)
+const temaMq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function temaUygula() { const v = S.tema || 'aydinlik'; document.documentElement.classList.toggle('koyu', v === 'koyu' || (v === 'sistem' && !!temaMq && temaMq.matches)); }
+if (temaMq && temaMq.addEventListener) temaMq.addEventListener('change', temaUygula); temaUygula();
+$('setTema').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.tema = v; persist(); temaUygula(); renderSet(); });
 $('setQ').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.q = v; persist(); applyQuality(); renderSet(); curTheme = -1; if (G && mode === 'menu') previewLevel(nextLevel()); });
 $('setFs').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (v === undefined) return; SFX.click(); S.fs = +v; persist(); applyFullscreen(); renderSet(); });
 $('setSfx').addEventListener('input', e => { S.vol.sfx = +e.target.value; applyVolume(); });

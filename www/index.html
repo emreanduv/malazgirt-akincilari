@@ -61,6 +61,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   padding-block:calc(env(safe-area-inset-top,0px) + 20px) calc(env(safe-area-inset-bottom,0px) + 20px);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .screen.veil{background:linear-gradient(180deg,rgba(12,28,52,.6) 0%,rgba(12,28,52,.05) 34%,rgba(12,28,52,.05) 46%,rgba(12,28,52,.9) 100%)}
+/* Koyu tema (G125, Testers Community): menüler, kartlar, ayarlar ve rehber koyu; oyun sahnesi kendi ışığında kalır */
+html.koyu{--paper:#1e2633;--paper-d:#0b0f16;--ink:#f1e7d0;--muted:#b9ae98}
+html.koyu .seg button:not(.on){background:#2c3646;color:#f1e7d0}html.koyu .screen.solid{background:rgba(5,10,20,.93)}
 .screen.solid{background:rgba(10,22,42,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .topbar{width:100%;max-width:560px;display:flex;align-items:center;gap:10px}
 .topbar h2{flex:1;margin:0;font-size:clamp(20px,6.4vw,26px);white-space:nowrap;font-weight:800;text-shadow:0 2px 0 var(--lapis-d)}
@@ -350,6 +353,7 @@ body.vr-on #hud,body.vr-on #weapon,body.vr-on #bubble,body.vr-on #pops,body.vr-o
     <label class="setrow"><span data-t>Ses efektleri</span><input type="range" id="setSfx" min="0" max="100" step="5"></label>
     <label class="setrow"><span data-t>Mehter (müzik)</span><input type="range" id="setMus" min="0" max="100" step="5"></label>
     <div class="setrow"><span data-t>Görüş</span><div class="seg" id="setView"><button data-v="kus" data-t>Kuşbakışı</button><button data-v="sipahi" data-t>Sipahi Gözü</button></div></div>
+    <div class="setrow"><span data-t>Tema</span><div class="seg" id="setTema"><button data-v="sistem" data-t>Sistem</button><button data-v="aydinlik" data-t>Aydınlık</button><button data-v="koyu" data-t>Koyu</button></div></div>
     <div class="setrow"><span data-t>Grafik kalitesi</span><div class="seg" id="setQ"><button data-v="dusuk" data-t>Düşük</button><button data-v="orta" data-t>Orta</button><button data-v="yuksek" data-t>Yüksek</button></div></div>
     <div class="setrow" id="setFsRow"><span data-t>Tam ekran</span><div class="seg" id="setFs"><button data-v="1" data-t>Açık</button><button data-v="0" data-t>Kapalı</button></div></div>
     <div class="setrow"><span data-t>Yardım</span><button class="alt" id="setHelp" data-t>Nasıl Oynanır</button></div>
