@@ -19,7 +19,7 @@ const NL = M.NL, NSF = M.SEFERLER.length;
 
 /* ================= KAYIT ================= */
 const SKEY = 'malazgirt-akincilari-v1';
-const SURUM = '2.5.0';
+const SURUM = '2.5.1';
 const D = window.DIL, t = D.t, HOST = D.HOST;
 const FREE_LIMIT = 100;   // mobilde yeni oyuncu için ücretsiz bölüm sayısı (ilk iki sefer); gerisi Tam Sürüm
 // 1.5'ten önce oynayanlar bulundukları yerden bir sonraki eşiğe kadar ücretsiz devam eder (ör. 244. bölümdeki oyuncu 250'ye kadar)
@@ -132,7 +132,7 @@ function muzikDurum() {   // gerçek müzik: menüde çöl havası, savaşta sav
 }
 function drumLoop(dt) {   // savaş sırasında ağır mehter davulu (gerçek savaş müziği yüklenemezse)
   muzikDurum();
-  if (!drumOn || !S.sound || !AC || (window.OrnekSes && OrnekSes.hazir('muzik-savas'))) return; drumT -= dt;
+  if (!drumOn || !S.sound || !AC || (window.OrnekSes && OrnekSes.hazir('muzik-savas')) || (window.SesKurtarici && SesKurtarici.disMuzik && SesKurtarici.disMuzik())) return; drumT -= dt;
   if (drumT <= 0) { drumT += 1.6; davul(0, true); davul(0.4); davul(0.8, true); davul(1.0); davul(1.2); }
 }
 const SND_ON = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
@@ -1408,7 +1408,7 @@ let setFrom = 'menu';
 $('setBtn').addEventListener('click', () => { SFX.click(); setFrom = curScr || 'menu'; show('set'); });
 function segOn(id, v) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); }
 function renderSet() {
-  segOn('setVox', S.vox === false ? 0 : 1); segOn('setTema', S.tema || 'aydinlik'); segOn('setLang', D.lang); segOn('setView', S.view === 'sipahi' ? 'sipahi' : 'kus'); segOn('setQ', S.q); segOn('setFs', S.fs ? 1 : 0);
+  segOn('setVox', S.vox === false ? 0 : 1); segOn('setDisMz', window.SesKurtarici && SesKurtarici.disMuzikAyar ? SesKurtarici.disMuzikAyar() : 'oto'); segOn('setTema', S.tema || 'aydinlik'); segOn('setLang', D.lang); segOn('setView', S.view === 'sipahi' ? 'sipahi' : 'kus'); segOn('setQ', S.q); segOn('setFs', S.fs ? 1 : 0);
   $('setSfx').value = S.vol.sfx; $('setMus').value = S.vol.mus;
   $('setFsRow').hidden = !(HOST || document.fullscreenEnabled) || D.platform === 'android' || D.platform === 'ios';
   $('setFullRow').hidden = !PAID;
@@ -1421,6 +1421,9 @@ const temaMq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : 
 function temaUygula() { const v = S.tema || 'aydinlik'; document.documentElement.classList.toggle('koyu', v === 'koyu' || (v === 'sistem' && !!temaMq && temaMq.matches)); }
 if (temaMq && temaMq.addEventListener) temaMq.addEventListener('change', temaUygula); temaUygula();
 $('setTema').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.tema = v; persist(); temaUygula(); renderSet(); });
+// Kendi müziğinle oyna (G140): Otomatik = Spotify/YouTube çalıyorsa mehter susar; Her zaman = mehter hiç çalmaz. Efektler karışarak sürer.
+$('setDisMz').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); if (window.SesKurtarici && SesKurtarici.disMuzikAyar) SesKurtarici.disMuzikAyar(v); renderSet(); });
+addEventListener('mranduv-dismuzik', () => { if (window.SesKurtarici && SesKurtarici.disMuzik() && !S.tips.muzik && mode === 'play') setTimeout(() => coach('muzik'), 400); });
 $('setVox').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.vox = v === '1'; persist(); renderSet(); });
 $('setQ').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.q = v; persist(); applyQuality(); renderSet(); curTheme = -1; if (G && mode === 'menu') previewLevel(nextLevel()); });
 $('setFs').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (v === undefined) return; SFX.click(); S.fs = +v; persist(); applyFullscreen(); renderSet(); });
@@ -1802,6 +1805,7 @@ const TIPS = [
   ['sur', '🏰', 'Sur duvarı', 'Yolu kapatıyor: oklarla yık, sonra geç.'],
   ['gulle', '💣', 'Top güllesi!', 'Kırmızı şerit güllenin yolu: şeritten çekil.'],
   ['sipahi', '🗡️', 'Sipahi Gözü', 'Atın sırtındasın: kısa dokunarak (Boşluk / A) önündeki düşmana kılıç vur. 🐎 / 🦅 düğmesiyle görüşü değiştir.'],
+  ['muzik', '🎧', 'Kendi müziğin', 'Spotify, YouTube ya da başka bir uygulamada müzik açıkken oyuna geç: müziğin durmaz. Mehter susar; ok, kılıç ve at sesleri müziğinle birlikte çalar. Ayarlar › Kendi müziğim › Her zaman ile mehteri hep kapalı tutarsın.'],
   ['camp', '⛺', 'Ordugâh', 'Bölümlerden kazandığın akçeyle başlangıç ordusunu, ok gücünü, atış hızını ve zırhı kalıcı olarak geliştir.'],
   ['stars', '⭐', 'Yıldızlar', 'Bölümü ne kadar büyük bir orduyla bitirirsen o kadar yıldız. Eski bölümleri yeniden oynayıp yıldız ve akçe topla.'],
 ];
