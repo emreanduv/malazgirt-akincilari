@@ -1,5 +1,13 @@
 # Malazgirt Akıncıları
 
+<!-- mr-anduv:bas -->
+> **Akıncılarını büyüt, doğru kapıyı seç; Malazgirt'ten Fetih Yolu'na 1923 bölümlük aksiyon oyunu. iOS ve Android.**
+>
+> [App Store](https://apps.apple.com/tr/app/id6822718671) · [Gizlilik](https://emreanduv.github.io/malazgirt/) · [Bütün oyunlarımız](https://emreanduv.github.io/)
+>
+> Fiyat: 1,99 $ (ücretsiz indirme + oyun içinde Tam Sürüm), reklamsız. *Bir Mr. Anduv! yapımıdır.*
+<!-- mr-anduv:son -->
+
 1071 temalı dikey "kalabalık koşucusu" (crowd runner). Akıncılarını kapılardan geçirerek büyüt, kaideleri okla, Bizans ordusunu dağıt. 50 bölüm, 5 bölge, her bölüm bir öncekinden biraz daha zor. Reklamsız, internetsiz, veri toplamaz.
 
 ## Klasörler
