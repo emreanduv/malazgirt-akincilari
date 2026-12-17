@@ -1,0 +1,2 @@
+- Kendi müziğinle oyna: telefonda başka bir uygulamadan müzik dinlerken oyun onu durdurmaz; oyunun müziği susar, efektler karışarak çalar. Ayarlar > Kendi müziğim: Otomatik ya da Her zaman.
+- Küçük düzeltmeler ve iyileştirmeler.
