@@ -19,7 +19,7 @@ const NL = M.NL, NSF = M.SEFERLER.length;
 
 /* ================= KAYIT ================= */
 const SKEY = 'malazgirt-akincilari-v1';
-const SURUM = '2.5.1';
+const SURUM = '2.5.2';
 const D = window.DIL, t = D.t, HOST = D.HOST;
 const FREE_LIMIT = 100;   // yalnız Steam ücretsiz demosu: ilk 100 bölüm
 // 23 kuralı (Emre, 19 Aralık 2026; G142): mobilde ilk 23 bölüm ücretsiz. 23'ü geçmiş, satın almamış oyuncu bulunduğu yerin

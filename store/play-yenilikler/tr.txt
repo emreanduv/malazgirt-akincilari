@@ -1,2 +1,1 @@
-- Kendi müziğinle oyna: telefonda başka bir uygulamadan müzik dinlerken oyun onu durdurmaz; oyunun müziği susar, efektler karışarak çalar. Ayarlar > Kendi müziğim: Otomatik ya da Her zaman.
-- Küçük düzeltmeler ve iyileştirmeler.
+İlk 23 bölüm artık ücretsiz: Tam Sürüm'den önce oyunu daha uzun dene. 23'ü çoktan geçtiysen kaldığın yerin üstündeki ilk 23 katına kadar sürersin. Tam Sürüm'ü alanlar için hiçbir şey değişmedi.
