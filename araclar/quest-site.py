@@ -2,7 +2,7 @@
 """Meta Quest (Horizon Store) sürümünü emreanduv.github.io deposuna (mevcut vitrin sitesi) ekler.
 Kullanım: python3 araclar/quest-site.py <emreanduv.github.io-klonu> <SHA256-parmak-izi>
 Vitrine, /malazgirt/ gizlilik sayfasına ve diğer oyunlara dokunmaz; yalnızca şunları yazar:
-- /malazgirt/vr/       oyun (www kopyası; QUEST_SURUM=1: ilk 100 bölüm ücretsiz, Tam Sürüm Meta üzerinden)
+- /malazgirt/vr/       oyun (www kopyası; QUEST_SURUM=1: ilk 23 bölüm ücretsiz (G142), Tam Sürüm Meta üzerinden)
 - /malazgirt/vr/manifest.webmanifest, ikonlar
 - /.well-known/assetlinks.json  (Quest uygulamasının bu siteyi tam ekran açabilmesi için)
 """

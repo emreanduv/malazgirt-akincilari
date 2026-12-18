@@ -21,25 +21,26 @@ const NL = M.NL, NSF = M.SEFERLER.length;
 const SKEY = 'malazgirt-akincilari-v1';
 const SURUM = '2.5.1';
 const D = window.DIL, t = D.t, HOST = D.HOST;
-const FREE_LIMIT = 100;   // mobilde yeni oyuncu için ücretsiz bölüm sayısı (ilk iki sefer); gerisi Tam Sürüm
-// 1.5'ten önce oynayanlar bulundukları yerden bir sonraki eşiğe kadar ücretsiz devam eder (ör. 244. bölümdeki oyuncu 250'ye kadar)
-const FREE_STEPS = [100, 250, 500, 1000];
+const FREE_LIMIT = 100;   // yalnız Steam ücretsiz demosu: ilk 100 bölüm
+// 23 kuralı (Emre, 19 Aralık 2026; G142): mobilde ilk 23 bölüm ücretsiz. 23'ü geçmiş, satın almamış oyuncu bulunduğu yerin
+// üstündeki ilk 23 katına kadar devam eder (25. bölümdeki oyuncu 46'da, 80'deki 92'de durur). Sınır bir kez belirlenir.
+const ADIM23 = 23;
 // İlk açılış: kayıt yoksa dil sorulur (Mr. Anduv! standardı 9: Türkçe öne seçili, İngilizce yanında; eski oyuncuya sorulmaz)
 const ILK_ACILIS = (() => { try { return !(HOST && HOST.load && HOST.load()) && !localStorage.getItem(SKEY); } catch (e) { return false; } })();
 let S = { coins: 0, unlocked: 1, stars: [], up: { start: 0, dmg: 0, rate: 0, zirh: 0 }, sound: true, seen: 0, lang: D.lang, vol: { sfx: 80, mus: 80 }, q: D.platform === 'web' || D.platform === 'steam' ? 'yuksek' : 'orta', fs: 1 };
 try { const raw = HOST && HOST.load ? HOST.load() : null; const s = JSON.parse(raw || localStorage.getItem(SKEY)); if (s && typeof s === 'object') { S = Object.assign(S, s); S.up = Object.assign({ start: 0, dmg: 0, rate: 0, zirh: 0 }, s.up || {}); S.vol = Object.assign({ sfx: 80, mus: 80 }, s.vol || {}); } } catch (e) {}
 if (S.lang !== D.lang) D.setLang(S.lang);
-// tam sürüm: masaüstü (Steam) satın alınmış oyundur; mobilde ücretsiz sınır FREE_STEPS'e göre (aşağıda, sürüm göçünden sonra)
+// tam sürüm: masaüstü (Steam) satın alınmış oyundur; mobilde ücretsiz sınır 23 kuralına göre (aşağıda, sürüm göçünden sonra)
 const DEMO = !!(HOST && HOST.demo);   // Steam ücretsiz demosu: ilk 100 bölüm, sonra mağaza sayfası
 const PAID = D.platform === 'android' || D.platform === 'ios' || D.platform === 'quest';   // ücretsiz sınır + Tam Sürüm satın alımı olan mağazalar
 if (DEMO) S.full = false;
 else if (!PAID) S.full = true;
 // sürüm göçü: önceki sürümün son bölümünü bitirmiş oyuncu yeni seferi açık bulsun
 for (let i = S.stars.length - 1; i >= 0; i--) if (S.stars[i]) { if (S.unlocked < i + 2) S.unlocked = Math.min(NL, i + 2); break; }
-// mobil ücretsiz sınır bir kez belirlenir: yeni oyuncu 100, eski oyuncu bulunduğu yerin üstündeki ilk eşik (250 / 500 / 1000; 1000'i geçmişse hepsi)
+// mobil ücretsiz sınır bir kez belirlenir (23 kuralı); eski 100/250/500/1000 eşiklerinin yerine geçer
 if (DEMO) S.freeLim = FREE_LIMIT;
-else if (!S.freeLim) { S.freeLim = FREE_STEPS.find(m => m >= S.unlocked) || NL; setTimeout(persist, 0); }
-const freeLim = () => S.freeLim || FREE_LIMIT;
+else if (!S.sinir23) { S.sinir23 = ADIM23 * Math.max(1, Math.ceil((S.unlocked || 1) / ADIM23)); S.freeLim = Math.min(NL, S.sinir23); setTimeout(persist, 0); }
+const freeLim = () => S.freeLim || ADIM23;
 // G82 Serbest Akın: ilk sekme ve varsayılan mod serbest; rekor ve akın sayısı cihazda
 if (!S.free || typeof S.free !== 'object') S.free = { best: 0, n: 0, last: 0 };
 if (S.tab !== 'free' && S.tab !== 'sefer') S.tab = 'free';
@@ -1459,8 +1460,7 @@ const mqSvc = () => window.getDigitalGoodsService(MQ_BILL);
 let fullFrom = 'menu';
 function openFull() {
   fullFrom = curScr || 'menu'; $('fMsg').textContent = '';
-  if (!DEMO) $('fInfo').textContent = freeLim() === FREE_LIMIT ? t('İlk iki sefer, yani 100 bölüm ücretsiz. Tam sürümle 1923 bölümün, 40 seferin hepsi tek seferlik ödemeyle açılır. Reklam yok, abonelik yok.')
-    : t('İlk {n} bölüm ücretsiz. Tam sürümle 1923 bölümün, 40 seferin hepsi tek seferlik ödemeyle açılır. Reklam yok, abonelik yok.', { n: freeLim() });
+  if (!DEMO) $('fInfo').textContent = t('İlk {n} bölüm ücretsiz. Tam sürümle 1923 bölümün, 40 seferin hepsi tek seferlik ödemeyle açılır. Reklam yok, abonelik yok.', { n: freeLim() });
   if (DEMO) {
     $('fInfo').textContent = t('Bu ücretsiz demo ilk iki seferi, yani 100 bölümü içerir. Tam sürümde 1923 bölüm ve 40 sefer seni bekliyor. İlerlemen tam sürüme aktarılır.');
     $('fBuy').firstElementChild.textContent = t("STEAM'DE TAM SÜRÜM"); $('fRestore').hidden = true;
@@ -1859,7 +1859,7 @@ const STORE_URL = D.platform === 'ios' ? 'https://apps.apple.com/app/id682271867
 const CANRATE = D.platform === 'android' || D.platform === 'ios';
 function openUrl(u) { if (u.startsWith('mailto:')) { location.href = u; return; } try { window.open(u, '_blank'); } catch (e) { location.href = u; } }
 async function shareGame(text) {
-  text = text || t('Malazgirt Akıncıları: akıncılarını büyüt, doğru kapıyı seç! 1071 Malazgirt\'ten 1923\'e 1923 bölüm, ilk 100 bölüm ücretsiz.');
+  text = text || t('Malazgirt Akıncıları: akıncılarını büyüt, doğru kapıyı seç! 1071 Malazgirt\'ten 1923\'e 1923 bölüm, ilk 23 bölüm ücretsiz.');
   const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
   try {
     if (P && P.share) { await P.share({ title: 'Malazgirt Akıncıları', text, url: STORE_URL, dialogTitle: t('Arkadaşına öner') }); return; }
