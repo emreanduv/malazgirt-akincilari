@@ -1,3 +1,8 @@
+Music and sound settings:
+• Music, Sound effects and Voice lines can be turned on and off separately in Settings
+• Listening to Spotify or another app? Turn Music off; arrows, swords and horses keep playing
+• Fixed the mehter music not playing after an update
+
 The raid leader's voice and a new theme:
 • The raid leader now speaks: short lines at the start of a level, the first charge, the giant, when the army thins, near the fortress, at the sherbet, on victory and for big spoils (Turkish and English)
 • Music ducks while he speaks; turn Voice lines on or off in Settings

@@ -1,3 +1,8 @@
+Müzik ve ses ayarları:
+• Ayarlar'da Müzik, Ses efektleri ve Konuşmalar ayrı ayrı açılıp kapanır
+• Spotify ya da başka bir uygulamada müzik dinlerken Müzik'i kapat; ok, kılıç ve at sesleri çalmaya devam eder
+• Bir güncellemeden sonra mehter müziğinin çalmaması düzeltildi
+
 Akıncı başının sesi ve yeni tema:
 • Akıncı başı artık konuşuyor: bölüm başında, ilk hücumda, devle karşılaşınca, ordu eridiğinde, kaleye yaklaşınca, şerbette, zaferde ve büyük ganimette kısa replikler (Türkçe ve İngilizce)
 • Konuşma sırasında müzik kısılır; Ayarlar'dan Konuşmalar açılıp kapanabilir
