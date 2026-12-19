@@ -32,8 +32,12 @@ try { const raw = HOST && HOST.load ? HOST.load() : null; const s = JSON.parse(r
 if (S.lang !== D.lang) D.setLang(S.lang);
 // tam sürüm: masaüstü (Steam) satın alınmış oyundur; mobilde ücretsiz sınır 23 kuralına göre (aşağıda, sürüm göçünden sonra)
 const DEMO = !!(HOST && HOST.demo);   // Steam ücretsiz demosu: ilk 100 bölüm, sonra mağaza sayfası
-const PAID = D.platform === 'android' || D.platform === 'ios' || D.platform === 'quest';   // ücretsiz sınır + Tam Sürüm satın alımı olan mağazalar
+// web (başka bilgisayar, Emre'nin kararı 19 Aralık 2026): 23 kuralı geçerli, satın alma yok; kilit ekranı mağaza ve MrAnduvOS bağlantılı (web-kilit.js).
+// MrAnduvOS'ta (window.MRANDUVOS) web-kilit devre dışı: oyun tam açık.
+const WEBK = D.platform === 'web' && !!(window.WebKilit && WebKilit.var());
+const PAID = D.platform === 'android' || D.platform === 'ios' || D.platform === 'quest' || WEBK;   // ücretsiz sınır + Tam Sürüm (ya da web kilidi) olan yerler
 if (DEMO) S.full = false;
+else if (WEBK) S.full = false;   // web'de satın alma olmaz; eski sürümün "web = tam" kaydı geçersiz
 else if (!PAID) S.full = true;
 // sürüm göçü: önceki sürümün son bölümünü bitirmiş oyuncu yeni seferi açık bulsun
 for (let i = S.stars.length - 1; i >= 0; i--) if (S.stars[i]) { if (S.unlocked < i + 2) S.unlocked = Math.min(NL, i + 2); break; }
@@ -1459,6 +1463,7 @@ const QIAP = () => D.platform === 'quest' && 'getDigitalGoodsService' in window;
 const mqSvc = () => window.getDigitalGoodsService(MQ_BILL);
 let fullFrom = 'menu';
 function openFull() {
+  if (WEBK) { WebKilit.ac({ n: freeLim(), dil: D.lang, ios: '6822718671', play: 'com.anduv.malazgirt' }); return; }
   fullFrom = curScr || 'menu'; $('fMsg').textContent = '';
   if (!DEMO) $('fInfo').textContent = t('İlk {n} bölüm ücretsiz. Tam sürümle 1923 bölümün, 40 seferin hepsi tek seferlik ödemeyle açılır. Reklam yok, abonelik yok.', { n: freeLim() });
   if (DEMO) {
