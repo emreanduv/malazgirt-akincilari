@@ -1,5 +1,5 @@
 name: App Store inceleme gönderimi iptal
-# Verilen reviewSubmission kimliklerini iptal eder. Güvenlik: yalnız UNRESOLVED_ISSUES (reddedilmiş) durumundakiler iptal edilir.
+# Verilen reviewSubmission kimliklerini iptal eder (incelemeden geri çeker). Yalnız UNRESOLVED_ISSUES, WAITING_FOR_REVIEW, READY_FOR_REVIEW durumundakiler.
 on:
   workflow_dispatch:
     inputs:
@@ -26,7 +26,7 @@ jobs:
           for k in [x.strip() for x in os.environ['KIM'].split(',') if x.strip()]:
               r = requests.get(B + f'/v1/reviewSubmissions/{k}', headers=H).json()
               st = r.get('data', {}).get('attributes', {}).get('state')
-              if st != 'UNRESOLVED_ISSUES':
+              if st not in ('UNRESOLVED_ISSUES', 'WAITING_FOR_REVIEW', 'READY_FOR_REVIEW'):
                   print(k, 'ATLANDI, durum:', st); continue
               p = requests.patch(B + f'/v1/reviewSubmissions/{k}', headers=H, json={'data': {'type': 'reviewSubmissions', 'id': k, 'attributes': {'canceled': True}}})
               son = p.json().get('data', {}).get('attributes', {}).get('state') if p.ok else p.text[:400]
