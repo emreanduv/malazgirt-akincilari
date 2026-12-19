@@ -1416,7 +1416,7 @@ function renderSet() {
   segOn('setVox', S.vox === false ? 0 : 1); segOn('setDisMz', window.SesKurtarici && SesKurtarici.disMuzikAyar ? SesKurtarici.disMuzikAyar() : 'oto'); segOn('setTema', S.tema || 'aydinlik'); segOn('setLang', D.lang); segOn('setView', S.view === 'sipahi' ? 'sipahi' : 'kus'); segOn('setQ', S.q); segOn('setFs', S.fs ? 1 : 0);
   $('setSfx').value = S.vol.sfx; $('setMus').value = S.vol.mus;
   $('setFsRow').hidden = !(HOST || document.fullscreenEnabled) || D.platform === 'android' || D.platform === 'ios';
-  $('setFullRow').hidden = !PAID;
+  $('setFullRow').hidden = !PAID || WEBK;
   $('setBuy').hidden = !!S.full;
   $('setQuit').hidden = !(HOST && HOST.quit);
 }
@@ -1515,7 +1515,7 @@ $('fLater').addEventListener('click', () => { SFX.click(); if (fullFrom === 'set
 // tam sürüm her zaman bulunabilsin: ana menüde ★ Tam Sürüm, Ayarlar'da Satın al (mobil, henüz alınmadıysa)
 $('setBuy').addEventListener('click', () => { SFX.click(); openFull(); });
 $('bFull').addEventListener('click', () => { SFX.click(); openFull(); });
-function drawFullChip() { $('bFull').hidden = !PAID || !!S.full || freeLim() >= NL; }
+function drawFullChip() { $('bFull').hidden = !PAID || WEBK || !!S.full || freeLim() >= NL; }
 drawFullChip();
 if (!S.full && (IAP() || QIAP())) setTimeout(() => restorePurchases(false), 2500);
 
