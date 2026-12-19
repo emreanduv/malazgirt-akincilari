@@ -22,17 +22,17 @@ const SKEY = 'malazgirt-akincilari-v1';
 const SURUM = '2.5.2';
 const D = window.DIL, t = D.t, HOST = D.HOST;
 const FREE_LIMIT = 100;   // yalnız Steam ücretsiz demosu: ilk 100 bölüm
-// 23 kuralı (Emre, 19 Aralık 2026; G142): mobilde ilk 23 bölüm ücretsiz. 23'ü geçmiş, satın almamış oyuncu bulunduğu yerin
-// üstündeki ilk 23 katına kadar devam eder (25. bölümdeki oyuncu 46'da, 80'deki 92'de durur). Sınır bir kez belirlenir.
-const ADIM23 = 23;
+// 38 kuralı (Emre, 19 Aralık 2026; G142): mobilde ilk 38 bölüm ücretsiz. 38'i geçmiş, satın almamış oyuncu bulunduğu yerin
+// üstündeki ilk 38 katına kadar devam eder (25. bölümdeki oyuncu 46'da, 80'deki 92'de durur). Sınır bir kez belirlenir.
+const ADIM38 = 38;
 // İlk açılış: kayıt yoksa dil sorulur (Mr. Anduv! standardı 9: Türkçe öne seçili, İngilizce yanında; eski oyuncuya sorulmaz)
 const ILK_ACILIS = (() => { try { return !(HOST && HOST.load && HOST.load()) && !localStorage.getItem(SKEY); } catch (e) { return false; } })();
 let S = { coins: 0, unlocked: 1, stars: [], up: { start: 0, dmg: 0, rate: 0, zirh: 0 }, sound: true, seen: 0, lang: D.lang, vol: { sfx: 80, mus: 80 }, q: D.platform === 'web' || D.platform === 'steam' ? 'yuksek' : 'orta', fs: 1 };
 try { const raw = HOST && HOST.load ? HOST.load() : null; const s = JSON.parse(raw || localStorage.getItem(SKEY)); if (s && typeof s === 'object') { S = Object.assign(S, s); S.up = Object.assign({ start: 0, dmg: 0, rate: 0, zirh: 0 }, s.up || {}); S.vol = Object.assign({ sfx: 80, mus: 80 }, s.vol || {}); } } catch (e) {}
 if (S.lang !== D.lang) D.setLang(S.lang);
-// tam sürüm: masaüstü (Steam) satın alınmış oyundur; mobilde ücretsiz sınır 23 kuralına göre (aşağıda, sürüm göçünden sonra)
+// tam sürüm: masaüstü (Steam) satın alınmış oyundur; mobilde ücretsiz sınır 38 kuralına göre (aşağıda, sürüm göçünden sonra)
 const DEMO = !!(HOST && HOST.demo);   // Steam ücretsiz demosu: ilk 100 bölüm, sonra mağaza sayfası
-// web (başka bilgisayar, Emre'nin kararı 19 Aralık 2026): 23 kuralı geçerli, satın alma yok; kilit ekranı mağaza ve MrAnduvOS bağlantılı (web-kilit.js).
+// web (başka bilgisayar, Emre'nin kararı 19 Aralık 2026): 38 kuralı geçerli, satın alma yok; kilit ekranı mağaza ve MrAnduvOS bağlantılı (web-kilit.js).
 // MrAnduvOS'ta (window.MRANDUVOS) web-kilit devre dışı: oyun tam açık.
 const WEBK = D.platform === 'web' && !!(window.WebKilit && WebKilit.var());
 const PAID = D.platform === 'android' || D.platform === 'ios' || D.platform === 'quest' || WEBK;   // ücretsiz sınır + Tam Sürüm (ya da web kilidi) olan yerler
@@ -41,10 +41,10 @@ else if (WEBK) S.full = false;   // web'de satın alma olmaz; eski sürümün "w
 else if (!PAID) S.full = true;
 // sürüm göçü: önceki sürümün son bölümünü bitirmiş oyuncu yeni seferi açık bulsun
 for (let i = S.stars.length - 1; i >= 0; i--) if (S.stars[i]) { if (S.unlocked < i + 2) S.unlocked = Math.min(NL, i + 2); break; }
-// mobil ücretsiz sınır bir kez belirlenir (23 kuralı); eski 100/250/500/1000 eşiklerinin yerine geçer
+// mobil ücretsiz sınır bir kez belirlenir (38 kuralı); eski 100/250/500/1000 eşiklerinin yerine geçer
 if (DEMO) S.freeLim = FREE_LIMIT;
-else if (!S.sinir23) { S.sinir23 = ADIM23 * Math.max(1, Math.ceil((S.unlocked || 1) / ADIM23)); S.freeLim = Math.min(NL, S.sinir23); setTimeout(persist, 0); }
-const freeLim = () => S.freeLim || ADIM23;
+else if (!S.sinir38) { S.sinir38 = ADIM38 * Math.max(1, Math.ceil((S.unlocked || 1) / ADIM38)); S.freeLim = Math.min(NL, S.sinir38); setTimeout(persist, 0); }
+const freeLim = () => S.freeLim || ADIM38;
 // G82 Serbest Akın: ilk sekme ve varsayılan mod serbest; rekor ve akın sayısı cihazda
 if (!S.free || typeof S.free !== 'object') S.free = { best: 0, n: 0, last: 0 };
 if (S.tab !== 'free' && S.tab !== 'sefer') S.tab = 'free';
@@ -1864,7 +1864,7 @@ const STORE_URL = D.platform === 'ios' ? 'https://apps.apple.com/app/id682271867
 const CANRATE = D.platform === 'android' || D.platform === 'ios';
 function openUrl(u) { if (u.startsWith('mailto:')) { location.href = u; return; } try { window.open(u, '_blank'); } catch (e) { location.href = u; } }
 async function shareGame(text) {
-  text = text || t('Malazgirt Akıncıları: akıncılarını büyüt, doğru kapıyı seç! 1071 Malazgirt\'ten 1923\'e 1923 bölüm, ilk 23 bölüm ücretsiz.');
+  text = text || t('Malazgirt Akıncıları: akıncılarını büyüt, doğru kapıyı seç! 1071 Malazgirt\'ten 1923\'e 1923 bölüm, ilk 38 bölüm ücretsiz.');
   const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
   try {
     if (P && P.share) { await P.share({ title: 'Malazgirt Akıncıları', text, url: STORE_URL, dialogTitle: t('Arkadaşına öner') }); return; }

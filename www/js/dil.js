@@ -49,7 +49,7 @@ const UI = {
   'Akın nasıl gidiyor?': 'How is the raid going?', 'Önerim var': 'I have feedback', 'Sonra': 'Later', 'Harika!': 'Great!',
   'Malazgirt Akıncıları\'nı beğendiysen birkaç saniyeni ayırıp puan verir misin? Bu, oyunu daha çok kişinin bulmasını sağlar.': 'If you enjoy Malazgirt Akıncıları, could you take a few seconds to rate it? It helps more players find the game.',
   'Bağlantı kopyalandı, istediğin yere yapıştır.': 'Link copied, paste it anywhere.', 'Merhaba, oyunla ilgili görüşüm:': 'Hi, my feedback about the game:', 'Bölüm': 'Level',
-  'Malazgirt Akıncıları: akıncılarını büyüt, doğru kapıyı seç! 1071 Malazgirt\'ten 1923\'e 1923 bölüm, ilk 23 bölüm ücretsiz.': 'Malazgirt Akıncıları: grow your raiders, pick the right gate! 1923 levels from Manzikert in 1071 to 1923, first 23 levels free.',
+  'Malazgirt Akıncıları: akıncılarını büyüt, doğru kapıyı seç! 1071 Malazgirt\'ten 1923\'e 1923 bölüm, ilk 38 bölüm ücretsiz.': 'Malazgirt Akıncıları: grow your raiders, pick the right gate! 1923 levels from Manzikert in 1071 to 1923, first 38 levels free.',
   'Malazgirt Akıncıları\'nda {n}. bölümü {s} yıldızla geçtim! Sen de akına katıl:': 'I beat level {n} of Malazgirt Akıncıları with {s} stars! Join the raid:',
   'Ordunu yönet': 'Lead your army', 'Parmağını sağa sola kaydır (klavyede ← → ya da A / D). Akıncıların kendiliğinden ilerler ve durmadan ok atar.': 'Swipe left and right (← → or A / D on a keyboard). Your raiders ride forward on their own and shoot non-stop.',
   'Kapıyı seç': 'Pick a gate', 'Her kapının iki yüzü var: + ve × ordunu büyütür, − ve ÷ eritir. Büyüten tarafa geç.': 'Every gate has two sides: + and × grow your army, − and ÷ shrink it. Ride through the side that grows it.',
