@@ -19,7 +19,7 @@ const NL = M.NL, NSF = M.SEFERLER.length;
 
 /* ================= KAYIT ================= */
 const SKEY = 'malazgirt-akincilari-v1';
-const SURUM = '2.5.4';
+const SURUM = '2.5.5';
 const D = window.DIL, t = D.t, HOST = D.HOST;
 const FREE_LIMIT = 100;   // yalnız Steam ücretsiz demosu: ilk 100 bölüm
 // 38 kuralı (Emre, 19 Aralık 2026; G142): mobilde ilk 38 bölüm ücretsiz. 38'i geçmiş, satın almamış oyuncu bulunduğu yerin
@@ -82,13 +82,16 @@ function unlockAudio() {
 // iOS ses motorunu yalnız dokunuşun bitişinde (touchend/click) açar: ilk açılışta menü müziği bu yüzden gelmiyordu
 ['touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
 window.SesKurtarici && SesKurtarici.yenidenKur(() => { AC = null; if (S.sound) audio(); });
+// Ayarlar › Müzik / Ses efektleri / Konuşmalar (ortak ses-ayar.js, G150): her biri ayrı kapanır
+const sesMz = () => !window.SesAyar || SesAyar.muzik(), sesEf = () => !window.SesAyar || SesAyar.efekt(), sesKn = () => !window.SesAyar || SesAyar.konusma();
+const sesIzin = () => OUT === MUSG && MUSG ? sesMz() : sesEf();
 function tone(f, d = 0.12, type = 'square', v = 0.04, slide = 0, delay = 0) {
-  if (!S.sound || !audio()) return; const t0 = AC.currentTime + delay; const o = AC.createOscillator(), g = AC.createGain();
+  if (!S.sound || !audio() || !sesIzin()) return; const t0 = AC.currentTime + delay; const o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t0); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t0 + d);
   g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(OUT || SFXG); o.start(t0); o.stop(t0 + d + 0.03);
 }
 function noise(d = 0.15, v = 0.12, freq = 900, delay = 0, q = 0.8) {
-  if (!S.sound || !audio()) return; const t0 = AC.currentTime + delay; const s = AC.createBufferSource(); s.buffer = NOISE;
+  if (!S.sound || !audio() || !sesIzin()) return; const t0 = AC.currentTime + delay; const s = AC.createBufferSource(); s.buffer = NOISE;
   const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq; f.Q.value = q; const g = AC.createGain();
   g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); s.connect(f); f.connect(g); g.connect(OUT || SFXG); s.start(t0); s.stop(t0 + d + 0.02);
 }
@@ -102,7 +105,7 @@ const ornek = (ad, o) => !!(S.sound && audio() && window.OrnekSes && OrnekSes.ca
 const VOX_ADLAR = ['basla', 'hucum', 'ok', 'bozgun', 'kale', 'serbet', 'zafer', 'ganimet'];
 let voxSon = -99, voxBolum = {};
 function vox(ad) {
-  if (!S.sound || S.vox === false || !AC || !window.OrnekSes) return;
+  if (!S.sound || !sesKn() || !AC || !window.OrnekSes) return;
   const simdi = AC.currentTime; if (simdi - voxSon < 6 || voxBolum[ad]) return;
   const dosya = 'vox-' + (D.lang === 'en' ? 'en' : 'tr') + '-' + ad;
   if (!OrnekSes.cal(dosya, { ses: 1.0, perde: 0 })) return;
@@ -131,13 +134,13 @@ let muzikAd = null;
 function muzikDurum() {   // gerçek müzik: menüde çöl havası, savaşta savaş havası (CC0, Dizzy Crow)
   if (!AC || !window.OrnekSes) return;
   if (AC.state === 'closed') { AC = null; return; }
-  const ist = !S.sound ? null : (mode === 'play' && drumOn ? 'muzik-savas' : 'muzik-col');
+  const ist = !S.sound || !sesMz() ? null : (mode === 'play' && drumOn ? 'muzik-savas' : 'muzik-col');
   if (ist !== muzikAd) { muzikAd = ist; OrnekSes.muzik(ist, ist === 'muzik-savas' ? 0.55 : 0.45); }
   else if (ist && OrnekSes.denetle) OrnekSes.denetle();
 }
 function drumLoop(dt) {   // savaş sırasında ağır mehter davulu (gerçek savaş müziği yüklenemezse)
   muzikDurum();
-  if (!drumOn || !S.sound || !AC || (window.OrnekSes && OrnekSes.hazir('muzik-savas')) || (window.SesKurtarici && SesKurtarici.disMuzik && SesKurtarici.disMuzik())) return; drumT -= dt;
+  if (!drumOn || !S.sound || !sesMz() || !AC || (window.OrnekSes && OrnekSes.hazir('muzik-savas')) || (window.SesKurtarici && SesKurtarici.disMuzik && SesKurtarici.disMuzik())) return; drumT -= dt;
   if (drumT <= 0) { drumT += 1.6; davul(0, true); davul(0.4); davul(0.8, true); davul(1.0); davul(1.2); }
 }
 const SND_ON = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
@@ -1413,7 +1416,7 @@ let setFrom = 'menu';
 $('setBtn').addEventListener('click', () => { SFX.click(); setFrom = curScr || 'menu'; show('set'); });
 function segOn(id, v) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); }
 function renderSet() {
-  segOn('setVox', S.vox === false ? 0 : 1); segOn('setDisMz', window.SesKurtarici && SesKurtarici.disMuzikAyar ? SesKurtarici.disMuzikAyar() : 'oto'); segOn('setTema', S.tema || 'aydinlik'); segOn('setLang', D.lang); segOn('setView', S.view === 'sipahi' ? 'sipahi' : 'kus'); segOn('setQ', S.q); segOn('setFs', S.fs ? 1 : 0);
+  segOn('setMuzAK', sesMz() ? 1 : 0); segOn('setSfxAK', sesEf() ? 1 : 0); segOn('setVox', sesKn() ? 1 : 0); segOn('setTema', S.tema || 'aydinlik'); segOn('setLang', D.lang); segOn('setView', S.view === 'sipahi' ? 'sipahi' : 'kus'); segOn('setQ', S.q); segOn('setFs', S.fs ? 1 : 0);
   $('setSfx').value = S.vol.sfx; $('setMus').value = S.vol.mus;
   $('setFsRow').hidden = !(HOST || document.fullscreenEnabled) || D.platform === 'android' || D.platform === 'ios';
   $('setFullRow').hidden = !PAID || WEBK;
@@ -1426,10 +1429,12 @@ const temaMq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : 
 function temaUygula() { const v = S.tema || 'aydinlik'; document.documentElement.classList.toggle('koyu', v === 'koyu' || (v === 'sistem' && !!temaMq && temaMq.matches)); }
 if (temaMq && temaMq.addEventListener) temaMq.addEventListener('change', temaUygula); temaUygula();
 $('setTema').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.tema = v; persist(); temaUygula(); renderSet(); });
-// Kendi müziğinle oyna (G140): Otomatik = Spotify/YouTube çalıyorsa mehter susar; Her zaman = mehter hiç çalmaz. Efektler karışarak sürer.
-$('setDisMz').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); if (window.SesKurtarici && SesKurtarici.disMuzikAyar) SesKurtarici.disMuzikAyar(v); renderSet(); });
+// Müzik / Ses efektleri / Konuşmalar aç-kapa (G150): Spotify dinlemek isteyen müziği kapatır; efekt ve konuşmalar sürer
+const sesAK = (id, k) => $(id).addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v || !window.SesAyar) return; SesAyar.ayarla(k, v === '1'); SFX.click(); renderSet(); });
+sesAK('setMuzAK', 'muzik'); sesAK('setSfxAK', 'efekt'); sesAK('setVox', 'konusma');
+// Eski "Konuşmalar: Kapalı" kaydı ortak ayara taşınır (bir kez)
+if (S.vox === false && window.SesAyar) { SesAyar.ayarla('konusma', false); S.vox = true; persist(); }
 addEventListener('mranduv-dismuzik', () => { if (window.SesKurtarici && SesKurtarici.disMuzik() && !S.tips.muzik && mode === 'play') setTimeout(() => coach('muzik'), 400); });
-$('setVox').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.vox = v === '1'; persist(); renderSet(); });
 $('setQ').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.q = v; persist(); applyQuality(); renderSet(); curTheme = -1; if (G && mode === 'menu') previewLevel(nextLevel()); });
 $('setFs').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (v === undefined) return; SFX.click(); S.fs = +v; persist(); applyFullscreen(); renderSet(); });
 $('setSfx').addEventListener('input', e => { S.vol.sfx = +e.target.value; applyVolume(); });
@@ -1810,7 +1815,7 @@ const TIPS = [
   ['sur', '🏰', 'Sur duvarı', 'Yolu kapatıyor: oklarla yık, sonra geç.'],
   ['gulle', '💣', 'Top güllesi!', 'Kırmızı şerit güllenin yolu: şeritten çekil.'],
   ['sipahi', '🗡️', 'Sipahi Gözü', 'Atın sırtındasın: kısa dokunarak (Boşluk / A) önündeki düşmana kılıç vur. 🐎 / 🦅 düğmesiyle görüşü değiştir.'],
-  ['muzik', '🎧', 'Kendi müziğin', 'Spotify, YouTube ya da başka bir uygulamada müzik açıkken oyuna geç: müziğin durmaz. Mehter susar; ok, kılıç ve at sesleri müziğinle birlikte çalar. Ayarlar › Kendi müziğim › Her zaman ile mehteri hep kapalı tutarsın.'],
+  ['muzik', '🎧', 'Kendi müziğin', 'Spotify, YouTube ya da başka bir uygulamada müzik dinlerken oyna: Ayarlar › Müzik › Kapalı. Mehter susar; ok, kılıç ve at sesleri müziğinle birlikte çalar.'],
   ['camp', '⛺', 'Ordugâh', 'Bölümlerden kazandığın akçeyle başlangıç ordusunu, ok gücünü, atış hızını ve zırhı kalıcı olarak geliştir.'],
   ['stars', '⭐', 'Yıldızlar', 'Bölümü ne kadar büyük bir orduyla bitirirsen o kadar yıldız. Eski bölümleri yeniden oynayıp yıldız ve akçe topla.'],
 ];
