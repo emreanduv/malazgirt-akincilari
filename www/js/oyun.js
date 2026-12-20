@@ -19,7 +19,7 @@ const NL = M.NL, NSF = M.SEFERLER.length;
 
 /* ================= KAYIT ================= */
 const SKEY = 'malazgirt-akincilari-v1';
-const SURUM = '2.5.5';
+const SURUM = '2.5.6';
 const D = window.DIL, t = D.t, HOST = D.HOST;
 const FREE_LIMIT = 100;   // yalnız Steam ücretsiz demosu: ilk 100 bölüm
 // 38 kuralı (Emre, 19 Aralık 2026; G142): mobilde ilk 38 bölüm ücretsiz. 38'i geçmiş, satın almamış oyuncu bulunduğu yerin
@@ -29,6 +29,8 @@ const ADIM38 = 38;
 const ILK_ACILIS = (() => { try { return !(HOST && HOST.load && HOST.load()) && !localStorage.getItem(SKEY); } catch (e) { return false; } })();
 let S = { coins: 0, unlocked: 1, stars: [], up: { start: 0, dmg: 0, rate: 0, zirh: 0 }, sound: true, seen: 0, lang: D.lang, vol: { sfx: 80, mus: 80 }, q: D.platform === 'web' || D.platform === 'steam' ? 'yuksek' : 'orta', fs: 1 };
 try { const raw = HOST && HOST.load ? HOST.load() : null; const s = JSON.parse(raw || localStorage.getItem(SKEY)); if (s && typeof s === 'object') { S = Object.assign(S, s); S.up = Object.assign({ start: 0, dmg: 0, rate: 0, zirh: 0 }, s.up || {}); S.vol = Object.assign({ sfx: 80, mus: 80 }, s.vol || {}); } } catch (e) {}
+// G152: grafik kademesi ortak çekirdekten (Ayarlar › Grafik kalitesi: Otomatik / Düşük / Orta / Yüksek); S.q artık kaydedilmez, GrafikAyar'dan okunur
+if (window.GrafikAyar) { delete S.q; Object.defineProperty(S, 'q', { get: () => GrafikAyar.seviye(), set: () => {}, enumerable: false, configurable: true }); }
 if (S.lang !== D.lang) D.setLang(S.lang);
 // tam sürüm: masaüstü (Steam) satın alınmış oyundur; mobilde ücretsiz sınır 38 kuralına göre (aşağıda, sürüm göçünden sonra)
 const DEMO = !!(HOST && HOST.demo);   // Steam ücretsiz demosu: ilk 100 bölüm, sonra mağaza sayfası
@@ -1416,7 +1418,7 @@ let setFrom = 'menu';
 $('setBtn').addEventListener('click', () => { SFX.click(); setFrom = curScr || 'menu'; show('set'); });
 function segOn(id, v) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); }
 function renderSet() {
-  segOn('setMuzAK', sesMz() ? 1 : 0); segOn('setSfxAK', sesEf() ? 1 : 0); segOn('setVox', sesKn() ? 1 : 0); segOn('setTema', S.tema || 'aydinlik'); segOn('setLang', D.lang); segOn('setView', S.view === 'sipahi' ? 'sipahi' : 'kus'); segOn('setQ', S.q); segOn('setFs', S.fs ? 1 : 0);
+  segOn('setMuzAK', sesMz() ? 1 : 0); segOn('setSfxAK', sesEf() ? 1 : 0); segOn('setVox', sesKn() ? 1 : 0); segOn('setTema', S.tema || 'aydinlik'); segOn('setLang', D.lang); segOn('setView', S.view === 'sipahi' ? 'sipahi' : 'kus'); segOn('setQ', window.GrafikAyar ? GrafikAyar.secim() : S.q); segOn('setFs', S.fs ? 1 : 0);
   $('setSfx').value = S.vol.sfx; $('setMus').value = S.vol.mus;
   $('setFsRow').hidden = !(HOST || document.fullscreenEnabled) || D.platform === 'android' || D.platform === 'ios';
   $('setFullRow').hidden = !PAID || WEBK;
@@ -1435,7 +1437,9 @@ sesAK('setMuzAK', 'muzik'); sesAK('setSfxAK', 'efekt'); sesAK('setVox', 'konusma
 // Eski "Konuşmalar: Kapalı" kaydı ortak ayara taşınır (bir kez)
 if (S.vox === false && window.SesAyar) { SesAyar.ayarla('konusma', false); S.vox = true; persist(); }
 addEventListener('mranduv-dismuzik', () => { if (window.SesKurtarici && SesKurtarici.disMuzik() && !S.tips.muzik && mode === 'play') setTimeout(() => coach('muzik'), 400); });
-$('setQ').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); S.q = v; persist(); applyQuality(); renderSet(); curTheme = -1; if (G && mode === 'menu') previewLevel(nextLevel()); });
+const kaliteDegisti = () => { applyQuality(); renderSet(); curTheme = -1; if (G && mode === 'menu') previewLevel(nextLevel()); };
+$('setQ').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; SFX.click(); if (window.GrafikAyar) GrafikAyar.ayarla(v); else { S.q = v === 'oto' ? 'orta' : v; persist(); kaliteDegisti(); } });
+window.addEventListener('mranduv-grafik', kaliteDegisti);   // elle seçimde ve Otomatik takılıp bir kademe inince
 $('setFs').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (v === undefined) return; SFX.click(); S.fs = +v; persist(); applyFullscreen(); renderSet(); });
 $('setSfx').addEventListener('input', e => { S.vol.sfx = +e.target.value; applyVolume(); });
 $('setMus').addEventListener('input', e => { S.vol.mus = +e.target.value; applyVolume(); });
