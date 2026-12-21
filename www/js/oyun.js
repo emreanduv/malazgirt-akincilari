@@ -19,7 +19,7 @@ const NL = M.NL, NSF = M.SEFERLER.length;
 
 /* ================= KAYIT ================= */
 const SKEY = 'malazgirt-akincilari-v1';
-const SURUM = '2.5.6';
+const SURUM = '2.5.7';
 const D = window.DIL, t = D.t, HOST = D.HOST;
 const FREE_LIMIT = 100;   // yalnız Steam ücretsiz demosu: ilk 100 bölüm
 // 38 kuralı (Emre, 19 Aralık 2026; G142): mobilde ilk 38 bölüm ücretsiz. 38'i geçmiş, satın almamış oyuncu bulunduğu yerin
@@ -1166,7 +1166,8 @@ function updateFx(dt) {
 /* ================= EKRAN YARDIMCILARI ================= */
 const pops = $('pops'); const _v = new THREE.Vector3();
 function toScreen(x, y, z) { _v.set(x, y, z).project(camera); return { x: (_v.x * 0.5 + 0.5) * window.innerWidth, y: (-_v.y * 0.5 + 0.5) * window.innerHeight, vis: _v.z < 1 }; }
-function popup(text, x, y, z, cls = '') { const p = toScreen(x, y, z); const d = document.createElement('div'); d.className = 'pop ' + cls; d.textContent = text; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; pops.appendChild(d); setTimeout(() => d.remove(), 1150); }
+function popup(text, x, y, z, cls = '') { if (text === '+0' || (pops.childElementCount >= 8 && !/gold/.test(cls))) return; const p = toScreen(x, y, z);   // 2.5.7: tavanda '+0' gösterilmez; ekranda en çok 8 yazı (iPhone'da akıcılık)
+  const d = document.createElement('div'); d.className = 'pop ' + cls; d.textContent = text; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; pops.appendChild(d); setTimeout(() => d.remove(), 1150); }
 function banner(text, sub) { const old = $('banner'); if (old) old.remove(); const d = document.createElement('div'); d.id = 'banner'; d.innerHTML = text + (sub ? '<small>' + sub + '</small>' : ''); document.body.appendChild(d); setTimeout(() => d.remove(), 2300); }
 const starHtml = (n, total = 3) => { let s = ''; for (let k = 0; k < total; k++) s += '<i class="star' + (k < n ? '' : ' off') + '" style="animation-delay:' + (0.25 + k * 0.25) + 's"></i>'; return s; };
 
