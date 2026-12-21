@@ -48,4 +48,7 @@ if grep -q 'his.js' www/index.html && grep -q 'His.olcek' www/js/oyun.js; then e
 if grep -q 'id="tFree"' www/index.html && grep -q "S.tab = 'free'" www/js/oyun.js; then echo "✓ açılış serbest modda (G82)"; else echo "::error::Serbest Akın sekmesi eksik (G82)"; hata=1; fi
 # Tanımsız isim (10 Aralık 2026; Malazgirt dersi: 8 Aralık'ta silinen bir tanım 696 bölümü açılmaz yapmıştı, node --check görmez)
 if bash araclar/tanimsiz-denetimi.sh www; then echo "✓ tanımsız isim yok"; else echo "::error::Tanımsız isim var (araclar/tanimsiz-denetimi.sh)"; HATA=1; hata=1; fi
-[ $hata -eq 0 ] && echo "Yayın kontrolü geçti." || { echo "Yayın kontrolü BAŞARISIZ — derleme durduruldu."; exit 1; }
+[ $hata -eq 0 ] && 
+# G155 akıcılık: ortak çekirdeklerde gözcü döngüsü yok (playwright varsa)
+if python3 -c "import playwright" 2>/dev/null; then python3 araclar/akicilik-denetimi.py www || { echo "✗ akıcılık denetimi (G155)"; exit 1; }; fi
+echo "Yayın kontrolü geçti." || { echo "Yayın kontrolü BAŞARISIZ — derleme durduruldu."; exit 1; }
