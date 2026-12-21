@@ -19,7 +19,7 @@ const NL = M.NL, NSF = M.SEFERLER.length;
 
 /* ================= KAYIT ================= */
 const SKEY = 'malazgirt-akincilari-v1';
-const SURUM = '2.5.8';
+const SURUM = '2.5.9';
 const D = window.DIL, t = D.t, HOST = D.HOST;
 const FREE_LIMIT = 100;   // yalnız Steam ücretsiz demosu: ilk 100 bölüm
 // 38 kuralı (Emre, 19 Aralık 2026; G142): mobilde ilk 38 bölüm ücretsiz. 38'i geçmiş, satın almamış oyuncu bulunduğu yerin
@@ -1914,4 +1914,30 @@ $('setRate').addEventListener('click', () => { SFX.click(); rateNow(); });
 $('setRateRow').hidden = !CANRATE;
 
 ready.then(boot, boot);
+})();
+
+/* ===== Akıcılık tanısı (2.5.9, G155): Ayarlar başlığına art arda 5 dokunuş açar/kapatır, ?tani=1 ile de açılır.
+ * Sol üstte saniyede kare, ses motorunun durumu ve ses koruyucunun uyandırma/dürtme/kurma sayaçları görünür.
+ * Oyuncuya kapalı gelir; yalnız ölçüm için. */
+(function () {
+  let acik = false, el = null, n = 0, t0 = 0, dok = 0, sonDok = 0;
+  try { acik = MQ.get('tani') === '1' || localStorage.getItem('mranduv_tani') === '1'; } catch (e) {}
+  function kur() {
+    if (el) return; el = document.createElement('div');
+    el.style.cssText = 'position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:99999;background:rgba(0,0,0,.72);color:#fff;font:600 11px/1.35 ui-monospace,Menlo,monospace;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:pre';
+    document.body.appendChild(el);
+    const kare = ts => { if (!el) return; n++; if (!t0) t0 = ts; if (ts - t0 >= 1000) {
+      const k = Math.round(n * 1000 / (ts - t0)); n = 0; t0 = ts;
+      let s = ''; try { const d = window.SesKurtarici && SesKurtarici.tani ? SesKurtarici.tani() : null; if (d) s = '\nses ' + d.durum.join(',') + '\nuyan ' + d.uyandirma + ' dürt ' + d.durtme + ' kur ' + d.kurma; } catch (e) {}
+      const yaz = k + ' kare/sn' + s + '\n' + SURUM; if (el.textContent !== yaz) el.textContent = yaz; }
+      requestAnimationFrame(kare); };
+    requestAnimationFrame(kare);
+  }
+  function kaldir() { if (el) { el.remove(); el = null; } }
+  if (acik) (document.body ? kur() : addEventListener('DOMContentLoaded', kur));
+  document.addEventListener('click', e => {
+    if (!e.target.closest || !e.target.closest('.topbar h2')) return;
+    const s = Date.now(); dok = s - sonDok < 600 ? dok + 1 : 1; sonDok = s;
+    if (dok >= 5) { dok = 0; acik = !acik; try { localStorage.setItem('mranduv_tani', acik ? '1' : '0'); } catch (x) {} acik ? kur() : kaldir(); }
+  });
 })();

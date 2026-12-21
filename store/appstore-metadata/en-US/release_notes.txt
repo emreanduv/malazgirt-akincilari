@@ -1,3 +1,6 @@
+Smoothness:
+• Fixed stutter while music is playing; every level runs smoothly again
+
 Music and sound settings:
 • Music, Sound effects and Voice lines can be turned on and off separately in Settings
 • Listening to Spotify or another app? Turn Music off; arrows, swords and horses keep playing

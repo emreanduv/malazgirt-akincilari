@@ -1,1 +1,1 @@
-İlk 38 bölüm artık ücretsiz: Tam Sürüm'den önce oyunu daha uzun dene. 38'i çoktan geçtiysen kaldığın yerin üstündeki ilk 38 katına kadar sürersin. Tam Sürüm'ü alanlar için hiçbir şey değişmedi.
+Müzik açıkken oyunun takılması düzeltildi: bütün bölümler yeniden akıcı. Ayarlar'da Müzik, Ses efektleri ve Konuşmalar ayrı ayrı açılıp kapanır.

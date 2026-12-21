@@ -1,3 +1,6 @@
+Akıcılık:
+• Müzik açıkken oyunun takılması düzeltildi; bütün bölümler yeniden akıcı
+
 Müzik ve ses ayarları:
 • Ayarlar'da Müzik, Ses efektleri ve Konuşmalar ayrı ayrı açılıp kapanır
 • Spotify ya da başka bir uygulamada müzik dinlerken Müzik'i kapat; ok, kılıç ve at sesleri çalmaya devam eder
