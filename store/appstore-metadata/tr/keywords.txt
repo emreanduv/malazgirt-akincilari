@@ -1,1 +1,1 @@
-malazgirt,alparslan,akıncı,fetih,istanbul,plevne,mohaç,belgrad,çanakkale,osmanlı,selçuklu,tarih
+strateji,savaş,ordu,alparslan,akıncı,fetih,istanbul,çanakkale,osmanlı,selçuklu,tarih,ok,kale
