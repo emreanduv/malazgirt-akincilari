@@ -16,7 +16,7 @@
 ## Türkçe
 
 **Kısa açıklama (Google Play, en fazla 80 karakter)**
-Akıncılarını büyüt, doğru kapıyı seç, Malazgirt'te Bizans ordusunu dağıt!
+Orta çağ savaş ve strateji oyunu: ordunu büyüt, 1923 bölümde akına çık
 
 **Alt başlık (App Store, en fazla 30 karakter)**
 1071'e akın: ordunu büyüt
@@ -46,7 +46,7 @@ malazgirt,alparslan,akıncı,1071,ordu,koşu,okçu,selçuklu,tarih,savaş,kalaba
 ## English
 
 **Short description (Google Play, max 80)**
-Grow your raiders, pick the right gate and win the Battle of Manzikert, 1071!
+Medieval war strategy game: grow your army across 1923 levels of raids
 
 **Subtitle (App Store, max 30)**
 Raid to 1071: grow your army
