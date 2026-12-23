@@ -1,0 +1,188 @@
+{
+ "kok": "../..",
+ "cikti": "store/tanitim/cikti",
+ "tema": {
+  "arka": "radial-gradient(ellipse at 50% 0%,#1d3f6e 0%,#122a4b 50%,#0c1c34 100%)",
+  "baslik": "#f0b232",
+  "metin": "#fff8ea",
+  "imza": "#c9b98f",
+  "cerceve": "#f0b232",
+  "golge": "#122a4b",
+  "baslikYazi": "Baloo 2",
+  "metinYazi": "Baloo 2"
+ },
+ "yazi": [
+  [
+   "Baloo 2",
+   800,
+   "www/fonts/baloo-2-latin-800-normal.woff2"
+  ],
+  [
+   "Baloo 2",
+   800,
+   "www/fonts/baloo-2-latin-ext-800-normal.woff2"
+  ],
+  [
+   "Baloo 2",
+   600,
+   "www/fonts/baloo-2-latin-600-normal.woff2"
+  ],
+  [
+   "Baloo 2",
+   600,
+   "www/fonts/baloo-2-latin-ext-600-normal.woff2"
+  ]
+ ],
+ "kareler": [
+  {
+   "ad": "01-sefer",
+   "tr": [
+    "Kapıyı seç, ordunu büyüt",
+    "Artı ve çarpı büyütür, eksi ve bölü eritir"
+   ],
+   "en": [
+    "Pick the gate, grow your army",
+    "Plus and times grow it, minus and divide melt it"
+   ],
+   "ham": {
+    "iphone-6.9": {
+     "tr": "store/tanitim/ham/iphone-tr-01-sefer.png",
+     "en": "store/tanitim/ham/iphone-en-01-sefer.png"
+    },
+    "ipad-13": {
+     "tr": "store/tanitim/ham/ipad-tr-01-sefer.png",
+     "en": "store/tanitim/ham/ipad-en-01-sefer.png"
+    },
+    "play": {
+     "tr": "store/tanitim/ham/iphone-tr-01-sefer.png",
+     "en": "store/tanitim/ham/iphone-en-01-sefer.png"
+    }
+   }
+  },
+  {
+   "ad": "02-dev",
+   "tr": [
+    "Kale kapısında büyük savaş",
+    "380'i aşkın dev savaşı, 47 düşman birliği"
+   ],
+   "en": [
+    "Battle at the castle gate",
+    "Over 380 giant battles, 47 enemy units"
+   ],
+   "ham": {
+    "iphone-6.9": {
+     "tr": "store/tanitim/ham/iphone-tr-02-dev.png",
+     "en": "store/tanitim/ham/iphone-en-02-dev.png"
+    },
+    "ipad-13": {
+     "tr": "store/tanitim/ham/ipad-tr-02-dev.png",
+     "en": "store/tanitim/ham/ipad-en-02-dev.png"
+    },
+    "play": {
+     "tr": "store/tanitim/ham/iphone-tr-02-dev.png",
+     "en": "store/tanitim/ham/iphone-en-02-dev.png"
+    }
+   }
+  },
+  {
+   "ad": "03-harita",
+   "tr": [
+    "1071'den 1923'e 40 sefer",
+    "Malazgirt'ten Sakarya'ya, 1923 bölüm"
+   ],
+   "en": [
+    "40 campaigns, 1071 to 1923",
+    "From Malazgirt to Sakarya, 1923 levels"
+   ],
+   "ham": {
+    "iphone-6.9": {
+     "tr": "store/tanitim/ham/iphone-tr-04-harita.png",
+     "en": "store/tanitim/ham/iphone-en-04-harita.png"
+    },
+    "ipad-13": {
+     "tr": "store/tanitim/ham/ipad-tr-04-harita.png",
+     "en": "store/tanitim/ham/ipad-en-04-harita.png"
+    },
+    "play": {
+     "tr": "store/tanitim/ham/iphone-tr-04-harita.png",
+     "en": "store/tanitim/ham/iphone-en-04-harita.png"
+    }
+   }
+  },
+  {
+   "ad": "04-fetih",
+   "tr": [
+    "1453. bölüm: İstanbul'un Fethi",
+    "19 yay, Altın Alp'ler, binlerce akıncı"
+   ],
+   "en": [
+    "Level 1453: Conquest of Istanbul",
+    "19 bows, Golden Alps, thousands of raiders"
+   ],
+   "ham": {
+    "iphone-6.9": {
+     "tr": "store/tanitim/ham/iphone-tr-06-fetih.png",
+     "en": "store/tanitim/ham/iphone-en-06-fetih.png"
+    },
+    "ipad-13": {
+     "tr": "store/tanitim/ham/ipad-tr-06-fetih.png",
+     "en": "store/tanitim/ham/ipad-en-06-fetih.png"
+    },
+    "play": {
+     "tr": "store/tanitim/ham/iphone-tr-06-fetih.png",
+     "en": "store/tanitim/ham/iphone-en-06-fetih.png"
+    }
+   }
+  },
+  {
+   "ad": "05-gece",
+   "tr": [
+    "Gece, kar, sis: her bölüm başka",
+    "Gün saati, hava ve mevsim değişir"
+   ],
+   "en": [
+    "Night, snow, fog: no two levels alike",
+    "Time of day, weather and season change"
+   ],
+   "ham": {
+    "iphone-6.9": {
+     "tr": "store/tanitim/ham/iphone-tr-03-gece.png",
+     "en": "store/tanitim/ham/iphone-en-03-gece.png"
+    },
+    "ipad-13": {
+     "tr": "store/tanitim/ham/ipad-tr-03-gece.png",
+     "en": "store/tanitim/ham/ipad-en-03-gece.png"
+    },
+    "play": {
+     "tr": "store/tanitim/ham/iphone-tr-03-gece.png",
+     "en": "store/tanitim/ham/iphone-en-03-gece.png"
+    }
+   }
+  },
+  {
+   "ad": "06-menu",
+   "tr": [
+    "Serbest Akın ya da Sefer",
+    "Ordugâh'ta kalıcı geliştirmeler, reklam yok"
+   ],
+   "en": [
+    "Free Raid or Campaign",
+    "Lasting upgrades at the Camp, no ads"
+   ],
+   "ham": {
+    "iphone-6.9": {
+     "tr": "store/tanitim/ham/iphone-tr-05-menu.png",
+     "en": "store/tanitim/ham/iphone-en-05-menu.png"
+    },
+    "ipad-13": {
+     "tr": "store/tanitim/ham/ipad-tr-05-menu.png",
+     "en": "store/tanitim/ham/ipad-en-05-menu.png"
+    },
+    "play": {
+     "tr": "store/tanitim/ham/iphone-tr-05-menu.png",
+     "en": "store/tanitim/ham/iphone-en-05-menu.png"
+    }
+   }
+  }
+ ]
+}
