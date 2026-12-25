@@ -20,12 +20,13 @@ jobs:
           - { os: macos-latest, cmd: dist:mac, name: macos }
           - { os: ubuntu-latest, cmd: dist:linux, name: linux }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     defaults: { run: { shell: bash } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Yayın öncesi kontrol
         run: bash araclar/yayin-kontrol.sh
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: Oyunu kabuğa kopyala
         run: |
@@ -46,20 +47,21 @@ jobs:
           mkdir -p cikti && cp desktop/dist/*.zip desktop/dist/*.tar.gz desktop/dist/*.AppImage desktop/dist/*.deb cikti/ 2>/dev/null || true
           if [ "${{ inputs.demo }}" = "true" ]; then (cd cikti && for f in *; do mv "$f" "demo-$f"; done); fi
           ls -la cikti
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: "paket-${{ matrix.name }}", path: cikti/*, if-no-files-found: warn }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with: { name: "gunluk-${{ matrix.name }}", path: "gunluk-${{ matrix.name }}.txt" }
   release:
     needs: build
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Yayın öncesi kontrol
         run: bash araclar/yayin-kontrol.sh
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with: { path: indir }
       - name: Günlükleri dala yaz
         run: |
