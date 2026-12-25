@@ -13,7 +13,7 @@ Yıl 1071: oyuncu bir avuç akıncıyla yola çıkar, kapılardan doğru tarafı
 | Audience | Her yaş, gündelik oyuncu; Türkçe + İngilizce |
 | Platforms and input | iOS, Android, (Steam, Quest uygun olanlarda) · Dokunmatik kaydırma; WASD/oklar |
 | Session | Bölüm 1–2 dk; 1923 bölüm |
-| Engine | Web (tuval) + Capacitor; ayrıca `unity/` ve `unreal/` iskeleti (G115) |
+| Engine | Web (tuval) + Capacitor |
 | Scope | Yayında / yayına hazırlanıyor; 1,99 $ (ücretsiz indirme + oyun içinde Tam Sürüm) |
 | References | Kapı seçmeli koşu oyunları (ordu sayısı mekaniği); gerçek tarih sırası |
 
