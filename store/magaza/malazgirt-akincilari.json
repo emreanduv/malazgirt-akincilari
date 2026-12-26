@@ -1,0 +1,6 @@
+{
+ "paket": "com.anduv.malazgirt",
+ "surum": "2.5.12",
+ "tr": "• Yazılar açık ve koyu temada daha okunur; düğmelerdeki ve kartlardaki soluk yazılar düzeltildi.",
+ "en": "• Text is easier to read in light and dark themes; faint labels on buttons and cards are fixed."
+}
