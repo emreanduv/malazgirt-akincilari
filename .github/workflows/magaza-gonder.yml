@@ -1,0 +1,44 @@
+name: App Store'a gönder (bütün ürünler)
+# Yalnız "Yenilikler" metnini ve derlemeyi yazar, sonra incelemeye gönderir. Ad, açıklama, görsel, fiyat ve beyanlara dokunmaz.
+# Metin store/magaza/<urun>.json; içindeki sürüm gönderilen sürümle aynı olmalı. onay boşsa hiçbir şey yazılmaz, yalnız durur.
+on:
+  workflow_dispatch:
+    inputs:
+      urun: { description: "store/magaza/ altındaki dosya adı (ör. kervan-yolu)", required: true }
+      surum: { description: "App Store sürümü", required: true }
+      derleme: { description: "TestFlight derleme numarası", required: true }
+      onay: { description: "Göndermek için EVET yaz", default: "" }
+env:
+  ASC_KEY_ID: DJSHKK6T3P
+  ASC_ISSUER_ID: f4943ef8-df6f-42c8-a561-58554097ea35
+permissions:
+  contents: write
+concurrency: { group: magaza-gonder, cancel-in-progress: false }
+jobs:
+  gonder:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { URUN: "${{ inputs.urun }}", SURUM: "${{ inputs.surum }}", DERLEME: "${{ inputs.derleme }}", ONAY: "${{ inputs.onay }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Girdi denetimi
+        run: |
+          [[ "$URUN" =~ ^[a-z0-9-]+$ && -f "store/magaza/$URUN.json" ]] || { echo "::error::store/magaza/$URUN.json yok"; exit 1; }
+          [[ "$DERLEME" =~ ^[0-9]+$ && "$SURUM" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::sürüm ya da derleme numarası hatalı"; exit 1; }
+          [ "$ONAY" = EVET ] || { echo "::error::onay EVET değil"; exit 1; }
+      - run: python3 araclar/marka-denetimi.py .
+      - run: pip3 install --quiet pyjwt cryptography
+      - name: Anahtar
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: mkdir -p ~/private_keys && printf '%s' "$P8" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+      - name: Sürümü hazırla
+        run: python3 araclar/magaza_surum.py
+      - name: İncelemeye gönder
+        run: python3 araclar/magaza_gonder.py
+      - name: Raporu dala yaz
+        if: always()
+        run: |
+          mkdir -p /tmp/r; [ -f /tmp/rapor.txt ] || echo "rapor yok: iş erken durdu" > /tmp/rapor.txt; { echo "$URUN $SURUM ($DERLEME)"; cat /tmp/rapor.txt; } > /tmp/r/gonder.txt; cd /tmp/r
+          git init -q -b magaza-rapor && git add . && git -c user.name=gha -c user.email=actions@github.com commit -qm rapor
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" magaza-rapor
