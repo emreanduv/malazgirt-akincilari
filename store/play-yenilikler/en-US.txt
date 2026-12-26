@@ -1,1 +1,1 @@
-Fixed stutter while music is playing: every level runs smoothly again. Music, sound effects and voices can each be switched on or off in Settings.
+• Text is easier to read in light and dark themes; faint labels on buttons and cards are fixed.
