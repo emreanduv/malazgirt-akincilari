@@ -1302,6 +1302,7 @@ function finish(win) {
 const SCR = { help: 'scrHelp', menu: 'scrMenu', levels: 'scrLevels', camp: 'scrCamp', brief: 'scrBrief', pause: 'scrPause', win: 'scrWin', lose: 'scrLose', set: 'scrSet', full: 'scrFull' };
 let curScr = 'menu';
 function show(n) {
+  if (n) coachHide();   // açık kalan ipucu kartı zafer/yenilgi yazısının altında kalmasın
   for (const k in SCR) $(SCR[k]).hidden = k !== n;
   curScr = n;
   const playing = n === null || n === 'pause';
