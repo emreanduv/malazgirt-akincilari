@@ -2,6 +2,7 @@
 # Yayın öncesi kontrol: mağazaya giden her derleme bundan geçer. Bir şey eksikse derleme DURUR.
 # Neden: 8 Kasım 2026'da 1.6.1, 1.6 iyileştirmeleri olmayan eski bir daldan derlendi ve TestFlight'a gitti.
 set -u
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8   # Windows koşucusunda Python ✓ ve Türkçe harf yazarken durmasın
 hata=0
 dal="${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}"
 if [ "$dal" != "main" ]; then echo "::error::Mağaza derlemesi yalnız main dalından alınır (bu dal: $dal)"; hata=1; fi
@@ -50,7 +51,8 @@ if grep -q 'id="tFree"' www/index.html && grep -q "S.tab = 'free'" www/js/oyun.j
 if bash araclar/tanimsiz-denetimi.sh www; then echo "✓ tanımsız isim yok"; else echo "::error::Tanımsız isim var (araclar/tanimsiz-denetimi.sh)"; HATA=1; hata=1; fi
 # Marka denetimi (HUKUK 6, G167): başka oyun/marka adı yok. Bulgu ya da araç hatası derlemeyi durdurur.
 _MD=$(mktemp 2>/dev/null || echo marka-denetimi.txt); if python3 "$(dirname "$0")/marka-denetimi.py" --liste "$(dirname "$0")/YASAK-ADLAR.txt" . >"$_MD" 2>&1; then echo "✓ marka denetimi (G167)"; else tail -25 "$_MD"; echo "::error::Başka oyun/marka adı var ya da denetim çalışmadı (araclar/marka-denetimi.py)"; exit 1; fi
-[ $hata -eq 0 ] && 
 # G155 akıcılık: ortak çekirdeklerde gözcü döngüsü yok (playwright varsa)
-if python3 -c "import playwright" 2>/dev/null; then python3 araclar/akicilik-denetimi.py www || { echo "✗ akıcılık denetimi (G155)"; exit 1; }; fi
-echo "Yayın kontrolü geçti." || { echo "Yayın kontrolü BAŞARISIZ — derleme durduruldu."; exit 1; }
+if python3 -c "import playwright" 2>/dev/null; then python3 araclar/akicilik-denetimi.py www || { echo "::error::Akıcılık denetimi (G155)"; hata=1; }; fi
+# Sonuç: bir denetim bile tutmadıysa derleme durur. (26 Ara 2026: akıcılık satırı "[ $hata -eq 0 ] &&" ile "geçti" arasına girmişti;
+# betik her durumda "geçti" deyip 0 ile çıkıyordu. Sonuç satırı hep en sonda ve tek başına kalır.)
+[ $hata -eq 0 ] && echo "Yayın kontrolü geçti." || { echo "Yayın kontrolü BAŞARISIZ — derleme durduruldu."; exit 1; }
