@@ -120,7 +120,6 @@ Emre, 19 Aralık 2026: aynı gün önce 23 olarak konan sınır 38'e çevrildi. 
 - **38'i geçmiş, satın almamış eski oyuncu:** bulunduğu yerin üstündeki ilk 38 katında durur: 40. bölümdeki 76'da (38 × 2), 80'deki 114'te, 120'deki 152'de. Formül `sinir = 38 * max(1, ceil(h / 38))` (h = ulaşılan en yüksek bölüm); sınır bir kez hesaplanıp kayda yazılır (`sinir38`), sonra büyümez; kısa süre yazılmış eski `sinir23` kaydı kullanılmaz, sınır 38'e göre yeniden hesaplanır.
 - Ortak çekirdek: emreanduv/emreanduv-tamga-yolu `ortak/tam-surum.js` → `TamSurum.kilitVar(n, h)` ve `TamSurum.sinir(h)`; kendi kilidi olan oyun aynı formülü kullanır. Mağaza ve oyun içi metinler "ilk 38 bölüm ücretsiz" der. Fiyat değişmez: 1,99 $ (ücretsiz indirme + oyun içinde Tam Sürüm). Yaşam Rehberi ve Nutuk Salonu tamamen ücretsizdir.
 
-
 ### Repolar public (Emre'nin kararı, 29 Kasım 2026)
 - **Bütün repolar public.** Emre: "Önce Allah rızası için, sonra kendi markamın ve ülkemin bilinirliği için yapıyorum; mesele 2 dolar değil." Kodun açık olmasıyla Tam Sürüm kilidinin atlanabileceği ve oyunun kopyalanabileceği bilinerek kabul edildi. Yeni oyun/uygulama reposu ilk günden public açılır. (28 Kasım'daki "repolar private" kuralının yerine geçer.)
 - Public olduğu için repoya **asla** sır girmez: imza anahtarı (.jks/.keystore/.p8/.p12), şifre, .env, API anahtarı, service account, imza şifresi dosyası. Bunlar GitHub Secrets'ta ya da Emre'nin Mac'inde (Belgeler/<ürün>/imza-anahtari) durur. Her commit öncesi `git diff --cached` sır gözüyle okunur; şüpheli bir şey girdiyse geçmişten de temizlenir ve anahtar yenilenir.
@@ -247,6 +246,11 @@ ChatGPT ve Claude, Mr. Anduv! Studio'nun ortak geliştirme ekibidir; GitHub orta
 - Öbür ajanın kodu sessizce ezilmez; hata bulunursa düzeltme ayrı commit olarak eklenir ve PR'a yazılır. İnceleme bu dosyadaki denetimlerle yapılır, çıktısı PR'a yazılır.
 - `main`'e birleştirme, mağaza gönderimi ve PR kapatma Emre'nin açık onayıyla. Oturum biterken Issue/PR'a durum yazılır (dal, commit, test, kalan iş, sonraki adım).
 - Bu `CLAUDE.md`'deki bütün kurallar ChatGPT için de bağlayıcıdır.
+
+### Başka oyun ve marka adı yok (Emre'nin kuralı, 24 Aralık 2026; bütün oyun, uygulama ve projeler, mevcut ve yeni)
+Oyun içi metin, mağaza metni, sürüm notu ve tanıtımda başka oyun ya da marka adı geçmez; ürünlerimizi kendi sözümüzle anlatırız. HUKUK 6. madde, Gelişim Defteri G167.
+- Kural anahtar kelime, bildirim ve vitrin için de geçerlidir; spor kurumu ve lisanslı turnuva adlarını, karşılaştırma ve benzetmeleri de kapsar. Kurgu ad kullanılır (Yıldızlar Ligi, Kıta Ligi, Köprü Ligi, Kıta Federasyonu, Milletler Kupaları).
+- **Denetim:** emreanduv/emreanduv-tamga-yolu `ortak/marka-denetimi.py <repo>` (liste `evren/YASAK-ADLAR.txt`); bulgu varsa çıkış 1, yayın öncesi kontrol bunu çalıştırır. Mağazaya yazılacak her sürüm notu önce `python3 ortak/marka-denetimi.py --metin "<not>"` ile sınanır. Gerçek veri (şirket rehberi, kanun metni, şehir adı) ve iç notlar repo kökündeki `.marka-izinli` dosyasında gerekçesiyle durur.
 
 ### Ayarlar ekranı standardı: "Değişiklikleri kaydet" (Emre'nin kuralı, 25 Aralık 2026; bütün oyun, uygulama ve projeler, mevcut ve yeni)
 Emre: "tüm oyun ve uygulamalarımızda ayarlar kısmında bir standardımız olsun; Champion Battle Manager oyunumuzdaki settings kısmı standart olarak tüm oyunlarımıza, tüm uygulamalarımıza uygulansın ve 'değişiklikleri kaydet' butonu içerisinde bir değişiklik yapıldığında aktive olsun." Gelişim Defteri G162, evren kitabı 19. bölüm. Örnek: emreanduv/legend-heads `cbm4-kaynak` `src/ui/ayarlar.js`.
