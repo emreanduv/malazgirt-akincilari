@@ -2,6 +2,7 @@
 # Yayın öncesi kontrol: mağazaya giden her derleme bundan geçer. Bir şey eksikse derleme DURUR.
 # Neden: 8 Kasım 2026'da 1.6.1, 1.6 iyileştirmeleri olmayan eski bir daldan derlendi ve TestFlight'a gitti.
 set -u
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8   # Windows koşucusunda Python ✓ ve Türkçe harf yazarken durmasın
 hata=0
 dal="${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}"
 if [ "$dal" != "main" ]; then echo "::error::Mağaza derlemesi yalnız main dalından alınır (bu dal: $dal)"; hata=1; fi
