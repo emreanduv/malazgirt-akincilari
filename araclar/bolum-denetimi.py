@@ -17,7 +17,7 @@ async def main():
         b = await p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         pg = await b.new_page(viewport={'width': 390, 'height': 844})
         async def oyunjs(route):
-            r = await route.fetch(); t = await r.text(); i = t.rstrip().rfind('})();')
+            r = await route.fetch(); t = await r.text(); i = t.find('\n})();', t.find('function startGame')) + 1   # oyunun kendi bloğunun sonu (21 Ara'dan beri dosyanın sonunda ayrı bir tanı bloğu var)
             await route.fulfill(response=r, body=t[:i] + KOPRU + t[i:])
         await pg.route('**/js/oyun.js', oyunjs)
         await pg.add_init_script("localStorage.setItem('malazgirt-akincilari-v1', JSON.stringify({lang:'tr',sound:false,unlocked:1923}))")
