@@ -1,6 +1,6 @@
 {
  "paket": "com.anduv.tamgayolu",
  "surum": "1.0.12",
- "tr": "• Yazılar her ekranda daha okunur, açık ve koyu temada.\n• Adlardaki büyük Ö ve Ü artık doğru boyda yazılıyor.\n• Heybe ve Ayarlar listeleri uzayınca kayıyor, uzun adlar kutusuna sığıyor.",
- "en": "• Text is easier to read on every screen, in light and dark themes.\n• Long bag and settings lists now scroll, and long names fit their boxes."
+ "tr": "• Yazılar her ekranda daha okunur, açık ve koyu temada.\n• Adlardaki büyük Ö ve Ü artık doğru boyda yazılıyor.\n• Heybe listesi uzayınca kayıyor, uzun adlar kutusuna sığıyor.",
+ "en": "• Text is easier to read on every screen, in light and dark themes.\n• Long bag lists now scroll, and long names fit their boxes."
 }

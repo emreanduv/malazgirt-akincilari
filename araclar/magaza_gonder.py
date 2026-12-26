@@ -13,7 +13,7 @@ def bitir(): open('/tmp/rapor.txt','w').write('\n'.join(out)+'\n'); print('\n'.j
 if os.environ.get('ONAY')!='EVET': out.append('ONAY=EVET verilmedi, gönderilmedi'); bitir(); raise SystemExit(1)
 A=[x for x in api('GET','v1/apps?filter[bundleId]='+PAKET)['data'] if x['attributes']['bundleId']==PAKET]
 if len(A)!=1: out.append('uygulama bulunamadı: '+PAKET); bitir(); raise SystemExit(1)
-A=A[0]['id']
+out.append(f"uygulama: {A[0]['attributes'].get('name')} ({PAKET})"); A=A[0]['id']
 v=[x for x in api('GET',f'v1/apps/{A}/appStoreVersions?filter[platform]=IOS')['data'] if x['attributes']['versionString']==SURUM]
 if not v or v[0]['attributes']['appStoreState'] not in ('PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED','METADATA_REJECTED'):
     out.append(f'{SURUM} gönderilmeye hazır değil: {[x["attributes"]["appStoreState"] for x in v]}'); bitir(); raise SystemExit(1)
@@ -31,7 +31,9 @@ r=api('POST','v1/reviewSubmissionItems',{'data':{'type':'reviewSubmissionItems',
 if r is None: out.append('sürüm başvuruya eklenemedi, GÖNDERİLMEDİ; başvuru taslak olarak bekliyor'); bitir(); raise SystemExit(1)
 IAP_EKSIK=[]
 # Uygulama içi ürün (Tam Sürüm) hazırsa sürümle birlikte incelemeye
-for x in (api('GET',f'v1/apps/{A}/inAppPurchasesV2?limit=50') or {}).get('data',[]):
+urunler=api('GET',f'v1/apps/{A}/inAppPurchasesV2?limit=50')
+if urunler is None: out.append('satın alma listesi okunamadı, GÖNDERİLMEDİ; başvuru taslak olarak bekliyor'); bitir(); raise SystemExit(1)
+for x in urunler.get('data',[]):
     if x['attributes'].get('state') in ('READY_TO_SUBMIT','DEVELOPER_ACTION_NEEDED','REJECTED'):
         r=api('POST','v1/inAppPurchaseSubmissions',{'data':{'type':'inAppPurchaseSubmissions','relationships':{'inAppPurchaseV2':{'data':{'type':'inAppPurchases','id':x['id']}}}}})
         out.append(('ürün incelemeye eklendi: ' if r is not None else 'ürün eklenemedi: ')+x['attributes']['productId'])

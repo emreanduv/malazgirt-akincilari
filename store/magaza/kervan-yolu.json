@@ -1,6 +1,6 @@
 {
  "paket": "com.anduv.kervanyolu",
  "surum": "1.3.40",
- "tr": "• Dokunmatikte yuvarlak direksiyon geldi; istersen Ayarlar'dan eski düğmelere dönersin.\n• Teslim süreleri hız sınırına uyan sürücüye yetiyor.\n• Virajda dorse yol kenarındaki dikme ve korkulukların içinden geçmiyor.\n• Ağaçlar daha doğal.\n• Yazılar açık ve koyu temada daha okunur; Ayarlar'a Yazı boyutu eklendi.\n• Serbest Sürüş'te havayı sen seçebilirsin: açık, yağmurlu, karlı ya da sisli.",
- "en": "• A round steering wheel on touch screens; switch back to the old buttons in Settings any time.\n• Delivery times are now fair to drivers who keep to the speed limit.\n• The trailer no longer passes through roadside posts and guardrails in curves.\n• More natural trees.\n• Text is easier to read in light and dark themes, with a new Text size setting.\n• Pick the weather in Free Drive: clear, rain, snow or fog."
+ "tr": "• Dokunmatikte yuvarlak direksiyon artık varsayılan; istersen Ayarlar'dan oklara dönersin.\n• Teslim süreleri hız sınırına uyan sürücüye yetiyor.\n• Virajda dorse yol kenarındaki dikme ve korkulukların içinden geçmiyor.\n• Ağaçlar daha doğal.\n• Yazılar açık ve koyu temada daha okunur; Ayarlar'a Yazı boyutu eklendi.\n• Serbest Sürüş'te havayı sen seçebilirsin: açık, yağmurlu, karlı ya da sisli.",
+ "en": "• The round steering wheel is now the default on touch screens; switch to arrows in Settings any time.\n• Delivery times are now fair to drivers who keep to the speed limit.\n• The trailer no longer passes through roadside posts and guardrails in curves.\n• More natural trees.\n• Text is easier to read in light and dark themes, with a new Text size setting.\n• Pick the weather in Free Drive: clear, rain, snow or fog."
 }

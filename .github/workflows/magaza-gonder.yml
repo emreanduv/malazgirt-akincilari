@@ -25,6 +25,7 @@ jobs:
       - name: Girdi denetimi
         run: |
           [[ "$URUN" =~ ^[a-z0-9-]+$ && -f "store/magaza/$URUN.json" ]] || { echo "::error::store/magaza/$URUN.json yok"; exit 1; }
+          [[ "$DERLEME" =~ ^[0-9]+$ && "$SURUM" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::sürüm ya da derleme numarası hatalı"; exit 1; }
           [ "$ONAY" = EVET ] || { echo "::error::onay EVET değil"; exit 1; }
       - run: python3 araclar/marka-denetimi.py .
       - run: pip3 install --quiet pyjwt cryptography

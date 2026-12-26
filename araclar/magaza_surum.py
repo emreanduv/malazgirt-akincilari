@@ -12,13 +12,13 @@ def api(m,p,b=None):
     try:
         with urllib.request.urlopen(r) as f: x=f.read(); return json.loads(x) if x else {}
     except urllib.error.HTTPError as e: dur(f'{m} {p.split("?")[0]} {e.code} {e.read().decode()[:600]}')
-if not SURUM or not DERLEME: dur('SURUM ve DERLEME gerekli')
+if not SURUM or not DERLEME.isdecimal(): dur('SURUM ve yalnız rakamdan oluşan DERLEME gerekli')
 yeni=json.load(open(f"store/magaza/{os.environ['URUN']}.json"))
 if not (yeni.get('tr') and yeni.get('en')): dur('store/magaza: tr ve en metni gerekli')
 if yeni.get('surum')!=SURUM: dur(f'metin {yeni.get("surum")} için yazılmış, gönderilen {SURUM}')
 A=[x for x in api('GET','apps?filter[bundleId]='+yeni['paket'])['data'] if x['attributes']['bundleId']==yeni['paket']]
 if len(A)!=1: dur('uygulama bulunamadı: '+yeni['paket'])
-A=A[0]['id']
+print('uygulama:',A[0]['attributes'].get('name'),yeni['paket']); A=A[0]['id']
 # derleme gerçekten bu sürümün mü
 b=[x for x in api('GET',f'builds?filter[app]={A}&filter[version]={DERLEME}&filter[preReleaseVersion.version]={SURUM}&limit=5')['data'] if not x['attributes'].get('expired')]
 if len(b)!=1 or b[0]['attributes']['processingState']!='VALID': dur(f'{SURUM} ({DERLEME}) geçerli derleme değil: {[x["attributes"]["processingState"] for x in b]}')
