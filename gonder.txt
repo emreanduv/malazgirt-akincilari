@@ -1,0 +1,4 @@
+malazgirt-akincilari 2.5.12 (50)
+uygulama: Malazgirt: Medieval War (com.anduv.malazgirt)
+sürüm 2.5.12, build 50
+İNCELEMEYE GÖNDERİLDİ: WAITING_FOR_REVIEW
