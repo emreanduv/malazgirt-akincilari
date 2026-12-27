@@ -248,7 +248,7 @@ def menuler(o, b):
         s.tik("#bLevels"); s.olc("harita, açık ve kilitli bölümler", 36, "#scrLevels"); s.tik("#tabs .tab.locked"); s.olc("harita, kilitli bölge", 25, "#scrLevels")
         s.tik("#sPrev"); s.olc("harita, önceki sefer", 36, "#scrLevels"); s.tik('#scrLevels .back')
         s.tik("#bCamp"); s.olc("ordugâh", 22, "#scrCamp"); s.tik("#cBack", "#setBtn"); s.olc("ayarlar", 35, "#scrSet")
-        s.tik("#setErase"); s.olc("ayarlar, silme onayı", 35, "#scrSet"); s.tik("#setHelp"); s.olc("yardım ve lisanslar", 48, "#scrHelp")
+        s.tik("#setErase"); s.olc("silme sorusu", 4, "#scrSil"); s.tik("#silHayir", "#setHelp"); s.olc("yardım ve lisanslar", 48, "#scrHelp")
         s.tik("#helpReset"); s.olc("yardım, yeni ipuçları", 48, "#scrHelp"); s.olc("bildirim, rehber", 1, "#toast")
     with Sayfa(o, b, coins=3, up=dict(start=60, dmg=60, rate=0, zirh=0)) as s:
         s.tik("#bCamp"); s.olc("ordugâh, akçe yetmiyor ve üst seviye", 22, "#scrCamp")

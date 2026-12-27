@@ -459,7 +459,6 @@ window.VR_KUR = function (O) {
   const ptex = new THREE.CanvasTexture(pcv);
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), basic(0xffffff, { map: ptex, transparent: true, depthTest: false }));   // masanın ve atın önünde kalsın
   const panelG = new THREE.Group(); panelG.matrixAutoUpdate = false; panelG.add(panel); W.add(panelG); panel.renderOrder = 30;
-  let eraseTxt = '';
   let pScr = 'ana', pDirty = true, pHover = -1, pBtns = [], lvSef = -1, lvPage = 0, pRedrawT = 0;
   const S_ = () => O.S();
   function rr(x, y, w, h, r) { px.beginPath(); px.moveTo(x + r, y); px.arcTo(x + w, y, x + w, y + h, r); px.arcTo(x + w, y + h, x, y + h, r); px.arcTo(x, y + h, x, y, r); px.arcTo(x, y, x + w, y, r); px.closePath(); }
@@ -537,8 +536,13 @@ window.VR_KUR = function (O) {
       const vol = d => () => { const el = document.getElementById('setMus'); el.value = Math.max(0, Math.min(100, S_().vol.mus + d)); el.dispatchEvent(new Event('input')); O.persist(); pDirty = true; SFX.click(); };
       btn(440, 350, 240, 80, '−', '', vol(-20), { fs: 50 }); btn(700, 350, 240, 80, '+', '', vol(20), { fs: 50 });
       row(460, t('Görüş')); btn(440, 460, 240, 80, t('Harp masası'), '', () => { if (VR.ride) toggleRide(); pDirty = true; }, { sel: !VR.ride, fs: 32 }); btn(700, 460, 240, 80, t('At sırtı'), '', () => { if (!VR.ride) toggleRide(); pDirty = true; }, { sel: !!VR.ride, fs: 32 });
-      row(660, t('Oyun verileri')); btn(440, 660, 500, 72, eraseTxt || t('Verilerimi sil'), '', () => { const done = O.eraseData && O.eraseData(); eraseTxt = done ? t('Silindi') : t('Emin misin? Tekrar dokun'); if (!done) setTimeout(() => { eraseTxt = ''; pDirty = true; }, 4000); pDirty = true; }, { fs: 30 });
+      row(660, t('Oyun verileri')); btn(440, 660, 500, 72, t('Verilerimi sil'), '', () => { go('sil'); O.silSoruldu(); }, { fs: 30 });
       if (O.buyFull && !s.full) { row(570, t('Tam Sürüm')); btn(440, 570, 500, 80, '★ ' + t('Satın al'), '', () => locked(nextLevel()), { gold: 1 }); }
+    } else if (pScr === 'sil') {   // Verilerimi sil sorusu: "Vazgeç" basılan düğmenin yerinde, "Evet, sil" ilk 0,6 sn işlemez
+      head(t('Verilerin silinsin mi?'), 'ayar'); px.textAlign = 'center'; px.fillStyle = '#fff'; px.font = '700 28px "Baloo 2", sans-serif';
+      px.fillText(t('Bölümler, yıldızlar, akçe ve ayarlar silinir; geri alınamaz.'), PW / 2, 220); px.fillText(t('Tam Sürüm satın alımın kalır.'), PW / 2, 275);
+      btn(212, 380, 600, 96, t('Evet, sil'), '', () => { if (O.eraseData()) SFX.click(); }, { fs: 34 });
+      btn(84, 648, 856, 96, t('Vazgeç'), '', () => go('ayar'), { gold: 1, fs: 40 });
     } else if (pScr === 'durak') {
       head(t('Duraklatıldı'));
       btn(212, 170, 600, 120, t('DEVAM'), g ? t('Bölüm {n}', { n: g.i + 1 }) + ' · ' + g.L.ad : '', () => { SFX.click(); O.pause(false); }, { gold: 1, fs: 52 });
@@ -563,7 +567,7 @@ window.VR_KUR = function (O) {
   function panelState() {
     const m = O.mode(), paused = O.paused && O.paused();
     if (m !== lastMode) { if (m === 'over') pScr = 'sonuc'; else if (m === 'menu' && (pScr === 'sonuc' || pScr === 'durak')) pScr = 'ana'; lastMode = m; pDirty = true; }
-    if (m === 'play' && paused && pScr !== 'durak' && pScr !== 'ordu' && pScr !== 'ayar') { pScr = 'durak'; pDirty = true; }
+    if (m === 'play' && paused && pScr !== 'durak' && pScr !== 'ordu' && pScr !== 'ayar' && pScr !== 'sil') { pScr = 'durak'; pDirty = true; }
     if (m === 'play' && !paused && pScr === 'durak') pScr = 'ana';
     return m === 'menu' || m === 'over' || (m === 'play' && paused);
   }
