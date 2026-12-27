@@ -6,8 +6,10 @@ KOK = pathlib.Path(__file__).resolve().parents[2]
 os.chdir(KOK)
 ev = tempfile.mkdtemp(); os.makedirs(ev + '/private_keys'); open(ev + '/private_keys/AuthKey_K.p8', 'w').write('x')
 sys.modules['jwt'] = types.SimpleNamespace(encode=lambda *a, **k: 't')
-M = json.load(open('store/magaza/nutuk-akisi.json', encoding='utf-8'))
-os.environ.update(HOME=ev, ASC_KEY_ID='K', ASC_ISSUER_ID='I', URUN='nutuk-akisi', SURUM=M['surum'], DERLEME='7', ONAY='EVET')
+M = json.load(open('store/magaza/kervan-yolu.json', encoding='utf-8'))
+os.environ.update(HOME=ev, ASC_KEY_ID='K', ASC_ISSUER_ID='I', URUN='kervan-yolu', SURUM=M['surum'], DERLEME='7', ONAY='EVET')
+
+TAM = M['urunler'][0]
 
 
 class Apple:
@@ -26,7 +28,7 @@ class Apple:
         if q.endswith('/appStoreVersions'): return {'data': [{'id': 'V1', 'attributes': {'versionString': M['surum'], 'appStoreState': s.durum}}]}
         if q.endswith('/build'): return {'data': {'id': s.derleme, 'attributes': {'version': '7'}}}
         if q.endswith('Localizations'): return {'data': [{'id': d, 'attributes': {'locale': d, 'whatsNew': t, 'description': 'a'}} for d, t in s.metin.items()]}
-        if q.endswith('inAppPurchasesV2'): return {'data': [{'id': 'I1', 'attributes': {'productId': 'tam', 'state': s.iap}}]}
+        if q.endswith('inAppPurchasesV2'): return {'data': [{'id': 'I' + k, 'attributes': {'productId': k, 'state': d}} for k, d in (s.iap if isinstance(s.iap, dict) else {TAM: s.iap}).items()]}
         if q == 'reviewSubmissions': return {'data': [] if s.taslak is None else [{'id': 'S1', 'attributes': {'state': 'READY_FOR_REVIEW'}}]}
         if q.endswith('/items'):
             return {'data': [{'id': 'i' + str(n), 'attributes': {'state': 'REMOVED' if x == 'cikarilmis' else 'READY_FOR_REVIEW'},
@@ -62,6 +64,12 @@ D = [
     ('taslağın içi okunamadı: durur', 'magaza_gonder.py', {'taslak': ['V1'], 'hata': '/items'}, (1, 0, 0, 0)),
     ('başvurular okunamadı: durur', 'magaza_gonder.py', {'hata': 'GET reviewSubmissions'}, (1, 0, 0, 0)),
     ('Tam Sürüm bilgisi eksik: hiçbir şey yazmadan durur', 'magaza_gonder.py', {'iap': 'MISSING_METADATA'}, (1, 0, 0, 0)),
+    ('Tam Sürüm hiç yok: durur', 'magaza_gonder.py', {'iap': {}}, (1, 0, 0, 0)),
+    ('Tam Sürüm yükleme bekliyor: durur', 'magaza_gonder.py', {'iap': 'WAITING_FOR_UPLOAD'}, (1, 0, 0, 0)),
+    ('Tam Sürüm satıştan kalkmış: durur', 'magaza_gonder.py', {'iap': 'REMOVED_FROM_SALE'}, (1, 0, 0, 0)),
+    ('Tam Sürüm geliştirici kaldırmış: durur', 'magaza_gonder.py', {'iap': 'DEVELOPER_REMOVED_FROM_SALE'}, (1, 0, 0, 0)),
+    ('listede olmayan ürün hazır: durur', 'magaza_gonder.py', {'iap': {TAM: 'APPROVED', 'baska': 'READY_TO_SUBMIT'}}, (1, 0, 0, 0)),
+    ('listede olmayan ürün taslak: ona dokunulmaz', 'magaza_gonder.py', {'iap': {TAM: 'READY_TO_SUBMIT', 'baska': 'MISSING_METADATA'}}, (0, 1, 1, 4)),
     ('Tam Sürüm hazır: birlikte gider', 'magaza_gonder.py', {'iap': 'READY_TO_SUBMIT'}, (0, 1, 1, 4)),
     ('Tam Sürüm eklenemedi: gönderilmez', 'magaza_gonder.py', {'iap': 'READY_TO_SUBMIT', 'hata': 'POST inAppPurchaseSubmissions'}, (1, 0, 1, None)),
     ('sürüm eklenemedi: gönderilmez', 'magaza_gonder.py', {'hata': 'POST reviewSubmissionItems'}, (1, 0, 1, None)),
@@ -96,5 +104,11 @@ P = [('Champion: Play kısa metni okunur', notlar(C) == {'tr': C['play_tr'].stri
      ('bütün ürünler sığar', not any(durur(json.load(open(f, encoding='utf-8'))) for f in pathlib.Path('store/magaza').glob('*.json')))]
 for ad, iyi in P:
     kotu += not iyi; print('✓' if iyi else '✗', ad)
-top = len(D) + len(P)
+P2 = [('her metin dosyasında ürün listesi var', all(isinstance(json.load(open(f, encoding='utf-8')).get('urunler'), list) for f in pathlib.Path('store/magaza').glob('*.json')))]
+os.environ['URUN'] = 'nutuk-akisi'; M = json.load(open('store/magaza/nutuk-akisi.json', encoding='utf-8')); os.environ['SURUM'] = M['surum']
+P2 += [('satın alımsız uygulama gönderilir', kos('magaza_gonder.py', Apple(iap={}))[:2] == (0, 1)),
+       ('satın alımsız uygulamada hazır ürün: durur', kos('magaza_gonder.py', Apple(iap={'baska': 'READY_TO_SUBMIT'})) == (1, 0, 0, 0))]
+for ad, iyi in P2:
+    kotu += not iyi; print('✓' if iyi else '✗', ad)
+top = len(D) + len(P) + len(P2)
 print(f'{top - kotu}/{top} geçti'); sys.exit(1 if kotu else 0)
