@@ -1,7 +1,9 @@
 {
  "paket": "com.anduv.kervanyolu",
- "urunler": ["com.anduv.kervanyolu.tamsurum"],
- "surum": "1.3.40",
- "tr": "• Dokunmatikte yuvarlak direksiyon artık varsayılan; istersen Ayarlar'dan oklara dönersin.\n• Teslim süreleri hız sınırına uyan sürücüye yetiyor.\n• Virajda dorse yol kenarındaki dikme ve korkulukların içinden geçmiyor.\n• Ağaçlar daha doğal.\n• Yazılar açık ve koyu temada daha okunur; Ayarlar'a Yazı boyutu eklendi.\n• Serbest Sürüş'te havayı sen seçebilirsin: açık, yağmurlu, karlı ya da sisli.",
- "en": "• The round steering wheel is now the default on touch screens; switch to arrows in Settings any time.\n• Delivery times are now fair to drivers who keep to the speed limit.\n• The trailer no longer passes through roadside posts and guardrails in curves.\n• More natural trees.\n• Text is easier to read in light and dark themes, with a new Text size setting.\n• Pick the weather in Free Drive: clear, rain, snow or fog."
+ "urunler": [
+  "com.anduv.kervanyolu.tamsurum"
+ ],
+ "surum": "1.3.41",
+ "tr": "• Dokunmatikte yuvarlak direksiyon varsayılan; Ayarlar'dan oklara dönebilirsin.\n• Teslim süreleri hız sınırına uyan sürücüye yetiyor.\n• Virajda dorse dikme ve korkulukların içinden geçmiyor.\n• Ağır yükte telsiz dar virajı her zaman önceden söylüyor.\n• Yazılar daha okunur; Ayarlar'da Yazı boyutu var.\n• Serbest Sürüş'te havayı sen seçersin.\n• Oyun kolu menülerde ve listelerde daha iyi çalışıyor.\n• Moladan açılan Ayarlar yine molaya döner; Verilerimi sil önce sorar.",
+ "en": "• The round steering wheel is now the default on touch screens; switch to arrows in Settings.\n• Delivery times are fair to drivers who keep to the speed limit.\n• The trailer no longer passes through posts and guardrails in bends.\n• With heavy loads the radio always warns before a sharp bend.\n• Text is easier to read, with a Text size setting.\n• Pick the weather in Free Drive.\n• Gamepads work better in menus and lists.\n• Settings opened from pause return to pause; Erase my data asks first."
 }

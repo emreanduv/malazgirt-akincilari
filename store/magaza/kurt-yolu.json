@@ -1,0 +1,9 @@
+{
+ "paket": "com.anduv.kurtyolu",
+ "urunler": [
+  "com.anduv.kurtyolu.tamsurum"
+ ],
+ "surum": "1.6.15",
+ "tr": "• Seyyar Tüccar düzeltildi: pencere açılınca oyun orada kalmıyor, çift basışla istemeden alışveriş olmuyor.\n• Yazılar haritada, dövüşte ve bölüm sonlarında daha okunur.\n• Telefonu yan tutunca yazılar ve düğmeler büyüdü; çevirince menü ve harita aynı yerden sürer.\n• İngilizcede Türkçe kalan yazılar çevrildi.\n• Bozkır Sınavı'nın ilerleme çubuğu ekrana oturuyor.\n• Kaydı silerken ilk seçenek artık Vazgeç.",
+ "en": "• Traveling Merchant fixed: the game no longer gets stuck when the window opens, and double presses no longer buy by accident.\n• Text is easier to read on maps, in battles and at chapter endings.\n• Text and buttons are larger in landscape; turn the phone and the menu and map carry on where they were.\n• Text still in Turkish is now in English.\n• The Steppe Trial progress bar fits the screen.\n• When deleting a save, Cancel is now the first choice."
+}
