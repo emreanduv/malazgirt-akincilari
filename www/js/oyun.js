@@ -1560,9 +1560,13 @@ function padBack() {
   const back = { levels: () => $('scrLevels').querySelector('.back').click(), camp: () => $('cBack').click(), brief: () => $('scrBrief').querySelector('.back').click(), pause: () => $('pResume').click(), set: () => $('setOk').click(), help: () => $('helpBack').click(), full: () => $('fLater').click(), win: () => $('wMenu').click(), lose: () => $('lMenu').click() }[curScr];
   if (back) back();
 }
+/* Kol akında koparsa (oyun-kolu.js bildirir) mola açılır. Dönen kolu uyandıran basış molada seçim yapmaz: bütün düğmeler bırakılana kadar kol okunmaz. */
+let kolBekle = false;
+window.kolKoptu = () => { kolBekle = true; if (mode === 'play' && !paused) pause(true); };
 function pollPad(dt) {
   const pads = navigator.getGamepads ? navigator.getGamepads() : []; let p = null; for (const g of pads) if (g && g.connected) { p = g; break; }
   if (!p) return;
+  if (kolBekle) { if (p.buttons.some(x => x.pressed) || p.axes.slice(0, 2).some(x => Math.abs(x) > 0.5)) return; kolBekle = false; padPrev = {}; }
   const b = k => !!(p.buttons[k] && p.buttons[k].pressed), edge = k => { const v = b(k), was = padPrev[k]; padPrev[k] = v; return v && !was; };
   const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
   const stick = { l: ax < -0.6 || b(14), r: ax > 0.6 || b(15), u: ay < -0.6 || b(12), d: ay > 0.6 || b(13) };
@@ -1578,7 +1582,7 @@ function pollPad(dt) {
     const el = document.activeElement; if (el && el.type === 'range' && (k === 'l' || k === 'r')) { el.value = +el.value + (k === 'l' ? -10 : 10); el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); } else moveFocus(k); } }
   if (edge(0)) { const el = document.activeElement; if (el && el.tagName === 'BUTTON' && !el.closest('[hidden]')) el.click(); else { const f = focusables()[0]; if (f) f.focus(); } }
   if (edge(1)) padBack();
-  if (edge(9)) { if (curScr === 'menu') $('bPlay').click(); }
+  if (edge(9)) { if (curScr === 'menu') $('bPlay').click(); else if (curScr === 'pause') $('pResume').click(); }
   if (curScr === 'levels') { if (edge(4)) $('sPrev').click(); if (edge(5)) $('sNext').click(); } else { edge(4); edge(5); }
 }
 window.addEventListener('gamepadconnected', () => { padActive = true; setTimeout(() => { const f = focusables()[0]; if (f) f.focus(); }, 50); });
