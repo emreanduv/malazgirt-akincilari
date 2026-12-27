@@ -1306,11 +1306,13 @@ let curScr = 'menu';
 function show(n) {
   if (n) coachHide();   // açık kalan ipucu kartı zafer/yenilgi yazısının altında kalmasın
   for (const k in SCR) $(SCR[k]).hidden = k !== n;
+  const sorudan = n === 'set' && curScr === 'sil';   // silme sorusundan dönüş: odak yeniden "Verilerimi sil"de
   curScr = n;
   const playing = n === null || n === 'pause';
   $('hud').hidden = !playing; $('weapon').hidden = !playing; $('sndBtn').hidden = !(n === 'menu' || n === 'pause'); $('setBtn').hidden = !(n === 'menu' || n === 'pause') || !!MAC;
   if (n === 'set') renderSet();
-  setTimeout(() => { const sc = n && $(SCR[n]); if (sc && padActive && n !== 'sil') {   // sil: seçim silHayir'da kalır
+  if (sorudan) $('setErase').focus();
+  setTimeout(() => { const sc = n && $(SCR[n]); if (sc && padActive && !sorudan && n !== 'sil') {   // sil: seçim silHayir'da kalır
     const b = sc.querySelector('.big:not([hidden]),button:not([disabled]):not([hidden])'); if (b) b.focus(); } }, 30);
   if (n === 'menu') renderMenu(); if (n === 'levels') renderLevels(); if (n === 'camp') renderCamp();
 }

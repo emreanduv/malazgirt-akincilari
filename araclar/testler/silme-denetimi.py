@@ -158,8 +158,9 @@ def main():
                 o.pg.wait_for_timeout(750); h(gorunur(o, EVET), ad + ": soru açıldı")
                 for _ in range(4): bas(o); o.pg.wait_for_timeout(750)
                 h(o.ilerleme(), ad + ": art arda A / Enter silmedi, seçim Vazgeç'te")
-        def kol_a(o): o.js("() => { __pad.buttons[0] = { pressed: true, touched: true, value: 1 }; }"); o.pg.wait_for_timeout(120); o.js("() => { __pad.buttons[0] = { pressed: false, touched: false, value: 0 }; }")
-        dene("oyun kolu", lambda: secim("oyun kolu", kol_a, "() => { window.__pad = { id: 'deneme', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], timestamp: 1, buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) }; const e = new Event('gamepadconnected'); e.gamepad = __pad; dispatchEvent(e); }"))
+        def kol_a(o, n=0): o.js("() => { __pad.buttons[%d] = { pressed: true, touched: true, value: 1 }; }" % n); o.pg.wait_for_timeout(120); o.js("() => { __pad.buttons[%d] = { pressed: false, touched: false, value: 0 }; }" % n)
+        KOL_TAK = "() => { window.__pad = { id: 'deneme', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], timestamp: 1, buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) }; const e = new Event('gamepadconnected'); e.gamepad = __pad; dispatchEvent(e); }"
+        dene("oyun kolu", lambda: secim("oyun kolu", kol_a, KOL_TAK))
         dene("klavye", lambda: secim("klavye", lambda o: o.pg.keyboard.press("Enter"), "() => {}"))
         def sekme():
             for dil in ("tr", "en"):
@@ -170,6 +171,14 @@ def main():
                     metin = " ".join(o.js("() => document.body.innerText").split())
                     if BULUT: h("iCloud" in metin and not re.search("yaln[^ ]* bu cihazda(dır| duruyor| saklan)|hiçbir yere gönder|never sent|only on this device|exists only", metin, re.I), dil + " soru iCloud kopyasını doğru söylüyor")
         dene("Tab ve metin", sekme)
+        def donus():
+            for ad, geri in (("Vazgeç", lambda o: o.js("() => document.querySelector(%s).click()" % json.dumps(HAYIR))), ("Esc", lambda o: o.pg.keyboard.press("Escape")), ("oyun kolu B", lambda o: kol_a(o, 1))):
+                with ac() as o:
+                    if "kolu" in ad: o.js(KOL_TAK)
+                    o.pg.wait_for_timeout(300); o.sil_dugmesi(); o.js("() => document.querySelector(%s).click()" % json.dumps(SIL)); o.pg.wait_for_timeout(750); acik = gorunur(o, EVET); geri(o); o.pg.wait_for_timeout(400)
+                    h(acik and not gorunur(o, EVET) and o.ilerleme() and o.js("() => document.activeElement === document.querySelector(%s)" % json.dumps(SIL)), ad + " sonrası odak yeniden Verilerimi sil'de")
+                    if "kolu" in ad: kol_a(o); o.pg.wait_for_timeout(750); h(gorunur(o, EVET), "oyun kolu: dönüşte A yeniden soruyu açar")
+        dene("dönüşte odak", donus)
         ek(h, dene, ac)
         b.close()
     print(f"silme-denetimi hata={hata}"); sys.exit(1 if hata else 0)
