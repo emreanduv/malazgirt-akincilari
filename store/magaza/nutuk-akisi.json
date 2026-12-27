@@ -1,0 +1,6 @@
+{
+ "paket": "com.anduv.nutukakisi",
+ "surum": "1.2.13",
+ "tr": "Yazılar artık daha rahat okunuyor.\n\n• Gündüz ve gece görünümünde zor okunan yazıların renkleri düzeltildi.\n• Salondaki hikâye kartları telefon ekranına sığıyor; telefonu yan tutunca düğmelerin altında kalmıyor.\n• İngilizcede Türkçe kalan yazılar çevrildi.\n• İngilizcede salondaki kitapta I harfiyle arama düzeldi.\n• Uygulamanın simgesi yenilendi.",
+ "en": "Text is now easier to read.\n\n• Colours fixed where text was hard to read, by day and by night.\n• Story cards in the Hall now fit the phone screen, and no longer slip under the buttons when you hold the phone sideways.\n• Text that was still in Turkish in the English app is now translated.\n• Searching with the letter I in the Hall's book now works in English.\n• New app icon."
+}
