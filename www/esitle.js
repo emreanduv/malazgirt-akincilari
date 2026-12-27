@@ -13,7 +13,7 @@
      window.ESITLE_DIL = function () { return 'tr' ya da 'en'; }   → oyunda seçili dil (yoksa <html lang>); pencere açılırken ve açıkken okunur
      window.ESITLE_OZET = function (kayitlar, dil) { return { metin: 'Bölüm 12 · 30 yıldız', puan: 12030 }; }
                                                              → kayitlar: {anahtar: yazı}, bir kez bu cihazınki, bir kez iCloud'daki. metin pencerede
-                                                               görünür, puanı büyük olan seçili gelir (eşit ya da belirsizse "Bu cihaz")
+                                                               görünür, puanı büyük olan seçili gelir (eşit ya da belirsizse yenisi)
      window.ESITLE_MOLA = function (acik) {...}              → pencere açılınca true, kapanınca false. Yoksa oyuna "arka plana gidildi" denir
                                                                (document.hidden + visibilitychange): ürün kendi molasına girer, ses kapanınca döner.
                                                                Her durumda window'a 'mranduv-esitle-soru' olayı gider (detail.acik)
@@ -178,6 +178,15 @@
   function damgalandi(k) { var m = guncel(k); if (m.d === 'x') return; m.t = Date.now(); if (oku(k) == null) { m.d = 'x'; m.x = m.t; } else m.d = 'g'; metaYaz(k, m); }
   function planla(ms) { if (!zamanlayici) zamanlayici = setTimeout(function () { zamanlayici = 0; gonder(); }, ms); }
 
+  /* Oyun arka plana geçerken de kaydeder; uygulama az sonra donar, zamanlayıcı çalışmaz. Aynı anda yazılanlar tek seferde hemen gider.
+     Bir gizlenişte en çok 5 kez: arka planda sürekli yazan ürün iCloud'u boğmasın, gerisi 10 saniyede bir gider. */
+  var gizliSay = 0, gizliIs = false;
+  function gizliyken() {
+    if (gizliIs) return; if (gizliSay >= 5) { planla(10000); return; }
+    gizliIs = true; gizliSay++;
+    Promise.resolve().then(function () { gizliIs = false; try { gonder(); } catch (e) {} });
+  }
+
   SP.setItem = function (k, v) {
     k = String(k); if (this !== LS) return setI.call(this, k, v);
     if (!izli(k)) { var a = k.slice(0, -2); if (/·[th]$/.test(k) && izli(a) && !kilit) { if (k.slice(-1) === 't') damgalandi(a); else if (String(v) === 'silindi') yerineSilindi(a); } return setI.call(this, k, v); }
@@ -186,7 +195,7 @@
     if (HK && !hakVar) { hakBak(k, v); if (hakVar) hakSoylendi = true; if (k === HK && hakVar) return; }   // satın alma şimdi yapıldı ya da oyun anahtarını yazdı
     isaretle(k, false); if (silIzi(v) && silIzi(v) !== silIzi(once)) yerineSilindi(k);
     setI.call(LS, k, v);
-    if (hazir) planla(v.length > 100000 ? 10000 : 1500);
+    if (hazir) { if (!sahte && document.visibilityState === 'hidden') gizliyken(); else planla(v.length > 100000 ? 10000 : 1500); }
   };
   // Silme ("Verilerimi sil") hemen buluta da gider: kayıt bütün cihazlardan silinir
   SP.removeItem = function (k) {
@@ -443,7 +452,7 @@
     } catch (e) { sahte = false; }
   }
 
-  // ---- Soru penceresi (TR/EN; dokunma, klavye, oyun kolu). Öne seçili: ileride olan; eşit ya da belirsizse bu cihaz. Esc: sonra.
+  // ---- Soru penceresi (TR/EN; dokunma, klavye, oyun kolu). Öne seçili: ileride olan; eşit ya da belirsizse yenisi. Esc: sonra.
   function turkce() { var d = window.ESITLE_DIL; try { if (typeof d === 'function') d = d(); } catch (e) { d = ''; } return /^tr/i.test(d || document.documentElement.lang || navigator.language || 'tr'); }
   function taraf(bulutta, tr) {
     var o = {}, k, v, ks = anahtarlar(), r = null; for (k in bilinen) ks[k] = 1;
@@ -496,7 +505,7 @@
       } else if (e.type === 'click') { var h = e.target; while (h && h !== d) { if (h.getAttribute && h.getAttribute('data-secim')) { kapat(h.getAttribute('data-secim')); return; } h = h.parentNode; } }
     };
     var p1 = taraf(false, tr).puan, p2 = taraf(true, tr).puan, tam = ks.every(function (k) { return oku(k) != null && (kayit(k) || {}).v != null; });
-    odak(tam && p1 != null && p2 != null && p2 > p1 ? b2 : b1);
+    odak(tam && (p1 != null && p2 != null && p1 !== p2 ? p2 > p1 : +b.t > m.t) ? b2 : b1);   // saat yalnız eşitlikte ve yalnız öne seçileni belirler
     mola(true);
   }
 
@@ -508,7 +517,7 @@
   document.addEventListener('visibilitychange', function () {
     if (sahte) return;                                              // pencerenin oyuna verdiği mola
     if (document.visibilityState === 'hidden') { gonder(); return; }
-    donus = Date.now(); temas = false; if (hazir && E.bekleyen && !kilit) coz(sonIs[0], sonIs[1]);   // bilinen karar yeni cevabı beklemeden sorulur
+    gizliSay = 0; donus = Date.now(); temas = false; if (hazir && E.bekleyen && !kilit) coz(sonIs[0], sonIs[1]);   // bilinen karar yeni cevabı beklemeden sorulur
     bayat = true; tur();
   });
   window.addEventListener('pagehide', function () { gonder(); });
