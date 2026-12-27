@@ -23,7 +23,16 @@ print('uygulama:',A[0]['attributes'].get('name'),yeni['paket']); A=A[0]['id']
 b=[x for x in api('GET',f'builds?filter[app]={A}&filter[version]={DERLEME}&filter[preReleaseVersion.version]={SURUM}&limit=5')['data'] if not x['attributes'].get('expired')]
 if len(b)!=1 or b[0]['attributes']['processingState']!='VALID': dur(f'{SURUM} ({DERLEME}) geçerli derleme değil: {[x["attributes"]["processingState"] for x in b]}')
 v=api('GET',f'apps/{A}/appStoreVersions?filter[platform]=IOS&limit=20')['data']
-ayni=[x for x in v if x['attributes']['versionString']==SURUM]; acik=[x for x in v if x['attributes']['appStoreState'] in DUZENLENIR]
+ayni=[x for x in v if x['attributes']['versionString']==SURUM]
+# Sürüm taslak başvuruda bekliyorsa (önceki gönderim yarıda kaldıysa) hiçbir şey yazılmaz; metin ve derleme istenenle aynıysa gönderime geçilir, değilse durulur
+if ayni and ayni[0]['attributes']['appStoreState']=='READY_FOR_REVIEW':
+    V=ayni[0]['id']; bagli=(api('GET',f'appStoreVersions/{V}/build') or {}).get('data')
+    L=api('GET',f'appStoreVersions/{V}/appStoreVersionLocalizations?limit=50')['data']
+    fark=[] if bagli and bagli['id']==b[0]['id'] else ['derleme']
+    fark+=[l['attributes']['locale'] for l in L if (l['attributes'].get('whatsNew') or '').strip()!=yeni['tr' if l['attributes']['locale'].startswith('tr') else 'en'].strip()]
+    if fark or not L: dur(f'{SURUM} taslak başvuruda ve içindeki {", ".join(fark) or "dil"} istenenden farklı; önce taslaktan çıkarılmalı')
+    print(f'{SURUM} ({DERLEME}) taslak başvuruda, metin ve derleme aynı; yazılmadı'); sys.exit(0)
+acik=[x for x in v if x['attributes']['appStoreState'] in DUZENLENIR]
 if ayni and ayni[0] not in acik: dur(f'{SURUM} düzenlenemez: {ayni[0]["attributes"]["appStoreState"]}')
 if acik and not ayni: dur(f'başka bir sürüm açık: {[x["attributes"]["versionString"] for x in acik]}; elle bakılmalı')
 if ayni: V=ayni[0]['id']; print('sürüm zaten açık',SURUM)

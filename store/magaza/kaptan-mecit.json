@@ -1,5 +1,6 @@
 {
  "paket": "com.anduv.kaptanmecit",
+ "urunler": ["com.anduv.kaptanmecit.tamsurum"],
  "surum": "1.8.5",
  "tr": "• Modern'de artık 10 ayrı kariyer kaydı tutabilirsin.\n• Ana menüye Ayarlar geldi: grafik, ekran ölçeği, müzik, ses efektleri ve spiker tek yerde.\n• Kariyerin genel bakışında Sağlık ekibi kartı: kim sakat, bir bakışta gör.\n• Tepeden 2B kamerada oyuncun her yöne koşuyor.\n• Klasik'te kariyerin ilk 38 lig maçı açık; saha kenarına köşe bayrakları ve yedek kulübeleri geldi.\n• Yazılar ve düğmeler daha okunur; radyo düğmesi başlıkların üstüne binmiyor.",
  "en": "• In Modern, keep up to 10 separate careers.\n• Settings are now in the main menu: graphics, screen scale, music, sound effects and commentary in one place.\n• A Medical team card in your career overview shows who is injured.\n• In the top-down 2D camera your player now runs in every direction.\n• In Classic the first 38 league matches of your career are open, and the pitch side has corner flags and dugouts.\n• Text and buttons are easier to read, and the radio button no longer covers titles."
