@@ -1,1 +1,2 @@
+• Verilerimi sil artık ayrı bir ekranda soruyor; art arda dokunmak ilerlemeni silmez. Silsen bile satın aldığın Tam Sürüm sende kalır.
 • Yazılar açık ve koyu temada daha okunur; düğmelerdeki ve kartlardaki soluk yazılar düzeltildi.
