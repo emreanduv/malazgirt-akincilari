@@ -1,10 +1,15 @@
 # Eşitleme (G84) kurulumu: kayıtlar iPhone, iPad ve Mac arasında kaldığı yerden devam eder.
 # Ne yapar (tekrar çalıştırmak zararsızdır; eklenti bloğu her seferinde en güncel hâliyle yenilenir):
-#   1. esitle.js'i web klasörüne koyar ve verilen sayfaların <head>'ine, bütün betiklerden önce ekler
+#   1. esitle.js'i (v2) web klasörüne koyar ve verilen sayfaların <head>'ine, bütün betiklerden önce ekler; eski sayfada ?v'yi yükseltir
 #   2. iOS'a "Esitle" eklentisini (iCloud anahtar-değer deposu) ekler: SceneDelegate'li ya da storyboard'lu Capacitor
 #   3. Yetki dosyası (App.entitlements) + project.pbxproj'da CODE_SIGN_ENTITLEMENTS
 #   4. ios iş akışına "Eşitleme yetkisi arşive işlenir" adımını ekler (imzasız arşivde yetki kaybolmasın)
 # Kullanım: python3 araclar/esitle_kur.py <uygulama kökü> [--js-dizin www] [--sayfa www/index.html ...] [--is .github/workflows/ios.yml ...] [--depo <repo kökü>] [--js-src esitle.js]
+# esitle.js'in tek kaynağı emreanduv/emreanduv-tamga-yolu ortak/esitle.js'tir; buradaki www/esitle.js onun birebir kopyasıdır.
+# Kurulumdan sonra ürünün sayfasına elle eklenir (betiğin yanına; örnek bu deponun www/index.html'i):
+#   ESITLE_DIL  : oyunda seçili dil      ESITLE_OZET : ilerleme satırı ve puanı (açılamayan kayıt en düşük puan)
+#   ESITLE_SORULAN : ilk kayıtları 80 harften kısaysa sorulacak anahtar   ESITLE_ANAHTARLAR / ESITLE_HARIC : hangi kayıtlar
+# Kural: iki cihazda ayrı ayrı oynanmışsa oyuncuya sorulur, seçilmeyen "anahtar·eski" olarak saklanır; saat tek başına karar vermez.
 # App ID'de iCloud yeteneği açık olmalı (legend-heads asc-icloud.yml), yoksa dışa aktarım durur.
 import os, re, sys, shutil, argparse
 BURASI = os.path.dirname(os.path.abspath(__file__))
@@ -155,10 +160,14 @@ def swift(kok):
         yaz(pbx, p)
     return os.path.relpath(hedef, kok)
 
+ESITLE_V = '2'
 def sayfa(p, js_yolu):
     s = oku(p)
-    if re.search(r'<script[^>]+esitle\.js', s): return False
-    etiket = '<script src="%s"></script>' % js_yolu
+    if re.search(r'<script[^>]+esitle\.js', s):
+        y = re.sub(r'(<script[^>]+esitle\.js)(\?v=\d+)?(["\'])', r'\g<1>?v=' + ESITLE_V + r'\3', s)
+        if y == s: return False
+        yaz(p, y); return True
+    etiket = '<script src="%s?v=%s"></script>' % (js_yolu, ESITLE_V)
     m = re.search(r'<meta charset[^>]*>', s, re.I) or re.search(r'<head[^>]*>', s, re.I)
     assert m, p
     yaz(p, s[:m.end()] + etiket + s[m.end():])
@@ -184,8 +193,9 @@ if __name__ == '__main__':
         pp = os.path.join(kok, p)
         derin = os.path.relpath(jd, os.path.dirname(pp)).replace(os.sep, '/')
         js = o.js_src or ('esitle.js' if derin == '.' else derin + '/esitle.js')
-        print(' sayfa', p, 'eklendi' if sayfa(pp, js) else 'zaten var')
+        print(' sayfa', p, 'eklendi ya da ?v yükseltildi' if sayfa(pp, js) else 'zaten var')
     print(' swift', swift(kok))
     for p in o.isler or ['.github/workflows/ios.yml']:
         print(' iş akışı', p, 'eklendi' if is_akisi(os.path.join(depo, p)) else 'zaten var')
+    if not all('ESITLE_OZET' in oku(os.path.join(kok, p)) for p in (o.sayfa if o.sayfa is not None else [os.path.join(o.js_dizin, 'index.html')])): print(' DİKKAT: ESITLE_DIL ve ESITLE_OZET satırları yok; pencere ilerlemeyi yazamaz (bu dosyanın başına bak)')
     print('eşitleme kuruldu:', kok)
