@@ -42,6 +42,7 @@ const PAID = D.platform === 'android' || D.platform === 'ios' || D.platform === 
 if (DEMO) S.full = false;
 else if (WEBK) S.full = false;   // web'de satın alma olmaz; eski sürümün "web = tam" kaydı geçersiz
 else if (!PAID) S.full = true;
+else try { if (localStorage.getItem('malazgirt-akincilari-tam') === '1') S.full = true; } catch (e) {}   // TAMK: öteki kayıttan gelen ya da silmeden önceki satın alma (index.html ESITLE_HAK)
 // sürüm göçü: önceki sürümün son bölümünü bitirmiş oyuncu yeni seferi açık bulsun
 for (let i = S.stars.length - 1; i >= 0; i--) if (S.stars[i]) { if (S.unlocked < i + 2) S.unlocked = Math.min(NL, i + 2); break; }
 // mobil ücretsiz sınır bir kez belirlenir (38 kuralı); eski 100/250/500/1000 eşiklerinin yerine geçer
@@ -1545,6 +1546,9 @@ $('fLater').addEventListener('click', () => { SFX.click(); if (fullFrom === 'set
 // tam sürüm her zaman bulunabilsin: ana menüde ★ Tam Sürüm, Ayarlar'da Satın al (mobil, henüz alınmadıysa)
 $('setBuy').addEventListener('click', () => { SFX.click(); openFull(); });
 $('bFull').addEventListener('click', () => { SFX.click(); openFull(); });
+// Satın alma iCloud'daki kayıtta bulundu: yeniden açmadan açılır; soru kapanınca kayda da işlenir ki eski sürümlü cihaz da görsün
+if (window.ESITLE_HAK) ESITLE_HAK.geldi = () => { if (!PAID || WEBK || DEMO || S.full) return; S.full = true; drawFullChip(); $('setBuy').hidden = true; if (curScr === 'full') { previewLevel(nextLevel()); show(fullFrom === 'levels' ? 'levels' : 'menu'); } };
+window.addEventListener('mranduv-esitle-soru', e => { if (!e.detail.acik) setTimeout(() => { if (PAID && S.full) persist(); }, 1200); });
 function drawFullChip() { $('bFull').hidden = !PAID || WEBK || !!S.full || freeLim() >= NL; }
 drawFullChip();
 if (!S.full && (IAP() || QIAP())) setTimeout(() => restorePurchases(false), 2500);

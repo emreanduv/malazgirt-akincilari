@@ -416,7 +416,9 @@ body.vr-on #hud,body.vr-on #weapon,body.vr-on #bubble,body.vr-on #pops,body.vr-o
 </section>
 
 <script>window.ESITLE_ANAHTARLAR = ['malazgirt-akincilari-v1'];</script>
-<script src="esitle.js?v=2"></script>
+<script>/* Tam Sürüm kaydın içinde (full) durur; kayıtlardan biri seçilince ya da silinince kaybolmasın diye ayrı anahtarda da saklanır (oyun.js TAMK) */
+window.ESITLE_HAK={anahtar:'malazgirt-akincilari-tam',varMi:(k,v)=>k==='malazgirt-akincilari-tam'?v==='1':k==='malazgirt-akincilari-v1'&&JSON.parse(v).full===true,geldi(){}};</script>
+<script src="esitle.js?v=3"></script>
 <script>/* Kayıt eşitleme penceresi (G84): oyunun dili ve ilerleme satırı. Açılamayan kayıt en düşük sayılır, öne seçilmez. */
 window.ESITLE_DIL=()=>JSON.parse(localStorage.getItem('malazgirt-akincilari-v1')).lang;
 window.ESITLE_OZET=(k,d)=>{const e=d==='en';let s;try{s=JSON.parse(k['malazgirt-akincilari-v1'])}catch(h){}if(!s||typeof s!=='object')return{metin:k['malazgirt-akincilari-v1']?(e?'Unreadable save':'Açılamayan kayıt'):'',puan:-1};
