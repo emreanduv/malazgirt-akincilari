@@ -411,7 +411,8 @@ body.vr-on #hud,body.vr-on #weapon,body.vr-on #bubble,body.vr-on #pops,body.vr-o
 <script>/* Kayıt eşitleme penceresi (G84): oyunun dili ve ilerleme satırı. Açılamayan kayıt en düşük sayılır, öne seçilmez. */
 window.ESITLE_DIL=()=>JSON.parse(localStorage.getItem('malazgirt-akincilari-v1')).lang;
 window.ESITLE_OZET=(k,d)=>{const e=d==='en';let s;try{s=JSON.parse(k['malazgirt-akincilari-v1'])}catch(h){}if(!s||typeof s!=='object')return{metin:k['malazgirt-akincilari-v1']?(e?'Unreadable save':'Açılamayan kayıt'):'',puan:-1};
-const y=(Array.isArray(s.stars)?s.stars:[]).reduce((a,b)=>a+(+b||0),0),n=+s.unlocked||1;return{metin:(e?'Level ':'Bölüm ')+n+' · '+y+(e?' stars':' yıldız'),puan:n*1e5+y}};</script>
+const y=(Array.isArray(s.stars)?s.stars:[]).reduce((a,b)=>a+(+b||0),0),n=+s.unlocked||1,r=+(s.free||{}).best||0,a=+s.coins||0;let t=a;try{MANTIK.UPG.forEach(u=>{for(let i=0;i<((s.up||{})[u.k]||0);i++)t+=MANTIK.upCost(u,i)})}catch(h){}   // t: kazanılan bütün akçe, harcanan da içinde
+return{metin:(e?'Level ':'Bölüm ')+n+' · '+y+(e?' stars':' yıldız')+(r?(e?' · Free Raid record ':' · Serbest Akın rekoru ')+r:'')+' · '+a+(e?' coins':' akçe'),puan:n*1e3+y*100+r+t/10}};</script>
 <script src="lib/three.min.js"></script>
 <script src="js/mantik.js"></script>
 <script src="js/icerik-en.js"></script>
