@@ -2,10 +2,10 @@
 """Verilerimi sil denetimi: tek ya da art arda dokunuş silmez, soru görünür, Tam Sürüm kalır, süren oyun eski kaydı geri yazmaz,
 iCloud kopyası geri getirmez. Mağaza sürümü taklit edilir (satın alma, bildirim ve iCloud eklentileri; veri dışarı gitmez).
 Kullanım: python3 araclar/testler/silme-denetimi.py   (CHROMIUM=yol: hazır tarayıcı)"""
-import functools, http.server, json, os, sys, threading
+import functools, http.server, json, os, re, sys, threading
 from playwright.sync_api import sync_playwright
 
-KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "www")
+KOK = os.environ.get("KOK") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "www")
 ILERLEME, ISARET, HAK, HAK_ALAN = "malazgirt-akincilari-v1", "7777", "malazgirt-akincilari-v1", "full"
 HAZIR, AYARLAR = "() => window.VR && document.getElementById('setErase')", "() => document.getElementById('setBtn').click()"
 OYNA = "() => { for (const i of ['tSefer', 'bPlay', 'bStart']) document.getElementById(i).click(); }"
@@ -50,12 +50,16 @@ def ek(h, dene, ac):
             with o.pg.expect_navigation(timeout=15000): bas(500, 420)
             o.pg.wait_for_function(HAZIR, polling=100); o.pg.wait_for_timeout(1500); h(not o.ilerleme() and o.tam(), "VR paneli: Evet sildi, Tam Sürüm kaldı")
     dene("Esc", esc); dene("VR", vr)
-KABUK = """(() => { const ok = async () => ({}), P = {
+SIL, EVET, HAYIR, BULUT = "#setErase", "#silEvet", "#silHayir", True
+KLAVYE = True   # Ayarlar düğmeleri klavyeyle (Enter) açılır mı
+KABUK = """(() => { navigator.getGamepads = () => window.__pad ? [window.__pad] : []; const ok = async () => ({}), P = {
   NativePurchases: { getProducts: async () => ({ products: [] }), getPurchases: async () => ({ purchases: [] }), restorePurchases: ok, purchaseProduct: ok },
   LocalNotifications: { checkPermissions: async () => ({ display: 'denied' }), requestPermissions: ok, cancel: ok, schedule: ok, getPending: async () => ({ notifications: [] }), addListener() {} },
   InAppReview: { requestReview: ok }, Share: { share: ok },
   Esitle: { yaz: a => __bulutYaz(JSON.stringify(a.degerler)), oku: async () => ({ icloud: true, degerler: JSON.parse(await __bulutOku()) }), addListener() {} } };
   window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', isPluginAvailable: n => !!P[n], Plugins: P, registerPlugin: n => P[n] }; })();"""
+
+AYAR0 = {"mranduv_ses_ayar": '{"muzik":false,"efekt":false,"konusma":false}', "mranduv_grafik": "dusuk", "mranduv_yazi": "buyuk", "mrAnduvTitresim": "0", ILERLEME + "·eski": "7777"}
 
 
 class Sunucu(http.server.SimpleHTTPRequestHandler):
@@ -63,11 +67,11 @@ class Sunucu(http.server.SimpleHTTPRequestHandler):
 
 
 class Oyun:
-    def __init__(self, b, port, dil="tr", boy=(390, 844), tam=True):
-        self.bulut = {}; self.ctx = b.new_context(viewport=dict(width=boy[0], height=boy[1]), service_workers="block"); c = self.ctx
-        c.expose_function("__bulutYaz", lambda j: self.bulut.update(json.loads(j))); c.expose_function("__bulutOku", lambda: json.dumps(self.bulut))
+    def __init__(self, b, port, dil="tr", boy=(390, 844), tam=True, ayar=False):
+        self.kes = False; self.bulut = {}; self.ctx = b.new_context(viewport=dict(width=boy[0], height=boy[1]), service_workers="block"); c = self.ctx
+        c.expose_function("__bulutYaz", lambda j: None if self.kes else self.bulut.update(json.loads(j))); c.expose_function("__bulutOku", lambda: json.dumps(self.bulut))
         c.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("http://127.0.0.1", "data:", "blob:")) else r.abort())
-        c.add_init_script(KABUK); c.add_init_script("if (!localStorage.__ekildi) { const k = %s; for (const a in k) Storage.prototype.setItem.call(localStorage, a, k[a]); localStorage.__ekildi = 1; }" % json.dumps(kayit(dil, tam)))
+        c.add_init_script(KABUK); c.add_init_script("if (!localStorage.__ekildi) { const k = %s; for (const a in k) Storage.prototype.setItem.call(localStorage, a, k[a]); localStorage.__ekildi = 1; }" % json.dumps({**kayit(dil, tam), **(AYAR0 if ayar else {})}))
         self.pg = c.new_page(); self.hata = []; self.pg.on("pageerror", lambda e: self.hata.append(str(e)))
         self.pg.goto(f"http://127.0.0.1:{port}/index.html"); self.pg.wait_for_function(HAZIR, polling=100); self.pg.wait_for_timeout(600)
 
@@ -130,6 +134,42 @@ def main():
                     if once: o.js(once); o.pg.wait_for_timeout(700)
                     o.onayla(sonra); h(not o.ilerleme() and not o.bulutta() and o.tam(), ad)
             dene(ad, yaz)
+        def gorunur(o, sec): return o.pg.locator(sec).count() > 0 and o.pg.locator(sec).first.is_visible()
+
+        def ayarlar():
+            with ac(ayar=True) as o:
+                h(not o.js("() => SesAyar.muzik()"), "silmeden önce müzik kapalı"); o.onayla()
+                k = o.js("() => ({ ses: SesAyar.muzik() && SesAyar.efekt() && SesAyar.konusma(), grafik: !window.GrafikAyar || GrafikAyar.secim() === 'oto', titresim: localStorage.getItem('mrAnduvTitresim') !== '0', yazi: [null, 'oto'].includes(localStorage.getItem('mranduv_yazi')), eski: !localStorage.getItem(%s) })" % json.dumps(ILERLEME + "·eski"))
+                h(all(k.values()), "ayarlar varsayılana döndü (ses açık, grafik Otomatik), eski kopya silindi: " + ", ".join(a for a in k if not k[a]))
+        dene("ayarlar", ayarlar)
+
+        def kayip():
+            with ac() as o:
+                o.pg.wait_for_timeout(1800); o.kes = True; o.onayla(); o.kes = False
+                for _ in range(2): o.pg.reload(); o.pg.wait_for_function(HAZIR, polling=100); o.pg.wait_for_timeout(2500)
+                h(not o.ilerleme() and not o.bulutta() and o.tam(), "iCloud yazımı kaybolsa da eski ilerleme geri gelmedi")
+        if BULUT: dene("kayıp iCloud yazımı", kayip)
+
+        def secim(ad, bas, once):
+            with ac() as o:
+                o.js(once); o.pg.wait_for_timeout(300); o.sil_dugmesi(); o.pg.wait_for_timeout(300)
+                if ad == "klavye" and KLAVYE: o.js("() => document.querySelector(%s).focus()" % json.dumps(SIL)); bas(o)
+                else: o.js("() => document.querySelector(%s).click()" % json.dumps(SIL))
+                o.pg.wait_for_timeout(750); h(gorunur(o, EVET), ad + ": soru açıldı")
+                for _ in range(4): bas(o); o.pg.wait_for_timeout(750)
+                h(o.ilerleme(), ad + ": art arda A / Enter silmedi, seçim Vazgeç'te")
+        def kol_a(o): o.js("() => { __pad.buttons[0] = { pressed: true, touched: true, value: 1 }; }"); o.pg.wait_for_timeout(120); o.js("() => { __pad.buttons[0] = { pressed: false, touched: false, value: 0 }; }")
+        dene("oyun kolu", lambda: secim("oyun kolu", kol_a, "() => { window.__pad = { id: 'deneme', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], timestamp: 1, buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) }; const e = new Event('gamepadconnected'); e.gamepad = __pad; dispatchEvent(e); }"))
+        dene("klavye", lambda: secim("klavye", lambda o: o.pg.keyboard.press("Enter"), "() => {}"))
+        def sekme():
+            for dil in ("tr", "en"):
+                with ac(dil=dil) as o:
+                    o.sil_dugmesi(); o.pg.wait_for_timeout(300); o.js("() => document.querySelector(%s).click()" % json.dumps(SIL)); o.pg.wait_for_timeout(750); h(gorunur(o, EVET), dil + " Tab: soru açıldı"); nerede = []
+                    for tus in ["Tab"] * 5 + ["Shift+Tab"] * 5: o.pg.keyboard.press(tus); nerede.append(o.pg.evaluate("([e, y]) => { const a = document.activeElement; return a === document.querySelector(e) ? 'evet' : a === document.querySelector(y) ? 'hayir' : a.id || a.tagName; }", [EVET, HAYIR]))
+                    h(set(nerede) == {"evet", "hayir"} and o.ilerleme(), dil + " Tab sorunun dışına çıkmadı: " + " ".join(nerede))
+                    metin = " ".join(o.js("() => document.body.innerText").split())
+                    if BULUT: h("iCloud" in metin and not re.search("yaln[^ ]* bu cihazda(dır| duruyor| saklan)|hiçbir yere gönder|never sent|only on this device|exists only", metin, re.I), dil + " soru iCloud kopyasını doğru söylüyor")
+        dene("Tab ve metin", sekme)
         ek(h, dene, ac)
         b.close()
     print(f"silme-denetimi hata={hata}"); sys.exit(1 if hata else 0)

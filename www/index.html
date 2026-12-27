@@ -134,8 +134,8 @@ html.koyu .modtab button[aria-selected="true"]{box-shadow:inset 0 0 0 2px var(--
 #rateBox h3{margin:0 0 6px;font-size:24px}
 #rateBox p{margin:0 0 14px;font-weight:600}
 #rateBox .stack{gap:8px}
-#scrSil:not([hidden])>#silKutu{animation:none}#silKutu{margin:auto;max-width:420px;width:100%;box-sizing:border-box;padding:20px 18px;text-align:center}#silKutu h3{margin:0 0 6px;font-size:24px}#silKutu p{margin:0 0 14px;font-weight:600}#silKutu .stack{max-width:none}
-@media (min-width:600px){#silKutu{max-width:560px}#silKutu .stack{flex-direction:row}#silKutu .stack button{flex:1}}
+#scrSil:not([hidden])>#silKutu{animation:none}#silKutu{margin:auto;max-width:420px;width:100%;box-sizing:border-box;padding:20px 18px;text-align:center}#silKutu h3{margin:0 0 6px;font-size:24px}#silKutu p{margin:0 0 14px;font-weight:600}#silKutu .stack{max-width:none;flex-direction:column-reverse}
+@media (min-width:600px){#silKutu{max-width:560px}#silKutu .stack{flex-direction:row-reverse}#silKutu .stack button{flex:1}}
 .mini{font-size:15px!important;padding:8px 14px 5px!important}
 body.vr-on #coach{display:none!important}
 
@@ -381,7 +381,7 @@ body.vr-on #hud,body.vr-on #weapon,body.vr-on #bubble,body.vr-on #pops,body.vr-o
 <section id="scrSil" class="screen solid" hidden role="dialog" aria-modal="true" aria-labelledby="silH">
   <div class="card" id="silKutu"><h3 id="silH" data-t>Verilerin silinsin mi?</h3>
     <p data-t>Bölümler, yıldızlar, akçe ve ayarlar bu cihazdan ve varsa iCloud kopyasından silinir; geri alınamaz. Tam Sürüm satın alımın kalır.</p>
-    <div class="stack"><button class="alt dark" id="silEvet" data-t>Evet, sil</button><button class="big" id="silHayir" data-t>Vazgeç</button></div></div>
+    <div class="stack"><button class="big" id="silHayir" data-t>Vazgeç</button><button class="alt dark" id="silEvet" data-t>Evet, sil</button></div></div>
 </section>
 
 <!-- Nasıl oynanır (Akıncı Rehberi) -->

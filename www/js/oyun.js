@@ -1310,7 +1310,8 @@ function show(n) {
   const playing = n === null || n === 'pause';
   $('hud').hidden = !playing; $('weapon').hidden = !playing; $('sndBtn').hidden = !(n === 'menu' || n === 'pause'); $('setBtn').hidden = !(n === 'menu' || n === 'pause') || !!MAC;
   if (n === 'set') renderSet();
-  setTimeout(() => { const sc = n && $(SCR[n]); if (sc && padActive) { const b = sc.querySelector('.big:not([hidden]),button:not([disabled]):not([hidden])'); if (b) b.focus(); } }, 30);
+  setTimeout(() => { const sc = n && $(SCR[n]); if (sc && padActive && n !== 'sil') {   // sil: seçim silHayir'da kalır
+    const b = sc.querySelector('.big:not([hidden]),button:not([disabled]):not([hidden])'); if (b) b.focus(); } }, 30);
   if (n === 'menu') renderMenu(); if (n === 'levels') renderLevels(); if (n === 'camp') renderCamp();
 }
 const upCapNow = () => M.upCap(M.seferOf(Math.min(NL, S.unlocked) - 1));
@@ -1458,7 +1459,7 @@ function silSoruldu() { silAn = Date.now(); }
 function eraseData() {
   if (silindi || Date.now() - silAn < 600) return false;
   silindi = true; const tam = PAID && !!S.full;
-  try { localStorage.removeItem(SKEY); if (tam) localStorage.setItem(SKEY, SILINEN); } catch (e) {}
+  try { [SKEY, SKEY + '·eski', 'mranduv_ses_ayar', 'mranduv_grafik', 'mranduv_grafik_oto', 'mranduv_yazi', 'mrAnduvTitresim', 'mrAnduvHis', 'mrAnduvFM'].forEach(k => localStorage.removeItem(k)); if (tam) localStorage.setItem(SKEY, SILINEN); } catch (e) {}
   if (HOST && HOST.save) try { HOST.save(''); } catch (e) {}
   setTimeout(() => location.reload(), 150); return true;
 }
@@ -1467,6 +1468,10 @@ $('setErase').addEventListener('click', () => {
   const q = k.getBoundingClientRect(), v = $('silHayir').getBoundingClientRect();
   const kay = (a, b, m, v0, v1) => Math.max(8 - a, Math.min(m - 8 - b, v0 - v1));
   k.style.transform = `translate(${kay(q.left, q.right, innerWidth, r.left + r.width / 2, v.left + v.width / 2)}px,${kay(q.top, q.bottom, innerHeight, r.top + r.height / 2, v.top + v.height / 2)}px)`; $('silHayir').focus();
+});
+window.addEventListener('keydown', e => {   // Tab sorunun iki düğmesinde kalır; arkadaki düğmelere geçmez
+  if (e.key !== 'Tab' || curScr !== 'sil') return;
+  e.preventDefault(); $(document.activeElement === $('silHayir') ? 'silEvet' : 'silHayir').focus();
 });
 $('silHayir').addEventListener('click', () => { SFX.click(); show('set'); });
 $('silEvet').addEventListener('click', () => { if (eraseData()) SFX.click(); });
