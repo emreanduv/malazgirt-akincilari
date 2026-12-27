@@ -7,7 +7,7 @@
 - Kategori: Oyun → Aksiyon (ikincil: Strateji)
 - Fiyat: 1,99 $ (ücretsiz indirme + oyun içinde tek seferlik Tam Sürüm); reklamsız.
 - Yaş sınıflandırması: Çizgi film tarzı, kansız savaş. Beklenen: Google Play IARC 7+ / PEGI 7, Apple 9+
-- Veri toplama: Yok (ilerleme yalnızca cihazda saklanır)
+- Veri toplama: Yok (ilerleme cihazda, iPhone ve iPad'de ayrıca oyuncunun kendi iCloud hesabında saklanır, bize gelmez)
 - Dil: Türkçe
 - Destek / iletişim e-postası: emreanduvart@gmail.com
 
