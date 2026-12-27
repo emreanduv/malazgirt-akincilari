@@ -1,7 +1,9 @@
 {
  "paket": "com.anduv.tamgayolu",
- "urunler": ["com.anduv.tamgayolu.tamsurum"],
- "surum": "1.0.13",
- "tr": "• \"Verilerimi sil\" artık yolculuğu gerçekten siler; oyun baştan başlar.\n• Yazılar her ekranda daha okunur, açık ve koyu temada.\n• Başlık ve dil ekranı uzun telefonlarda yeniden yerleştirildi.\n• Heybe listesi uzayınca kayıyor, uzun adlar kutusuna sığıyor.",
- "en": "• \"Delete my data\" now really erases your journey, and the game starts over.\n• Text is easier to read on every screen, in light and dark themes.\n• The title and language screens now fit tall phones better.\n• Long bag lists now scroll, and long names fit their boxes."
+ "urunler": [
+  "com.anduv.tamgayolu.tamsurum"
+ ],
+ "surum": "1.0.14",
+ "tr": "Yazılar aydınlık ve koyu temada, telefonda ve bilgisayarda daha okunur.\n\n\"Verilerimi sil\" artık yolculuğu gerçekten siler; oyun baştan başlar.\n\nKaydın daha güvende: açılamayan bir kayıt varsa yeni oyun başlamadan önce kopyası saklanır.\n\nBaşlık ekranı uzun telefonlara daha iyi oturur.",
+ "en": "Text is easier to read in light and dark themes, on phones and computers. Menu text that was still in Turkish is now in English.\n\n\"Delete my data\" now really erases your journey, and the game starts over.\n\nYour save is safer: if a save cannot be opened, a copy is kept before a new game begins.\n\nThe title screen fits tall phones better."
 }
