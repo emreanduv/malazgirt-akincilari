@@ -26,7 +26,8 @@ const FREE_LIMIT = 100;   // yalnız Steam ücretsiz demosu: ilk 100 bölüm
 // üstündeki ilk 38 katına kadar devam eder (25. bölümdeki oyuncu 46'da, 80'deki 92'de durur). Sınır bir kez belirlenir.
 const ADIM38 = 38;
 // İlk açılış: kayıt yoksa dil sorulur (Mr. Anduv! standardı 9: Türkçe öne seçili, İngilizce yanında; eski oyuncuya sorulmaz)
-const ILK_ACILIS = (() => { try { return !(HOST && HOST.load && HOST.load()) && !localStorage.getItem(SKEY); } catch (e) { return false; } })();
+const SILINEN = JSON.stringify({ full: true });   // Verilerimi sil'den sonra kalan tek bilgi: satın alınmış Tam Sürüm (yoksa kayıt hiç kalmaz)
+const ILK_ACILIS = (() => { try { return !(HOST && HOST.load && HOST.load()) && (k => !k || k === SILINEN)(localStorage.getItem(SKEY)); } catch (e) { return false; } })();
 let S = { coins: 0, unlocked: 1, stars: [], up: { start: 0, dmg: 0, rate: 0, zirh: 0 }, sound: true, seen: 0, lang: D.lang, vol: { sfx: 80, mus: 80 }, q: D.platform === 'web' || D.platform === 'steam' ? 'yuksek' : 'orta', fs: 1 };
 try { const raw = HOST && HOST.load ? HOST.load() : null; const s = JSON.parse(raw || localStorage.getItem(SKEY)); if (s && typeof s === 'object') { S = Object.assign(S, s); S.up = Object.assign({ start: 0, dmg: 0, rate: 0, zirh: 0 }, s.up || {}); S.vol = Object.assign({ sfx: 80, mus: 80 }, s.vol || {}); } } catch (e) {}
 // G152: grafik kademesi ortak çekirdekten (Ayarlar › Grafik kalitesi: Otomatik / Düşük / Orta / Yüksek); S.q artık kaydedilmez, GrafikAyar'dan okunur
@@ -41,6 +42,7 @@ const PAID = D.platform === 'android' || D.platform === 'ios' || D.platform === 
 if (DEMO) S.full = false;
 else if (WEBK) S.full = false;   // web'de satın alma olmaz; eski sürümün "web = tam" kaydı geçersiz
 else if (!PAID) S.full = true;
+else try { if (localStorage.getItem('malazgirt-akincilari-tam') === '1') S.full = true; } catch (e) {}   // TAMK: öteki kayıttan gelen ya da silmeden önceki satın alma (index.html ESITLE_HAK)
 // sürüm göçü: önceki sürümün son bölümünü bitirmiş oyuncu yeni seferi açık bulsun
 for (let i = S.stars.length - 1; i >= 0; i--) if (S.stars[i]) { if (S.unlocked < i + 2) S.unlocked = Math.min(NL, i + 2); break; }
 // mobil ücretsiz sınır bir kez belirlenir (38 kuralı); eski 100/250/500/1000 eşiklerinin yerine geçer
@@ -57,7 +59,8 @@ if (!S.tips || typeof S.tips !== 'object') {
   if (S.unlocked > 10) S.tips.barricade = 1;
 }
 if (!S.rate || typeof S.rate !== 'object') S.rate = { done: 0, n: 0 };
-function persist() { const j = JSON.stringify(S); try { localStorage.setItem(SKEY, j); } catch (e) {} if (HOST && HOST.save) try { HOST.save(j); } catch (e) {} }
+let silindi = false;   // Verilerimi sil'den sonra, sayfa yenilenene kadar süren oyun ve düğmeler eski kaydı geri yazamaz
+function persist() { if (silindi) return; const j = JSON.stringify(S); try { localStorage.setItem(SKEY, j); } catch (e) {} if (HOST && HOST.save) try { HOST.save(j); } catch (e) {} }
 if (MAC) { const sf = M.seferOf(MAC.lv), i = MAC.lv, nom = i < 50 ? i * 0.2 : Math.min(M.upCap(sf), i < 500 ? 10 + (i - 50) * 0.09 : 50.5 + (i - 500) * 0.03);
   const u = MAC.ud === null ? MAC.up : Math.max(0, Math.min(M.upCap(sf), Math.round(nom + MAC.ud))); MAC.up = u;
   S = { coins: 0, unlocked: M.NL, stars: [], up: { start: u, dmg: u, rate: u, zirh: u }, sound: MAC.ses, seen: 0 }; persist = () => {}; }
@@ -1299,16 +1302,19 @@ function finish(win) {
 }
 
 /* ================= EKRANLAR ================= */
-const SCR = { help: 'scrHelp', menu: 'scrMenu', levels: 'scrLevels', camp: 'scrCamp', brief: 'scrBrief', pause: 'scrPause', win: 'scrWin', lose: 'scrLose', set: 'scrSet', full: 'scrFull' };
+const SCR = { help: 'scrHelp', menu: 'scrMenu', levels: 'scrLevels', camp: 'scrCamp', brief: 'scrBrief', pause: 'scrPause', win: 'scrWin', lose: 'scrLose', set: 'scrSet', sil: 'scrSil', full: 'scrFull' };
 let curScr = 'menu';
 function show(n) {
   if (n) coachHide();   // açık kalan ipucu kartı zafer/yenilgi yazısının altında kalmasın
   for (const k in SCR) $(SCR[k]).hidden = k !== n;
+  const sorudan = n === 'set' && curScr === 'sil';   // silme sorusundan dönüş: odak yeniden "Verilerimi sil"de
   curScr = n;
   const playing = n === null || n === 'pause';
   $('hud').hidden = !playing; $('weapon').hidden = !playing; $('sndBtn').hidden = !(n === 'menu' || n === 'pause'); $('setBtn').hidden = !(n === 'menu' || n === 'pause') || !!MAC;
   if (n === 'set') renderSet();
-  setTimeout(() => { const sc = n && $(SCR[n]); if (sc && padActive) { const b = sc.querySelector('.big:not([hidden]),button:not([disabled]):not([hidden])'); if (b) b.focus(); } }, 30);
+  if (sorudan) $('setErase').focus();
+  setTimeout(() => { const sc = n && $(SCR[n]); if (sc && padActive && !sorudan && n !== 'sil') {   // sil: seçim silHayir'da kalır
+    const b = sc.querySelector('.big:not([hidden]),button:not([disabled]):not([hidden])'); if (b) b.focus(); } }, 30);
   if (n === 'menu') renderMenu(); if (n === 'levels') renderLevels(); if (n === 'camp') renderCamp();
 }
 const upCapNow = () => M.upCap(M.seferOf(Math.min(NL, S.unlocked) - 1));
@@ -1449,15 +1455,29 @@ $('setMus').addEventListener('input', e => { S.vol.mus = +e.target.value; applyV
 $('setOk').addEventListener('click', () => { SFX.click(); persist(); if (setFrom === 'pause') show('pause'); else { previewLevel(nextLevel()); show('menu'); } });
 $('setBack').addEventListener('click', () => $('setOk').click());
 $('setQuit').addEventListener('click', () => { persist(); HOST && HOST.quit && HOST.quit(); });
-// Verilerimi sil: cihazdaki bütün ilerleme ve ayarları siler (gizlilik politikası, Meta VRC.Quest.Privacy). Tam Sürüm mağazadan geri yüklenebilir.
-let eraseArm = 0;
+// Verilerimi sil: cihazdaki bütün ilerleme ve ayarları siler (gizlilik politikası, Meta VRC.Quest.Privacy). Satın alınmış Tam Sürüm kalır.
+// Ayrı soru ekranı: "Vazgeç" tam dokunulan yere gelir ve "Evet, sil" ilk 0,6 sn işlemez; art arda dokunuş silemez (VR panelinde de öyle).
+let silAn = 0;
+function silSoruldu() { silAn = Date.now(); }
 function eraseData() {
-  if (Date.now() - eraseArm > 4000) { eraseArm = Date.now(); return false; }   // ilk dokunuş: onay iste
-  try { localStorage.removeItem(SKEY); } catch (e) {}
+  if (silindi || Date.now() - silAn < 600) return false;
+  silindi = true; const tam = PAID && !!S.full;
+  try { [SKEY, SKEY + '·eski', 'mranduv_ses_ayar', 'mranduv_grafik', 'mranduv_grafik_oto', 'mranduv_yazi', 'mrAnduvTitresim', 'mrAnduvHis', 'mrAnduvFM'].forEach(k => localStorage.removeItem(k)); if (tam) localStorage.setItem(SKEY, SILINEN); } catch (e) {}
   if (HOST && HOST.save) try { HOST.save(''); } catch (e) {}
   setTimeout(() => location.reload(), 150); return true;
 }
-$('setErase').addEventListener('click', () => { SFX.click(); const done = eraseData(); $('setErase').textContent = done ? t('Silindi') : t('Emin misin? Tekrar dokun'); if (!done) setTimeout(() => { $('setErase').textContent = t('Verilerimi sil'); }, 4000); });
+$('setErase').addEventListener('click', () => {
+  SFX.click(); const r = $('setErase').getBoundingClientRect(), k = $('silKutu'); show('sil'); silSoruldu(); k.style.transform = '';
+  const q = k.getBoundingClientRect(), v = $('silHayir').getBoundingClientRect();
+  const kay = (a, b, m, v0, v1) => Math.max(8 - a, Math.min(m - 8 - b, v0 - v1));
+  k.style.transform = `translate(${kay(q.left, q.right, innerWidth, r.left + r.width / 2, v.left + v.width / 2)}px,${kay(q.top, q.bottom, innerHeight, r.top + r.height / 2, v.top + v.height / 2)}px)`; $('silHayir').focus();
+});
+window.addEventListener('keydown', e => {   // Tab sorunun iki düğmesinde kalır; arkadaki düğmelere geçmez
+  if (e.key !== 'Tab' || curScr !== 'sil') return;
+  e.preventDefault(); $(document.activeElement === $('silHayir') ? 'silEvet' : 'silHayir').focus();
+});
+$('silHayir').addEventListener('click', () => { SFX.click(); show('set'); });
+$('silEvet').addEventListener('click', () => { if (eraseData()) SFX.click(); });
 $('setRestore').addEventListener('click', () => restorePurchases(true));
 function applyFullscreen() {
   if (HOST && HOST.setFullscreen) { HOST.setFullscreen(!!S.fs); return; }
@@ -1526,6 +1546,9 @@ $('fLater').addEventListener('click', () => { SFX.click(); if (fullFrom === 'set
 // tam sürüm her zaman bulunabilsin: ana menüde ★ Tam Sürüm, Ayarlar'da Satın al (mobil, henüz alınmadıysa)
 $('setBuy').addEventListener('click', () => { SFX.click(); openFull(); });
 $('bFull').addEventListener('click', () => { SFX.click(); openFull(); });
+// Satın alma iCloud'daki kayıtta bulundu: yeniden açmadan açılır; soru kapanınca kayda da işlenir ki eski sürümlü cihaz da görsün
+if (window.ESITLE_HAK) ESITLE_HAK.geldi = () => { if (!PAID || WEBK || DEMO || S.full) return; S.full = true; drawFullChip(); $('setBuy').hidden = true; if (curScr === 'full') { previewLevel(nextLevel()); show(fullFrom === 'levels' ? 'levels' : 'menu'); } };
+window.addEventListener('mranduv-esitle-soru', e => { if (!e.detail.acik) setTimeout(() => { if (PAID && S.full) persist(); }, 1200); });
 function drawFullChip() { $('bFull').hidden = !PAID || WEBK || !!S.full || freeLim() >= NL; }
 drawFullChip();
 if (!S.full && (IAP() || QIAP())) setTimeout(() => restorePurchases(false), 2500);
@@ -1557,7 +1580,7 @@ function moveFocus(dir) {
 }
 function padBack() {
   if (mode === 'play' && !paused) { pause(true); return; }
-  const back = { levels: () => $('scrLevels').querySelector('.back').click(), camp: () => $('cBack').click(), brief: () => $('scrBrief').querySelector('.back').click(), pause: () => $('pResume').click(), set: () => $('setOk').click(), help: () => $('helpBack').click(), full: () => $('fLater').click(), win: () => $('wMenu').click(), lose: () => $('lMenu').click() }[curScr];
+  const back = { levels: () => $('scrLevels').querySelector('.back').click(), camp: () => $('cBack').click(), brief: () => $('scrBrief').querySelector('.back').click(), pause: () => $('pResume').click(), set: () => $('setOk').click(), sil: () => $('silHayir').click(), help: () => $('helpBack').click(), full: () => $('fLater').click(), win: () => $('wMenu').click(), lose: () => $('lMenu').click() }[curScr];
   if (back) back();
 }
 function pollPad(dt) {
@@ -1719,7 +1742,7 @@ function frame(now) {
 }
 // VR (Harp Masası) modülüne oyunun sahnesini ve durumunu ver
 if (window.VR_KUR) window.VR_KUR({ scene, renderer, camera, $, t, fmt, D, SFX, NL, canPlay, startGame, previewLevel, show, unlockAudio, nextLevel, resize, frame,
-  binek: () => binek, levelGroup, world, sun, paused: () => paused, eraseData, darbe, S: () => S, persist, upCapNow, totalStars: () => totalStars(), setView, achieve: id => achieve(id), pause, fmtN: fmt, buyFull: PAID ? () => buyFull().then(ok => { if (ok) { S.full = true; persist(); drawFullChip(); } return ok; }) : null, G: () => G, mode: () => mode, mood: () => curMood, MOODS, precip: [rainLines, snowPts], lastRes: () => lastRes, setMode: v => { mode = v; }, setPaused: v => { paused = v; }, setLast: v => { last = v; } });
+  binek: () => binek, levelGroup, world, sun, paused: () => paused, eraseData, silSoruldu, darbe, S: () => S, persist, upCapNow, totalStars: () => totalStars(), setView, achieve: id => achieve(id), pause, fmtN: fmt, buyFull: PAID ? () => buyFull().then(ok => { if (ok) { S.full = true; persist(); drawFullChip(); } return ok; }) : null, G: () => G, mode: () => mode, mood: () => curMood, MOODS, precip: [rainLines, snowPts], lastRes: () => lastRes, setMode: v => { mode = v; }, setPaused: v => { paused = v; }, setLast: v => { last = v; } });
 
 // Mağaza görselleri için sahne modu: ?kare=BÖLÜM&hiz=2 (araclar/magaza-gorselleri.js kullanır)
 const Q = new URLSearchParams(location.search);
