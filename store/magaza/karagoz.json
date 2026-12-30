@@ -1,0 +1,9 @@
+{
+ "paket": "com.anduv.tulpar",
+ "urunler": [
+  "com.anduv.tulpar.tamsurum"
+ ],
+ "surum": "1.1.13",
+ "tr": "• Gerçek ses efektleri: akçe toplarken, düşmanın üstüne basarken ve blok kırarken gerçek kayıtlar çalıyor.\n• Yeni uygulama simgesi.\n• Yardım'a Lisanslar ve kaynaklar bölümü eklendi.",
+ "en": "• Real sound effects: collecting coins, stomping enemies and breaking blocks now use real recordings.\n• New app icon.\n• Help now has a Licences and sources section."
+}

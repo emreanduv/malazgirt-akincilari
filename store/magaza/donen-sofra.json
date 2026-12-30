@@ -1,5 +1,6 @@
 {
  "paket": "com.anduv.donensofra",
+ "urunler": ["com.anduv.donensofra.tamsurum"],
  "surum": "1.1.12",
  "tr": "• Yazılar her ekranda, açık ve koyu temada daha okunaklı.\n• Misafirlerin konuşma balonları üst üste gelmiyor.\n• Verilerimi sil, süren oyun dahil her şeyi siliyor; Tam Sürüm sende kalıyor.\n• Radyo ile piyano aynı anda çalmıyor.",
  "en": "• Text is easier to read on every screen, in light and dark themes.\n• Guests' speech bubbles no longer cover each other.\n• Delete my data now clears everything, even a game in progress; your Full Version stays.\n• The radio and the piano no longer play at the same time."
