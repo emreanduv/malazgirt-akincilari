@@ -68,10 +68,12 @@ class Sunucu(http.server.SimpleHTTPRequestHandler):
 
 class Oyun:
     def __init__(self, b, port, dil="tr", boy=(390, 844), tam=True, ayar=False):
-        self.kes = False; self.bulut = {}; self.ctx = b.new_context(viewport=dict(width=boy[0], height=boy[1]), service_workers="block"); c = self.ctx
+        # Cihazdaki kayıt daha önce eşitlenmiştir (·t, ·h): yoksa oyunun açılış yazışı iCloud'dan önce gelince kayıt sorusu ayarların üstüne açılır
+        # Kayıt silmeden önce iCloud'da da durur: esitle.js v2, iCloud boş görünürken ilk bir dakika hiçbir şey göndermez
+        self.kes = False; self.bulut = {k: json.dumps(dict(t=1, v=v)) for k, v in {**kayit(dil, tam), **(AYAR0 if ayar else {})}.items()}; self.ctx = b.new_context(viewport=dict(width=boy[0], height=boy[1]), service_workers="block"); c = self.ctx
         c.expose_function("__bulutYaz", lambda j: None if self.kes else self.bulut.update(json.loads(j))); c.expose_function("__bulutOku", lambda: json.dumps(self.bulut))
         c.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("http://127.0.0.1", "data:", "blob:")) else r.abort())
-        c.add_init_script(KABUK); c.add_init_script("if (!localStorage.__ekildi) { const k = %s; for (const a in k) Storage.prototype.setItem.call(localStorage, a, k[a]); localStorage.__ekildi = 1; }" % json.dumps({**kayit(dil, tam), **(AYAR0 if ayar else {})}))
+        c.add_init_script(KABUK); c.add_init_script("if (!localStorage.__ekildi) { const k = %s; const y = (a, d) => Storage.prototype.setItem.call(localStorage, a, d), oz = v => { let h = 5381; for (let i = 0; i < v.length; i++) h = ((h << 5) + h + v.charCodeAt(i)) | 0; return v.length + ':' + h; }; for (const a in k) { y(a, k[a]); y(a + '·t', '1'); y(a + '·h', oz(k[a])); } localStorage.__ekildi = 1; }" % json.dumps({**kayit(dil, tam), **(AYAR0 if ayar else {})}))
         self.pg = c.new_page(); self.hata = []; self.pg.on("pageerror", lambda e: self.hata.append(str(e)))
         self.pg.goto(f"http://127.0.0.1:{port}/index.html"); self.pg.wait_for_function(HAZIR, polling=100); self.pg.wait_for_timeout(600)
 
