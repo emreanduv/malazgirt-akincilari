@@ -1,0 +1,4 @@
+champion-battle 4.35.1 (210)
+uygulama: Champion Battle Soccer Manager (com.championchess.manager)
+sürüm 4.35.1, build 210
+İNCELEMEYE GÖNDERİLDİ: WAITING_FOR_REVIEW
