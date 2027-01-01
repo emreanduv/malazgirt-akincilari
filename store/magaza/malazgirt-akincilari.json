@@ -1,7 +1,9 @@
 {
  "paket": "com.anduv.malazgirt",
- "urunler": ["com.anduv.malazgirt.tamsurum"],
- "surum": "2.5.12",
- "tr": "• Yazılar açık ve koyu temada daha okunur; düğmelerdeki ve kartlardaki soluk yazılar düzeltildi.",
- "en": "• Text is easier to read in light and dark themes; faint labels on buttons and cards are fixed."
+ "urunler": [
+  "com.anduv.malazgirt.tamsurum"
+ ],
+ "surum": "2.5.13",
+ "tr": "• Verilerimi sil artık ayrı bir ekranda soruyor; art arda dokunmak ilerlemeni silmez. Silsen bile satın aldığın Tam Sürüm sende kalır.\n• İki cihazda ayrı ayrı oynadıysan, oyun artık hangi kayıttan devam edeceğini sorabilir.\n• Oyun kolunun bağlantısı oynarken koparsa oyun durur, mola ekranı açılır.",
+ "en": "• Delete my data now asks on its own screen, so repeated taps cannot erase your progress. Even if you delete, the Full Version you bought stays yours.\n• If you played separately on two devices, the game can now ask which save to continue.\n• If your controller disconnects while you play, the game pauses."
 }

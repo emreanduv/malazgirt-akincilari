@@ -134,6 +134,8 @@ html.koyu .modtab button[aria-selected="true"]{box-shadow:inset 0 0 0 2px var(--
 #rateBox h3{margin:0 0 6px;font-size:24px}
 #rateBox p{margin:0 0 14px;font-weight:600}
 #rateBox .stack{gap:8px}
+#scrSil:not([hidden])>#silKutu{animation:none}#silKutu{margin:auto;max-width:420px;width:100%;box-sizing:border-box;padding:20px 18px;text-align:center}#silKutu h3{margin:0 0 6px;font-size:24px}#silKutu p{margin:0 0 14px;font-weight:600}#silKutu .stack{max-width:none;flex-direction:column-reverse}
+@media (min-width:600px){#silKutu{max-width:560px}#silKutu .stack{flex-direction:row-reverse}#silKutu .stack button{flex:1}}
 .mini{font-size:15px!important;padding:8px 14px 5px!important}
 body.vr-on #coach{display:none!important}
 
@@ -375,6 +377,13 @@ body.vr-on #hud,body.vr-on #weapon,body.vr-on #bubble,body.vr-on #pops,body.vr-o
   <p class="credit">Bir Mr. Anduv! yapımıdır.</p>
 </section>
 
+<!-- Verilerimi sil sorusu -->
+<section id="scrSil" class="screen solid" hidden role="dialog" aria-modal="true" aria-labelledby="silH">
+  <div class="card" id="silKutu"><h3 id="silH" data-t>Verilerin silinsin mi?</h3>
+    <p data-t>Bölümler, yıldızlar, akçe ve ayarlar bu cihazdan ve varsa iCloud kopyasından silinir; geri alınamaz. Tam Sürüm satın alımın kalır.</p>
+    <div class="stack"><button class="big" id="silHayir" data-t>Vazgeç</button><button class="alt dark" id="silEvet" data-t>Evet, sil</button></div></div>
+</section>
+
 <!-- Nasıl oynanır (Akıncı Rehberi) -->
 <section id="scrHelp" class="screen solid" hidden>
   <div class="topbar"><button class="back" id="helpBack" data-ta="Geri" aria-label="Geri">‹</button><h2 data-t>Nasıl Oynanır</h2></div>
@@ -407,7 +416,14 @@ body.vr-on #hud,body.vr-on #weapon,body.vr-on #bubble,body.vr-on #pops,body.vr-o
 </section>
 
 <script>window.ESITLE_ANAHTARLAR = ['malazgirt-akincilari-v1'];</script>
-<script src="esitle.js"></script>
+<script>/* Tam Sürüm kaydın içinde (full) durur; kayıtlardan biri seçilince ya da silinince kaybolmasın diye ayrı anahtarda da saklanır (oyun.js TAMK) */
+window.ESITLE_HAK={anahtar:'malazgirt-akincilari-tam',varMi:(k,v)=>k==='malazgirt-akincilari-tam'?v==='1':k==='malazgirt-akincilari-v1'&&JSON.parse(v).full===true,geldi(){}};</script>
+<script src="esitle.js?v=3"></script>
+<script>/* Kayıt eşitleme penceresi (G84): oyunun dili ve ilerleme satırı. Açılamayan kayıt en düşük sayılır, öne seçilmez. */
+window.ESITLE_DIL=()=>JSON.parse(localStorage.getItem('malazgirt-akincilari-v1')).lang;
+window.ESITLE_OZET=(k,d)=>{const e=d==='en';let s;try{s=JSON.parse(k['malazgirt-akincilari-v1'])}catch(h){}if(!s||typeof s!=='object')return{metin:k['malazgirt-akincilari-v1']?(e?'Unreadable save':'Açılamayan kayıt'):'',puan:-1};
+const y=(Array.isArray(s.stars)?s.stars:[]).reduce((a,b)=>a+(+b||0),0),n=+s.unlocked||1,r=+(s.free||{}).best||0,a=+s.coins||0;let t=a;try{MANTIK.UPG.forEach(u=>{for(let i=0;i<((s.up||{})[u.k]||0);i++)t+=MANTIK.upCost(u,i)})}catch(h){}   // t: kazanılan bütün akçe, harcanan da içinde
+return{metin:(e?'Level ':'Bölüm ')+n+' · '+y+(e?' stars':' yıldız')+(r?(e?' · Free Raid record ':' · Serbest Akın rekoru ')+r:'')+' · '+a+(e?' coins':' akçe'),puan:n*1e8+y*1e4+Math.min(r+t/10,9e6)/1e3}};</script>
 <script src="lib/three.min.js"></script>
 <script src="js/mantik.js"></script>
 <script src="js/icerik-en.js"></script>
@@ -416,6 +432,7 @@ body.vr-on #hud,body.vr-on #weapon,body.vr-on #bubble,body.vr-on #pops,body.vr-o
 <script src="ornek-ses.js"></script>
 <script src="his.js"></script><script src="js/oyun.js"></script>
 <script src="bildirim-ortak.js"></script>
+<script src="oyun-kolu.js"></script><script>/* Oynarken kol koparsa mola: ortak çekirdek burada yalnız kopmayı dinler. Tuşları oyunun kendi kodu okur; çekirdeğin taklit tuşları oyuna ulaşmadan durdurulur. */(function(){if(!window.OyunKolu)return;var esle={};['a','b','x','y','lb','rb','lt','rt','geri','baslat'].forEach(function(k){esle[k]='Unidentified'});['keydown','keyup'].forEach(function(t){addEventListener(t,function(e){if(e._oyunKolu)e.stopImmediatePropagation()},true)});OyunKolu.kur({esle:esle,koptu:function(){if(window.kolKoptu)window.kolKoptu()}})})();</script>
 <script src="vitrin.js"></script><script src="bildirim-paket.js"></script>
 <script>/* Ekran uyanık kalsın (web, PWA, VR tarayıcı): dokunulmasa da kararmasın */(function(){var k=null;function al(){try{if(!k&&navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(x){k=x;x.addEventListener('release',function(){k=null;});}).catch(function(){});}catch(e){}}['pointerdown','keydown','touchend'].forEach(function(e){addEventListener(e,al,{passive:true});});document.addEventListener('visibilitychange',al);al();})();</script>
 </body>
